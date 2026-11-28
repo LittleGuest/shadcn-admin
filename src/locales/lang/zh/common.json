@@ -1,0 +1,165 @@
+{
+  "common": {
+    "actions": {
+      "save": "保存",
+      "saveChanges": "保存修改",
+      "cancel": "取消",
+      "close": "关闭",
+      "delete": "删除",
+      "edit": "编辑",
+      "reset": "重置",
+      "search": "搜索",
+      "select": "选择",
+      "continue": "继续",
+      "goBack": "返回",
+      "backToHome": "返回首页",
+      "add": "添加",
+      "create": "新建",
+      "update": "更新",
+      "import": "导入",
+      "download": "下载",
+      "invite": "邀请",
+      "send": "发送",
+      "chat": "聊天",
+      "verify": "验证",
+      "connect": "连接",
+      "connected": "已连接",
+      "notConnected": "未连接",
+      "learnMore": "了解更多",
+      "view": "查看",
+      "loading": "加载中...",
+      "pickDate": "选择日期",
+      "resendCode": "重新发送验证码",
+      "sendMessage": "发送消息",
+      "createAccount": "创建账户",
+      "signIn": "登录",
+      "signOut": "退出登录",
+      "signUp": "注册",
+      "forgotPassword": "忘记密码？",
+      "openMenu": "打开菜单",
+      "toggleSidebar": "切换侧边栏",
+      "toggleTheme": "切换主题",
+      "openThemeSettings": "打开主题设置",
+      "openNavigation": "切换导航菜单"
+    },
+    "search": {
+      "placeholder": "搜索",
+      "commandPlaceholder": "输入命令或搜索...",
+      "noResults": "未找到结果。"
+    },
+    "theme": {
+      "title": "主题",
+      "light": "浅色",
+      "dark": "深色",
+      "system": "跟随系统",
+      "description": "在跟随系统、浅色模式或深色模式之间选择"
+    },
+    "settings": {
+      "title": "主题设置",
+      "description": "根据您的偏好调整外观和布局。",
+      "resetAll": "重置",
+      "resetAllAria": "将所有设置恢复为默认值",
+      "themeResetAria": "将主题偏好恢复为默认值",
+      "themeRadioAria": "选择主题偏好",
+      "sidebar": {
+        "title": "侧边栏",
+        "inset": "嵌入",
+        "floating": "悬浮",
+        "sidebar": "侧边栏",
+        "description": "在嵌入、悬浮或标准侧边栏布局之间选择",
+        "resetAria": "将侧边栏样式恢复为默认值",
+        "radioAria": "选择侧边栏样式"
+      },
+      "layout": {
+        "title": "布局",
+        "default": "默认",
+        "compact": "紧凑",
+        "full": "完整布局",
+        "description": "在默认展开、仅图标紧凑或完整布局模式之间选择",
+        "resetAria": "将布局选项恢复为默认值",
+        "radioAria": "选择布局样式"
+      },
+      "direction": {
+        "title": "文字方向",
+        "ltr": "从左到右",
+        "rtl": "从右到左",
+        "description": "在从左到右或从右到左的页面方向之间选择",
+        "resetAria": "将文字方向恢复为默认值",
+        "radioAria": "选择页面方向"
+      }
+    },
+    "language": {
+      "title": "语言",
+      "description": "选择界面使用的语言。",
+      "resetAria": "将语言恢复为默认值",
+      "radioAria": "选择语言"
+    },
+    "password": {
+      "show": "显示密码",
+      "hide": "隐藏密码"
+    },
+    "skipToMain": "跳到主要内容",
+    "signOut": {
+      "title": "退出登录",
+      "desc": "确定要退出登录吗？您需要重新登录才能访问账户。",
+      "confirm": "退出登录"
+    },
+    "dialog": {
+      "cancel": "取消",
+      "continue": "继续"
+    },
+    "delete": {
+      "warning": "警告！",
+      "warningDesc": "请谨慎操作，此操作无法撤销。",
+      "confirmWord": "DELETE",
+      "typeConfirm": "输入“{{word}}”以确认：",
+      "typeConfirmPlaceholder": "输入“{{word}}”以确认。",
+      "typeError": "请输入“{{word}}”以确认。"
+    },
+    "table": {
+      "filter": "筛选...",
+      "reset": "重置",
+      "view": "视图",
+      "toggleColumns": "切换列",
+      "rowsPerPage": "每页行数",
+      "pageOf": "第 {{current}} 页，共 {{total}} 页",
+      "firstPage": "跳到第一页",
+      "previousPage": "跳到上一页",
+      "nextPage": "跳到下一页",
+      "lastPage": "跳到最后一页",
+      "goToPage": "跳到第 {{page}} 页",
+      "clearFilters": "清除筛选",
+      "selectAll": "全选",
+      "selectRow": "选择行",
+      "asc": "升序",
+      "desc": "降序",
+      "hide": "隐藏",
+      "selected": "已选择 {{count}} 项",
+      "selectedCount": "已选 {{count}} 项",
+      "selectedItems": "个{{entity}}已选择",
+      "selectedLabel": "已选择",
+      "bulkAria": "{{count}} 个{{entity}}的批量操作",
+      "bulkAnnouncement": "已选择 {{count}} 个{{entity}}，批量操作工具栏可用。",
+      "clearSelection": "清除选择",
+      "clearSelectionHint": "清除选择（Esc）"
+    },
+    "placeholder": {
+      "email": "name@example.com",
+      "password": "********"
+    },
+    "toast": {
+      "error": "错误",
+      "submitted": "您提交了以下内容：",
+      "contentNotModified": "内容未修改！",
+      "sessionExpired": "会话已过期！",
+      "internalServerError": "服务器内部错误！",
+      "somethingWentWrong": "出了点问题！",
+      "noContent": "无内容。"
+    },
+    "comingSoon": {
+      "title": "敬请期待！",
+      "description": "此页面尚未创建。",
+      "note": "请保持关注！"
+    }
+  }
+}

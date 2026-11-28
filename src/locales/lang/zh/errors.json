@@ -1,0 +1,24 @@
+{
+  "errors": {
+    "unauthorized": {
+      "title": "未授权访问",
+      "description": "请使用正确的凭据登录后访问此资源。"
+    },
+    "forbidden": {
+      "title": "禁止访问",
+      "description": "您没有查看此资源所需的权限。"
+    },
+    "notFound": {
+      "title": "糟糕！页面不存在！",
+      "description": "您要查找的页面似乎不存在或已被移除。"
+    },
+    "internal": {
+      "title": "糟糕！出了点问题",
+      "description": "给您带来不便，我们深表歉意。请稍后重试。"
+    },
+    "maintenance": {
+      "title": "网站维护中！",
+      "description": "网站暂时不可用，我们将很快恢复在线。"
+    }
+  }
+}

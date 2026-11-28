@@ -1,0 +1,51 @@
+{
+  "clerk": {
+    "missingKey": {
+      "alertTitle": "未找到可发布密钥！",
+      "alertDesc": "您需要从 Clerk 生成可发布密钥，并将其放入",
+      "title": "设置您的 Clerk API 密钥",
+      "step1Prefix": "在",
+      "step1Suffix": "控制台中，进入 API 密钥页面。",
+      "step2Prefix": "在",
+      "quickCopy": "快速复制",
+      "step2Suffix": "区域，复制您的 Clerk 可发布密钥。",
+      "step3Prefix": "将",
+      "step3Mid": "重命名为",
+      "step4Prefix": "将密钥粘贴到您的",
+      "step4Suffix": "文件中。",
+      "result": "最终结果应类似于以下内容：",
+      "optionalTitle": "Clerk 集成是可选的",
+      "optional1Prefix": "Clerk 集成完全位于",
+      "optional1Suffix": "内。如果您计划使用 Clerk 作为认证服务，可能需要将",
+      "optional1End": "放在根路由中。",
+      "optional2Prefix": "如果您不打算使用 Clerk，可以安全地删除此目录及相关依赖",
+      "optional2Suffix": "。",
+      "optionalNote": "此设计是模块化的，不会影响应用的其余部分。"
+    },
+    "userManagement": {
+      "title": "用户列表",
+      "description": "在这里管理用户及其角色。",
+      "learnMoreSame": "这与",
+      "learnMoreManage": "您可以通过页面右上角的用户菜单退出登录或管理/删除账户。"
+    },
+    "unauthorized": {
+      "title": "未授权访问",
+      "descPrefix": "您必须通过 Clerk 完成身份验证",
+      "learnMoreSame": "这与",
+      "learnMoreSignIn": "您必须先使用 Clerk 登录才能访问此路由。",
+      "learnMoreAfter": "登录后，您可以通过此页面上的用户菜单退出登录或删除账户。",
+      "descSuffix": "才能访问此资源。",
+      "goBack": "返回",
+      "signIn": "登录",
+      "redirectingIn": "将在 {{count}} 秒后跳转到登录页",
+      "redirecting": "正在跳转...",
+      "cancelRedirect": "取消跳转"
+    },
+    "authLayout": {
+      "welcome": "欢迎来到 Clerk 认证示例页面。",
+      "backTo": "返回",
+      "dashboard": "仪表盘",
+      "question": "？"
+    }
+  }
+}

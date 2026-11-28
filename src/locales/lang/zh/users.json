@@ -1,0 +1,105 @@
+{
+  "users": {
+    "title": "用户列表",
+    "description": "在这里管理用户及其角色。",
+    "entity": "用户",
+    "entityPlural": "用户",
+    "searchPlaceholder": "筛选用户...",
+    "status": {
+      "label": "状态",
+      "active": "启用",
+      "inactive": "停用",
+      "invited": "已邀请",
+      "suspended": "已暂停"
+    },
+    "roles": {
+      "label": "角色",
+      "superadmin": "超级管理员",
+      "admin": "管理员",
+      "manager": "经理",
+      "cashier": "收银员"
+    },
+    "fields": {
+      "username": "用户名",
+      "name": "姓名",
+      "email": "邮箱",
+      "phoneNumber": "手机号",
+      "status": "状态",
+      "firstName": "名",
+      "lastName": "姓",
+      "role": "角色",
+      "password": "密码",
+      "confirmPassword": "确认密码"
+    },
+    "actions": {
+      "invite": "邀请用户",
+      "add": "添加用户",
+      "edit": "编辑用户",
+      "addTitle": "添加新用户",
+      "updateDesc": "在此更新用户信息。",
+      "createDesc": "在此创建新用户。",
+      "clickSave": "完成后请点击保存。",
+      "selectRole": "选择角色"
+    },
+    "placeholders": {
+      "firstName": "三",
+      "lastName": "张",
+      "username": "zhang_san",
+      "email": "john.doe@gmail.com",
+      "phoneNumber": "+8613800000000",
+      "password": "例如：S3cur3P@ssw0rd"
+    },
+    "delete": {
+      "title": "删除用户",
+      "desc": "确定要删除 {{username}} 吗？此操作将永久从系统中移除角色为 {{role}} 的用户，且无法撤销。",
+      "usernameLabel": "用户名：",
+      "usernamePlaceholder": "输入用户名以确认删除。",
+      "deleted": "以下用户已被删除：",
+      "multiTitle": "删除 {{count}} 个用户",
+      "multiDesc": "确定要删除选中的用户吗？此操作无法撤销。",
+      "deleteCount_one": "已删除 {{count}} 个用户",
+      "deleteCount_other": "已删除 {{count}} 个用户",
+      "loading": "正在删除用户..."
+    },
+    "invite": {
+      "title": "邀请用户",
+      "desc": "通过发送邮件邀请新用户加入您的团队。分配角色以定义其访问级别。",
+      "emailPlaceholder": "例如：john.doe@gmail.com",
+      "description": "描述（可选）",
+      "descriptionPlaceholder": "为邀请添加个人备注（可选）",
+      "emailRequired": "请输入要邀请的邮箱。",
+      "roleRequired": "请选择角色。"
+    },
+    "bulk": {
+      "invite": "邀请选中用户",
+      "activate": "启用选中用户",
+      "deactivate": "停用选中用户",
+      "delete": "删除选中用户",
+      "activating": "正在启用用户...",
+      "deactivating": "正在停用用户...",
+      "activated_one": "已启用 {{count}} 个用户",
+      "activated_other": "已启用 {{count}} 个用户",
+      "deactivated_one": "已停用 {{count}} 个用户",
+      "deactivated_other": "已停用 {{count}} 个用户",
+      "inviting": "正在邀请用户...",
+      "invited_one": "已邀请 {{count}} 个用户",
+      "invited_other": "已邀请 {{count}} 个用户",
+      "errorActivating": "启用用户时出错",
+      "errorDeactivating": "停用用户时出错",
+      "errorInviting": "邀请用户时出错"
+    },
+    "validation": {
+      "firstNameRequired": "请输入名。",
+      "lastNameRequired": "请输入姓。",
+      "usernameRequired": "请输入用户名。",
+      "phoneRequired": "请输入手机号。",
+      "emailRequired": "请输入邮箱。",
+      "roleRequired": "请选择角色。",
+      "passwordRequired": "请输入密码。",
+      "passwordMin": "密码长度至少为 8 个字符。",
+      "passwordLowercase": "密码必须包含至少一个小写字母。",
+      "passwordNumber": "密码必须包含至少一个数字。",
+      "passwordMismatch": "两次输入的密码不一致。"
+    }
+  }
+}

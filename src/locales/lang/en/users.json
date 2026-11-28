@@ -1,0 +1,105 @@
+{
+  "users": {
+    "title": "User List",
+    "description": "Manage your users and their roles here.",
+    "entity": "user",
+    "entityPlural": "users",
+    "searchPlaceholder": "Filter users...",
+    "status": {
+      "label": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "invited": "Invited",
+      "suspended": "Suspended"
+    },
+    "roles": {
+      "label": "Role",
+      "superadmin": "Superadmin",
+      "admin": "Admin",
+      "manager": "Manager",
+      "cashier": "Cashier"
+    },
+    "fields": {
+      "username": "Username",
+      "name": "Name",
+      "email": "Email",
+      "phoneNumber": "Phone Number",
+      "status": "Status",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "role": "Role",
+      "password": "Password",
+      "confirmPassword": "Confirm Password"
+    },
+    "actions": {
+      "invite": "Invite User",
+      "add": "Add User",
+      "edit": "Edit User",
+      "addTitle": "Add New User",
+      "updateDesc": "Update the user here.",
+      "createDesc": "Create new user here.",
+      "clickSave": "Click save when you're done.",
+      "selectRole": "Select a role"
+    },
+    "placeholders": {
+      "firstName": "John",
+      "lastName": "Doe",
+      "username": "john_doe",
+      "email": "john.doe@gmail.com",
+      "phoneNumber": "+123456789",
+      "password": "e.g., S3cur3P@ssw0rd"
+    },
+    "delete": {
+      "title": "Delete User",
+      "desc": "Are you sure you want to delete {{username}}? This action will permanently remove the user with the role of {{role}} from the system. This cannot be undone.",
+      "usernameLabel": "Username:",
+      "usernamePlaceholder": "Enter username to confirm deletion.",
+      "deleted": "The following user has been deleted:",
+      "multiTitle": "Delete {{count}} users",
+      "multiDesc": "Are you sure you want to delete the selected users? This action cannot be undone.",
+      "deleteCount_one": "Deleted {{count}} user",
+      "deleteCount_other": "Deleted {{count}} users",
+      "loading": "Deleting users..."
+    },
+    "invite": {
+      "title": "Invite User",
+      "desc": "Invite new user to join your team by sending them an email invitation. Assign a role to define their access level.",
+      "emailPlaceholder": "eg: john.doe@gmail.com",
+      "description": "Description (optional)",
+      "descriptionPlaceholder": "Add a personal note to your invitation (optional)",
+      "emailRequired": "Please enter an email to invite.",
+      "roleRequired": "Role is required."
+    },
+    "bulk": {
+      "invite": "Invite selected users",
+      "activate": "Activate selected users",
+      "deactivate": "Deactivate selected users",
+      "delete": "Delete selected users",
+      "activating": "Activating users...",
+      "deactivating": "Deactivating users...",
+      "activated_one": "Activated {{count}} user",
+      "activated_other": "Activated {{count}} users",
+      "deactivated_one": "Deactivated {{count}} user",
+      "deactivated_other": "Deactivated {{count}} users",
+      "inviting": "Inviting users...",
+      "invited_one": "Invited {{count}} user",
+      "invited_other": "Invited {{count}} users",
+      "errorActivating": "Error activating users",
+      "errorDeactivating": "Error deactivating users",
+      "errorInviting": "Error inviting users"
+    },
+    "validation": {
+      "firstNameRequired": "First Name is required.",
+      "lastNameRequired": "Last Name is required.",
+      "usernameRequired": "Username is required.",
+      "phoneRequired": "Phone number is required.",
+      "emailRequired": "Email is required.",
+      "roleRequired": "Role is required.",
+      "passwordRequired": "Password is required.",
+      "passwordMin": "Password must be at least 8 characters long.",
+      "passwordLowercase": "Password must contain at least one lowercase letter.",
+      "passwordNumber": "Password must contain at least one number.",
+      "passwordMismatch": "Passwords don't match."
+    }
+  }
+}

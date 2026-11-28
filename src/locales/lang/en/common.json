@@ -1,0 +1,165 @@
+{
+  "common": {
+    "actions": {
+      "save": "Save",
+      "saveChanges": "Save changes",
+      "cancel": "Cancel",
+      "close": "Close",
+      "delete": "Delete",
+      "edit": "Edit",
+      "reset": "Reset",
+      "search": "Search",
+      "select": "Select",
+      "continue": "Continue",
+      "goBack": "Go Back",
+      "backToHome": "Back to Home",
+      "add": "Add",
+      "create": "Create",
+      "update": "Update",
+      "import": "Import",
+      "download": "Download",
+      "invite": "Invite",
+      "send": "Send",
+      "chat": "Chat",
+      "verify": "Verify",
+      "connect": "Connect",
+      "connected": "Connected",
+      "notConnected": "Not Connected",
+      "learnMore": "Learn more",
+      "view": "View",
+      "loading": "Loading...",
+      "pickDate": "Pick a date",
+      "resendCode": "Resend a new code.",
+      "sendMessage": "Send message",
+      "createAccount": "Create Account",
+      "signIn": "Sign in",
+      "signOut": "Sign out",
+      "signUp": "Sign Up",
+      "forgotPassword": "Forgot password?",
+      "openMenu": "Open menu",
+      "toggleSidebar": "Toggle Sidebar",
+      "toggleTheme": "Toggle theme",
+      "openThemeSettings": "Open theme settings",
+      "openNavigation": "Toggle navigation menu"
+    },
+    "search": {
+      "placeholder": "Search",
+      "commandPlaceholder": "Type a command or search...",
+      "noResults": "No results found."
+    },
+    "theme": {
+      "title": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "description": "Choose between system preference, light mode, or dark mode"
+    },
+    "settings": {
+      "title": "Theme Settings",
+      "description": "Adjust the appearance and layout to suit your preferences.",
+      "resetAll": "Reset",
+      "resetAllAria": "Reset all settings to default values",
+      "themeResetAria": "Reset theme preference to default",
+      "themeRadioAria": "Select theme preference",
+      "sidebar": {
+        "title": "Sidebar",
+        "inset": "Inset",
+        "floating": "Floating",
+        "sidebar": "Sidebar",
+        "description": "Choose between inset, floating, or standard sidebar layout",
+        "resetAria": "Reset sidebar style to default",
+        "radioAria": "Select sidebar style"
+      },
+      "layout": {
+        "title": "Layout",
+        "default": "Default",
+        "compact": "Compact",
+        "full": "Full layout",
+        "description": "Choose between default expanded, compact icon-only, or full layout mode",
+        "resetAria": "Reset layout options to default",
+        "radioAria": "Select layout style"
+      },
+      "direction": {
+        "title": "Direction",
+        "ltr": "Left to Right",
+        "rtl": "Right to Left",
+        "description": "Choose between left-to-right or right-to-left site direction",
+        "resetAria": "Reset text direction to default",
+        "radioAria": "Select site direction"
+      }
+    },
+    "language": {
+      "title": "Language",
+      "description": "Choose the language used in the interface.",
+      "resetAria": "Reset language to default",
+      "radioAria": "Select language"
+    },
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "skipToMain": "Skip to Main",
+    "signOut": {
+      "title": "Sign out",
+      "desc": "Are you sure you want to sign out? You will need to sign in again to access your account.",
+      "confirm": "Sign out"
+    },
+    "dialog": {
+      "cancel": "Cancel",
+      "continue": "Continue"
+    },
+    "delete": {
+      "warning": "Warning!",
+      "warningDesc": "Please be careful, this operation can not be rolled back.",
+      "confirmWord": "DELETE",
+      "typeConfirm": "Confirm by typing \"{{word}}\":",
+      "typeConfirmPlaceholder": "Type \"{{word}}\" to confirm.",
+      "typeError": "Please type \"{{word}}\" to confirm."
+    },
+    "table": {
+      "filter": "Filter...",
+      "reset": "Reset",
+      "view": "View",
+      "toggleColumns": "Toggle columns",
+      "rowsPerPage": "Rows per page",
+      "pageOf": "Page {{current}} of {{total}}",
+      "firstPage": "Go to first page",
+      "previousPage": "Go to previous page",
+      "nextPage": "Go to next page",
+      "lastPage": "Go to last page",
+      "goToPage": "Go to page {{page}}",
+      "clearFilters": "Clear filters",
+      "selectAll": "Select all",
+      "selectRow": "Select row",
+      "asc": "Asc",
+      "desc": "Desc",
+      "hide": "Hide",
+      "selected": "{{count}} selected",
+      "selectedCount": "{{count}} selected",
+      "selectedItems": "{{entity}} selected",
+      "selectedLabel": "selected",
+      "bulkAria": "Bulk actions for {{count}} selected {{entity}}",
+      "bulkAnnouncement": "{{count}} {{entity}} selected. Bulk actions toolbar is available.",
+      "clearSelection": "Clear selection",
+      "clearSelectionHint": "Clear selection (Escape)"
+    },
+    "placeholder": {
+      "email": "name@example.com",
+      "password": "********"
+    },
+    "toast": {
+      "error": "Error",
+      "submitted": "You submitted the following values:",
+      "contentNotModified": "Content not modified!",
+      "sessionExpired": "Session expired!",
+      "internalServerError": "Internal Server Error!",
+      "somethingWentWrong": "Something went wrong!",
+      "noContent": "No content."
+    },
+    "comingSoon": {
+      "title": "Coming Soon!",
+      "description": "This page has not been created yet.",
+      "note": "Stay tuned though!"
+    }
+  }
+}

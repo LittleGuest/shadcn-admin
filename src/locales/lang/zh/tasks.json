@@ -1,0 +1,94 @@
+{
+  "tasks": {
+    "title": "任务",
+    "description": "这是您本月的任务列表！",
+    "entity": "任务",
+    "entityPlural": "任务",
+    "searchPlaceholder": "按标题或 ID 筛选...",
+    "columns": {
+      "task": "任务",
+      "title": "标题",
+      "status": "状态",
+      "priority": "优先级"
+    },
+    "labels": {
+      "label": "标签",
+      "bug": "缺陷",
+      "feature": "功能",
+      "documentation": "文档"
+    },
+    "statuses": {
+      "backlog": "待办池",
+      "todo": "待处理",
+      "inProgress": "进行中",
+      "done": "已完成",
+      "canceled": "已取消"
+    },
+    "priorities": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "critical": "紧急"
+    },
+    "actions": {
+      "import": "导入",
+      "create": "新建",
+      "edit": "编辑",
+      "makeCopy": "创建副本",
+      "favorite": "收藏",
+      "labels": "标签",
+      "selectStatus": "选择状态",
+      "titlePlaceholder": "输入标题"
+    },
+    "mutate": {
+      "createTitle": "新建任务",
+      "updateTitle": "更新任务",
+      "createDesc": "填写必要信息以添加新任务。完成后请点击保存。",
+      "updateDesc": "填写必要信息以更新任务。完成后请点击保存。",
+      "title": "标题",
+      "status": "状态",
+      "label": "标签",
+      "priority": "优先级"
+    },
+    "importDialog": {
+      "title": "导入任务",
+      "desc": "从 CSV 文件快速导入任务。",
+      "file": "文件",
+      "submit": "导入",
+      "uploadRequired": "请上传文件。",
+      "csvOnly": "请上传 CSV 格式文件。",
+      "success": "您已导入以下文件："
+    },
+    "delete": {
+      "title": "删除任务：{{id}} ?",
+      "desc": "您即将删除 ID 为 {{id}} 的任务。此操作无法撤销。",
+      "deleted": "以下任务已被删除：",
+      "multiTitle": "删除 {{count}} 个任务",
+      "multiDesc": "确定要删除选中的任务吗？此操作无法撤销。",
+      "deleteCount_one": "已删除 {{count}} 个任务",
+      "deleteCount_other": "已删除 {{count}} 个任务",
+      "loading": "正在删除任务..."
+    },
+    "bulk": {
+      "updateStatus": "更新状态",
+      "updatePriority": "更新优先级",
+      "export": "导出任务",
+      "delete": "删除选中任务",
+      "updatingStatus": "正在更新状态...",
+      "updatingPriority": "正在更新优先级...",
+      "exporting": "正在导出任务...",
+      "statusUpdated_one": "已将 {{count}} 个任务的状态更新为“{{status}}”。",
+      "statusUpdated_other": "已将 {{count}} 个任务的状态更新为“{{status}}”。",
+      "priorityUpdated_one": "已将 {{count}} 个任务的优先级更新为“{{priority}}”。",
+      "priorityUpdated_other": "已将 {{count}} 个任务的优先级更新为“{{priority}}”。",
+      "exported_one": "已导出 {{count}} 个任务到 CSV。",
+      "exported_other": "已导出 {{count}} 个任务到 CSV。"
+    },
+    "validation": {
+      "titleRequired": "请输入标题。",
+      "statusRequired": "请选择状态。",
+      "labelRequired": "请选择标签。",
+      "priorityRequired": "请选择优先级。"
+    }
+  }
+}

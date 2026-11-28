@@ -1,0 +1,51 @@
+{
+  "clerk": {
+    "missingKey": {
+      "alertTitle": "No Publishable Key Found!",
+      "alertDesc": "You need to generate a publishable key from Clerk and put it inside the",
+      "title": "Set your Clerk API key",
+      "step1Prefix": "In the",
+      "step1Suffix": "Dashboard, navigate to the API keys page.",
+      "step2Prefix": "In the",
+      "quickCopy": "Quick Copy",
+      "step2Suffix": "section, copy your Clerk Publishable Key.",
+      "step3Prefix": "Rename",
+      "step3Mid": "to",
+      "step4Prefix": "Paste your key into your",
+      "step4Suffix": "file.",
+      "result": "The final result should resemble the following:",
+      "optionalTitle": "Clerk Integration is Optional",
+      "optional1Prefix": "The Clerk integration lives entirely inside",
+      "optional1Suffix": ". If you plan to use Clerk as your auth service, you might want to place",
+      "optional1End": "at the root route.",
+      "optional2Prefix": "However, if you don't plan to use Clerk, you can safely remove this directory and related dependency",
+      "optional2Suffix": ".",
+      "optionalNote": "This setup is modular by design and won't affect the rest of the application."
+    },
+    "userManagement": {
+      "title": "User List",
+      "description": "Manage your users and their roles here.",
+      "learnMoreSame": "This is the same as",
+      "learnMoreManage": "You can sign out or manage/delete your account via the User Profile menu in the top-right corner of the page."
+    },
+    "unauthorized": {
+      "title": "Unauthorized Access",
+      "descPrefix": "You must be authenticated via Clerk",
+      "learnMoreSame": "This is the same as",
+      "learnMoreSignIn": "You must first sign in using Clerk to access this route.",
+      "learnMoreAfter": "After signing in, you'll be able to sign out or delete your account via the User Profile dropdown on this page.",
+      "descSuffix": "to access this resource.",
+      "goBack": "Go Back",
+      "signIn": "Sign in",
+      "redirectingIn": "Redirecting to Sign In page in {{count}}s",
+      "redirecting": "Redirecting...",
+      "cancelRedirect": "Cancel Redirect"
+    },
+    "authLayout": {
+      "welcome": "Welcome to the example Clerk auth page.",
+      "backTo": "Back to",
+      "dashboard": "Dashboard",
+      "question": "?"
+    }
+  }
+}

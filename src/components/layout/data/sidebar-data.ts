@@ -1,0 +1,205 @@
+import {
+  Construction,
+  LayoutDashboard,
+  Monitor,
+  Bug,
+  ListTodo,
+  FileX,
+  HelpCircle,
+  Lock,
+  Bell,
+  Package,
+  Palette,
+  ServerOff,
+  Settings,
+  Wrench,
+  UserCog,
+  UserX,
+  Users,
+  MessagesSquare,
+  ShieldCheck,
+  AudioWaveform,
+  Command,
+  GalleryVerticalEnd,
+} from 'lucide-react'
+import { ClerkLogo } from '@/assets/clerk-logo'
+import { type SidebarData } from '../types'
+
+export const sidebarData: SidebarData = {
+  user: {
+    name: 'satnaing',
+    email: 'satnaingdev@gmail.com',
+    avatar: '/avatars/shadcn.jpg',
+  },
+  teams: [
+    {
+      name: 'Shadcn Admin',
+      logo: Command,
+      plan: 'nav.team.vitePlan',
+    },
+    {
+      name: 'Acme Inc',
+      logo: GalleryVerticalEnd,
+      plan: 'nav.team.enterprisePlan',
+    },
+    {
+      name: 'Acme Corp.',
+      logo: AudioWaveform,
+      plan: 'nav.team.startupPlan',
+    },
+  ],
+  navGroups: [
+    {
+      title: 'nav.groups.general',
+      items: [
+        {
+          title: 'nav.items.dashboard',
+          url: '/',
+          icon: LayoutDashboard,
+        },
+        {
+          title: 'nav.items.tasks',
+          url: '/tasks',
+          icon: ListTodo,
+        },
+        {
+          title: 'nav.items.apps',
+          url: '/apps',
+          icon: Package,
+        },
+        {
+          title: 'nav.items.chats',
+          url: '/chats',
+          badge: '3',
+          icon: MessagesSquare,
+        },
+        {
+          title: 'nav.items.users',
+          url: '/users',
+          icon: Users,
+        },
+        {
+          title: 'nav.items.securedByClerk',
+          icon: ClerkLogo,
+          items: [
+            {
+              title: 'nav.items.signIn',
+              url: '/clerk/sign-in',
+            },
+            {
+              title: 'nav.items.signUp',
+              url: '/clerk/sign-up',
+            },
+            {
+              title: 'nav.items.userManagement',
+              url: '/clerk/user-management',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'nav.groups.pages',
+      items: [
+        {
+          title: 'nav.items.auth',
+          icon: ShieldCheck,
+          items: [
+            {
+              title: 'nav.items.signIn',
+              url: '/sign-in',
+            },
+            {
+              title: 'nav.items.signIn2Col',
+              url: '/sign-in-2',
+            },
+            {
+              title: 'nav.items.signUp',
+              url: '/sign-up',
+            },
+            {
+              title: 'nav.items.forgotPassword',
+              url: '/forgot-password',
+            },
+            {
+              title: 'nav.items.otp',
+              url: '/otp',
+            },
+          ],
+        },
+        {
+          title: 'nav.items.errors',
+          icon: Bug,
+          items: [
+            {
+              title: 'nav.items.unauthorized',
+              url: '/errors/unauthorized',
+              icon: Lock,
+            },
+            {
+              title: 'nav.items.forbidden',
+              url: '/errors/forbidden',
+              icon: UserX,
+            },
+            {
+              title: 'nav.items.notFound',
+              url: '/errors/not-found',
+              icon: FileX,
+            },
+            {
+              title: 'nav.items.internalServerError',
+              url: '/errors/internal-server-error',
+              icon: ServerOff,
+            },
+            {
+              title: 'nav.items.maintenanceError',
+              url: '/errors/maintenance-error',
+              icon: Construction,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'nav.groups.other',
+      items: [
+        {
+          title: 'nav.items.settings',
+          icon: Settings,
+          items: [
+            {
+              title: 'nav.items.profile',
+              url: '/settings',
+              icon: UserCog,
+            },
+            {
+              title: 'nav.items.account',
+              url: '/settings/account',
+              icon: Wrench,
+            },
+            {
+              title: 'nav.items.appearance',
+              url: '/settings/appearance',
+              icon: Palette,
+            },
+            {
+              title: 'nav.items.notifications',
+              url: '/settings/notifications',
+              icon: Bell,
+            },
+            {
+              title: 'nav.items.display',
+              url: '/settings/display',
+              icon: Monitor,
+            },
+          ],
+        },
+        {
+          title: 'nav.items.helpCenter',
+          url: '/help-center',
+          icon: HelpCircle,
+        },
+      ],
+    },
+  ],
+}

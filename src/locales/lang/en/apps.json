@@ -1,0 +1,27 @@
+{
+  "apps": {
+    "title": "App Integrations",
+    "description": "Here's a list of your apps for the integration!",
+    "filterPlaceholder": "Filter apps...",
+    "all": "All Apps",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "descriptions": {
+      "telegram": "Connect with Telegram for real-time communication.",
+      "notion": "Effortlessly sync Notion pages for seamless collaboration.",
+      "figma": "View and collaborate on Figma designs in one place.",
+      "trello": "Sync Trello cards for streamlined project management.",
+      "slack": "Integrate Slack for efficient team communication",
+      "zoom": "Host Zoom meetings directly from the dashboard.",
+      "stripe": "Easily manage Stripe transactions and payments.",
+      "gmail": "Access and manage Gmail messages effortlessly.",
+      "medium": "Explore and share Medium stories on your dashboard.",
+      "skype": "Connect with Skype contacts seamlessly.",
+      "docker": "Effortlessly manage Docker containers on your dashboard.",
+      "github": "Streamline code management with GitHub integration.",
+      "gitlab": "Efficiently manage code projects with GitLab integration.",
+      "discord": "Connect with Discord for seamless team communication.",
+      "whatsapp": "Easily integrate WhatsApp for direct messaging."
+    }
+  }
+}

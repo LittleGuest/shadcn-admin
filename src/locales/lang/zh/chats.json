@@ -1,0 +1,16 @@
+{
+  "chats": {
+    "inbox": "收件箱",
+    "searchPlaceholder": "搜索聊天...",
+    "you": "我",
+    "youPrefix": "我：{{message}}",
+    "yourMessages": "您的消息",
+    "startChat": "发送消息以开始聊天。",
+    "typeMessage": "输入消息...",
+    "chatTextbox": "聊天输入框",
+    "to": "收件人：",
+    "searchPeople": "搜索联系人...",
+    "noPeople": "未找到联系人。",
+    "newMessage": "新消息"
+  }
+}

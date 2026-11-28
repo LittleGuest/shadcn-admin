@@ -1,0 +1,78 @@
+{
+  "dashboard": {
+    "title": "仪表盘",
+    "download": "下载",
+    "avatar": "头像",
+    "topNav": {
+      "overview": "概览",
+      "customers": "客户",
+      "products": "产品",
+      "settings": "设置"
+    },
+    "tabs": {
+      "overview": "概览",
+      "analytics": "分析",
+      "reports": "报表",
+      "notifications": "通知"
+    },
+    "cards": {
+      "totalRevenue": "总收入",
+      "subscriptions": "订阅数",
+      "sales": "销售额",
+      "activeNow": "当前活跃",
+      "revenueChange": "较上月 +20.1%",
+      "subscriptionsChange": "较上月 +180.1%",
+      "salesChange": "较上月 +19%",
+      "activeChange": "较上小时 +201"
+    },
+    "overview": "概览",
+    "recentSales": "最近销售",
+    "recentSalesDesc": "本月您完成了 265 笔销售。",
+    "analytics": {
+      "trafficOverview": "流量概览",
+      "trafficDesc": "每周点击量和独立访客",
+      "totalClicks": "总点击量",
+      "clicksChange": "较上周 +12.4%",
+      "uniqueVisitors": "独立访客",
+      "visitorsChange": "较上周 +5.8%",
+      "bounceRate": "跳出率",
+      "bounceChange": "较上周 -3.2%",
+      "avgSession": "平均会话时长",
+      "sessionChange": "较上周 +18 秒",
+      "referrers": "来源",
+      "referrersDesc": "带来流量的主要来源",
+      "devices": "设备",
+      "devicesDesc": "用户如何访问您的应用",
+      "direct": "直接访问",
+      "productHunt": "Product Hunt",
+      "twitter": "Twitter",
+      "blog": "博客",
+      "desktop": "桌面端",
+      "mobile": "移动端",
+      "tablet": "平板"
+    },
+    "months": {
+      "jan": "1月",
+      "feb": "2月",
+      "mar": "3月",
+      "apr": "4月",
+      "may": "5月",
+      "jun": "6月",
+      "jul": "7月",
+      "aug": "8月",
+      "sep": "9月",
+      "oct": "10月",
+      "nov": "11月",
+      "dec": "12月"
+    },
+    "weekdays": {
+      "mon": "周一",
+      "tue": "周二",
+      "wed": "周三",
+      "thu": "周四",
+      "fri": "周五",
+      "sat": "周六",
+      "sun": "周日"
+    }
+  }
+}

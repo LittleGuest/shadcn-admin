@@ -1,0 +1,78 @@
+{
+  "dashboard": {
+    "title": "Dashboard",
+    "download": "Download",
+    "avatar": "Avatar",
+    "topNav": {
+      "overview": "Overview",
+      "customers": "Customers",
+      "products": "Products",
+      "settings": "Settings"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "analytics": "Analytics",
+      "reports": "Reports",
+      "notifications": "Notifications"
+    },
+    "cards": {
+      "totalRevenue": "Total Revenue",
+      "subscriptions": "Subscriptions",
+      "sales": "Sales",
+      "activeNow": "Active Now",
+      "revenueChange": "+20.1% from last month",
+      "subscriptionsChange": "+180.1% from last month",
+      "salesChange": "+19% from last month",
+      "activeChange": "+201 since last hour"
+    },
+    "overview": "Overview",
+    "recentSales": "Recent Sales",
+    "recentSalesDesc": "You made 265 sales this month.",
+    "analytics": {
+      "trafficOverview": "Traffic Overview",
+      "trafficDesc": "Weekly clicks and unique visitors",
+      "totalClicks": "Total Clicks",
+      "clicksChange": "+12.4% vs last week",
+      "uniqueVisitors": "Unique Visitors",
+      "visitorsChange": "+5.8% vs last week",
+      "bounceRate": "Bounce Rate",
+      "bounceChange": "-3.2% vs last week",
+      "avgSession": "Avg. Session",
+      "sessionChange": "+18s vs last week",
+      "referrers": "Referrers",
+      "referrersDesc": "Top sources driving traffic",
+      "devices": "Devices",
+      "devicesDesc": "How users access your app",
+      "direct": "Direct",
+      "productHunt": "Product Hunt",
+      "twitter": "Twitter",
+      "blog": "Blog",
+      "desktop": "Desktop",
+      "mobile": "Mobile",
+      "tablet": "Tablet"
+    },
+    "months": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    },
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  }
+}

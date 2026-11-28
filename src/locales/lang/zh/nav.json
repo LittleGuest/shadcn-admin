@@ -1,0 +1,57 @@
+{
+  "nav": {
+    "groups": {
+      "general": "通用",
+      "pages": "页面",
+      "other": "其他"
+    },
+    "items": {
+      "dashboard": "仪表盘",
+      "tasks": "任务",
+      "apps": "应用",
+      "chats": "聊天",
+      "users": "用户",
+      "securedByClerk": "Clerk 安全认证",
+      "auth": "认证",
+      "signIn": "登录",
+      "signIn2Col": "登录（双栏）",
+      "signUp": "注册",
+      "forgotPassword": "忘记密码",
+      "otp": "动态验证码",
+      "userManagement": "用户管理",
+      "errors": "错误页",
+      "unauthorized": "未授权",
+      "forbidden": "禁止访问",
+      "notFound": "页面不存在",
+      "internalServerError": "服务器内部错误",
+      "maintenanceError": "维护中",
+      "settings": "设置",
+      "profile": "个人资料",
+      "account": "账户",
+      "appearance": "外观",
+      "notifications": "通知",
+      "display": "显示",
+      "helpCenter": "帮助中心"
+    },
+    "userMenu": {
+      "upgrade": "升级到专业版",
+      "account": "账户",
+      "billing": "账单",
+      "notifications": "通知",
+      "signOut": "退出登录",
+      "profile": "个人资料",
+      "settings": "设置",
+      "newTeam": "新建团队"
+    },
+    "team": {
+      "title": "团队",
+      "add": "添加团队",
+      "vitePlan": "Vite + ShadcnUI",
+      "enterprisePlan": "企业版",
+      "startupPlan": "初创版"
+    },
+    "sponsors": {
+      "label": "赞助商"
+    }
+  }
+}

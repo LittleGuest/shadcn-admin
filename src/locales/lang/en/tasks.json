@@ -1,0 +1,94 @@
+{
+  "tasks": {
+    "title": "Tasks",
+    "description": "Here's a list of your tasks for this month!",
+    "entity": "task",
+    "entityPlural": "tasks",
+    "searchPlaceholder": "Filter by title or ID...",
+    "columns": {
+      "task": "Task",
+      "title": "Title",
+      "status": "Status",
+      "priority": "Priority"
+    },
+    "labels": {
+      "label": "Label",
+      "bug": "Bug",
+      "feature": "Feature",
+      "documentation": "Documentation"
+    },
+    "statuses": {
+      "backlog": "Backlog",
+      "todo": "Todo",
+      "inProgress": "In Progress",
+      "done": "Done",
+      "canceled": "Canceled"
+    },
+    "priorities": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "actions": {
+      "import": "Import",
+      "create": "Create",
+      "edit": "Edit",
+      "makeCopy": "Make a copy",
+      "favorite": "Favorite",
+      "labels": "Labels",
+      "selectStatus": "Select dropdown",
+      "titlePlaceholder": "Enter a title"
+    },
+    "mutate": {
+      "createTitle": "Create Task",
+      "updateTitle": "Update Task",
+      "createDesc": "Add a new task by providing necessary info. Click save when you're done.",
+      "updateDesc": "Update the task by providing necessary info. Click save when you're done.",
+      "title": "Title",
+      "status": "Status",
+      "label": "Label",
+      "priority": "Priority"
+    },
+    "importDialog": {
+      "title": "Import Tasks",
+      "desc": "Import tasks quickly from a CSV file.",
+      "file": "File",
+      "submit": "Import",
+      "uploadRequired": "Please upload a file.",
+      "csvOnly": "Please upload csv format.",
+      "success": "You have imported the following file:"
+    },
+    "delete": {
+      "title": "Delete this task: {{id}} ?",
+      "desc": "You are about to delete a task with the ID {{id}}. This action cannot be undone.",
+      "deleted": "The following task has been deleted:",
+      "multiTitle": "Delete {{count}} tasks",
+      "multiDesc": "Are you sure you want to delete the selected tasks? This action cannot be undone.",
+      "deleteCount_one": "Deleted {{count}} task",
+      "deleteCount_other": "Deleted {{count}} tasks",
+      "loading": "Deleting tasks..."
+    },
+    "bulk": {
+      "updateStatus": "Update status",
+      "updatePriority": "Update priority",
+      "export": "Export tasks",
+      "delete": "Delete selected tasks",
+      "updatingStatus": "Updating status...",
+      "updatingPriority": "Updating priority...",
+      "exporting": "Exporting tasks...",
+      "statusUpdated_one": "Status updated to \"{{status}}\" for {{count}} task.",
+      "statusUpdated_other": "Status updated to \"{{status}}\" for {{count}} tasks.",
+      "priorityUpdated_one": "Priority updated to \"{{priority}}\" for {{count}} task.",
+      "priorityUpdated_other": "Priority updated to \"{{priority}}\" for {{count}} tasks.",
+      "exported_one": "Exported {{count}} task to CSV.",
+      "exported_other": "Exported {{count}} tasks to CSV."
+    },
+    "validation": {
+      "titleRequired": "Title is required.",
+      "statusRequired": "Please select a status.",
+      "labelRequired": "Please select a label.",
+      "priorityRequired": "Please choose a priority."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "chats": {
+    "inbox": "Inbox",
+    "searchPlaceholder": "Search chat...",
+    "you": "You",
+    "youPrefix": "You: {{message}}",
+    "yourMessages": "Your messages",
+    "startChat": "Send a message to start a chat.",
+    "typeMessage": "Type your messages...",
+    "chatTextbox": "Chat Text Box",
+    "to": "To:",
+    "searchPeople": "Search people...",
+    "noPeople": "No people found.",
+    "newMessage": "New message"
+  }
+}

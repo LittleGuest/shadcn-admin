@@ -1,0 +1,27 @@
+{
+  "apps": {
+    "title": "应用集成",
+    "description": "这里是可供集成的应用列表！",
+    "filterPlaceholder": "筛选应用...",
+    "all": "全部应用",
+    "ascending": "升序",
+    "descending": "降序",
+    "descriptions": {
+      "telegram": "连接 Telegram，实现实时沟通。",
+      "notion": "轻松同步 Notion 页面，实现无缝协作。",
+      "figma": "在一个地方查看和协作 Figma 设计。",
+      "trello": "同步 Trello 卡片，简化项目管理。",
+      "slack": "集成 Slack，实现高效的团队沟通。",
+      "zoom": "直接从仪表盘发起 Zoom 会议。",
+      "stripe": "轻松管理 Stripe 交易和付款。",
+      "gmail": "轻松访问和管理 Gmail 邮件。",
+      "medium": "在仪表盘上浏览和分享 Medium 文章。",
+      "skype": "无缝连接 Skype 联系人。",
+      "docker": "在仪表盘上轻松管理 Docker 容器。",
+      "github": "通过 GitHub 集成简化代码管理。",
+      "gitlab": "通过 GitLab 集成高效管理代码项目。",
+      "discord": "连接 Discord，实现无缝团队沟通。",
+      "whatsapp": "轻松集成 WhatsApp，直接发送消息。"
+    }
+  }
+}
