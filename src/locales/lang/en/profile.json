@@ -1,0 +1,55 @@
+{
+  "profile": {
+    "title": "Profile",
+    "tabs": {
+      "basic": "Basic Settings",
+      "security": "Security Settings",
+      "password": "Change Password",
+      "notice": "Notifications"
+    },
+    "base": {
+      "name": "Name",
+      "username": "Username",
+      "roles": "Roles",
+      "rolesPlaceholder": "Select roles",
+      "roleAdmin": "Administrator",
+      "roleUser": "User",
+      "roleTest": "Tester",
+      "introduction": "Introduction",
+      "introductionPlaceholder": "Tell us a little bit about yourself",
+      "update": "Update basic profile"
+    },
+    "security": {
+      "accountPassword": "Account password",
+      "accountPasswordDesc": "Current password strength: strong",
+      "phone": "Security phone",
+      "phoneDesc": "Bound phone: 138****8293",
+      "question": "Security question",
+      "questionDesc": "Not set. A security question helps protect your account.",
+      "email": "Backup email",
+      "emailDesc": "Bound email: ant***sign.com",
+      "mfa": "MFA device",
+      "mfaDesc": "Not bound. Bind an MFA device for two-step verification."
+    },
+    "password": {
+      "old": "Old password",
+      "oldPlaceholder": "Enter your old password",
+      "new": "New password",
+      "newPlaceholder": "Enter your new password",
+      "confirm": "Confirm password",
+      "confirmPlaceholder": "Enter your new password again",
+      "required": "Please enter your password.",
+      "mismatch": "The two passwords do not match.",
+      "update": "Update password",
+      "success": "Password updated"
+    },
+    "notice": {
+      "accountPassword": "Account password",
+      "accountPasswordDesc": "Messages from other users will be sent as in-site notifications.",
+      "systemMessage": "System messages",
+      "systemMessageDesc": "System messages will be sent as in-site notifications.",
+      "todoTask": "Todo tasks",
+      "todoTaskDesc": "Todo tasks will be sent as in-site notifications."
+    }
+  }
+}

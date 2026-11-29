@@ -1,0 +1,30 @@
+{
+  "demos": {
+    "title": "Ant Design Vue Component Demo",
+    "description": "Supports i18n, integrated theme switching, and more.",
+    "sections": {
+      "buttons": "Buttons",
+      "message": "Message",
+      "notification": "Notification"
+    },
+    "buttons": {
+      "default": "Default",
+      "primary": "Primary",
+      "info": "Info",
+      "error": "Error"
+    },
+    "actions": {
+      "info": "Info",
+      "error": "Error",
+      "warning": "Warning",
+      "success": "Success"
+    },
+    "messages": {
+      "info": "How many roads must a man walk down",
+      "error": "Once upon a time you dressed so fine",
+      "warning": "How many roads must a man walk down",
+      "success": "Cause you walked hand in hand With another man in my place"
+    },
+    "notification": "Say something"
+  }
+}

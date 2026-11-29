@@ -1,8 +1,12 @@
 import {
+  ChartArea,
   Construction,
+  Copyright,
   LayoutDashboard,
   Monitor,
   Bug,
+  BookOpenText,
+  FolderGit2,
   ListTodo,
   FileX,
   HelpCircle,
@@ -10,6 +14,7 @@ import {
   Bell,
   Package,
   Palette,
+  LayoutGrid,
   ServerOff,
   Settings,
   Wrench,
@@ -19,9 +24,11 @@ import {
   MessagesSquare,
   ShieldCheck,
   AudioWaveform,
+  Blocks,
   Command,
   GalleryVerticalEnd,
 } from 'lucide-react'
+import { IconGithub } from '@/assets/brand-icons'
 import { ClerkLogo } from '@/assets/clerk-logo'
 import { type SidebarData } from '../types'
 
@@ -56,6 +63,16 @@ export const sidebarData: SidebarData = {
           title: 'nav.items.dashboard',
           url: '/',
           icon: LayoutDashboard,
+        },
+        {
+          title: 'nav.items.analytics',
+          url: '/analytics',
+          icon: ChartArea,
+        },
+        {
+          title: 'nav.items.workspace',
+          url: '/workspace',
+          icon: LayoutGrid,
         },
         {
           title: 'nav.items.tasks',
@@ -124,6 +141,14 @@ export const sidebarData: SidebarData = {
             {
               title: 'nav.items.otp',
               url: '/otp',
+            },
+            {
+              title: 'nav.items.codeLogin',
+              url: '/code-login',
+            },
+            {
+              title: 'nav.items.qrcodeLogin',
+              url: '/qrcode-login',
             },
           ],
         },
@@ -198,6 +223,41 @@ export const sidebarData: SidebarData = {
           title: 'nav.items.helpCenter',
           url: '/help-center',
           icon: HelpCircle,
+        },
+        {
+          title: 'nav.items.about',
+          url: '/about',
+          icon: Copyright,
+        },
+      ],
+    },
+    {
+      title: 'nav.groups.demos',
+      items: [
+        {
+          title: 'nav.items.antDesign',
+          url: '/demos/ant-design',
+          icon: Blocks,
+        },
+        // vben's `VbenProject` route group: `Document` is an embedded page
+        // (`meta.iframeSrc`), while `Github` is a plain external link.
+        {
+          title: 'nav.items.vbenProject',
+          badgeType: 'dot',
+          icon: FolderGit2,
+          items: [
+            {
+              title: 'nav.items.vbenDocument',
+              url: '/vben-admin/document',
+              icon: BookOpenText,
+              iframeSrc: 'https://doc.vben.pro',
+            },
+            {
+              title: 'nav.items.vbenGithub',
+              url: 'https://github.com/vbenjs/vue-vben-admin',
+              icon: IconGithub,
+            },
+          ],
         },
       ],
     },

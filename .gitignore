@@ -29,6 +29,9 @@ dist-ssr
 # Test coverage
 /coverage
 
+# TanStack Router generator scratch space
+.tanstack/
+
 # Vitest artifacts (browser screenshots/attachments)
 **/__screenshots__/
 .vitest-attachments/

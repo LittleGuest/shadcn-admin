@@ -154,6 +154,8 @@ function Sidebar({
   side = 'left',
   variant = 'sidebar',
   collapsible = 'offcanvas',
+  theme = 'light',
+  hoverExpanded = false,
   className,
   children,
   ...props
@@ -161,6 +163,13 @@ function Sidebar({
   side?: 'left' | 'right'
   variant?: 'sidebar' | 'floating' | 'inset'
   collapsible?: 'offcanvas' | 'icon' | 'none'
+  /** Applies the dark palette to the sidebar only (vben `semiDarkSidebar`). */
+  theme?: 'light' | 'dark'
+  /**
+   * Temporarily expands a collapsed (icon) sidebar while hovering.
+   * Matches vben's `sidebar.expandOnHover`.
+   */
+  hoverExpanded?: boolean
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 
@@ -168,8 +177,13 @@ function Sidebar({
     return (
       <div
         data-slot='sidebar'
+        style={{
+          marginTop: 'var(--sidebar-top-offset, 0px)',
+          height: 'calc(100% - var(--sidebar-top-offset, 0px))',
+        }}
         className={cn(
           'flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground',
+          theme === 'dark' && 'dark',
           className
         )}
         {...props}
@@ -186,7 +200,10 @@ function Sidebar({
           data-sidebar='sidebar'
           data-slot='sidebar'
           data-mobile='true'
-          className='w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden'
+          className={cn(
+            'w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden',
+            theme === 'dark' && 'dark'
+          )}
           style={
             {
               '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
@@ -212,6 +229,7 @@ function Sidebar({
       data-variant={variant}
       data-side={side}
       data-slot='sidebar'
+      data-hover-expanded={hoverExpanded ? 'true' : undefined}
     >
       {/* This is what handles the sidebar gap on desktop */}
       <div
@@ -227,8 +245,15 @@ function Sidebar({
       />
       <div
         data-slot='sidebar-container'
+        style={{
+          // `header-sidebar-nav` starts the sidebar below the full-width
+          // header, mirroring vben's `sidebarMarginTop`.
+          top: 'var(--sidebar-top-offset, 0px)',
+          height: 'calc(100svh - var(--sidebar-top-offset, 0px))',
+        }}
         className={cn(
-          'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[inset-inline,width] duration-200 ease-linear md:flex',
+          'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) bg-sidebar transition-[inset-inline,width] duration-200 ease-linear md:flex',
+          theme === 'dark' && 'dark',
           side === 'left'
             ? 'inset-s-0 group-data-[collapsible=offcanvas]:-inset-s-[calc(var(--sidebar-width))]'
             : 'inset-e-0 group-data-[collapsible=offcanvas]:-inset-e-[calc(var(--sidebar-width))]',

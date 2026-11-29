@@ -8,13 +8,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ConfigDrawer } from '@/components/config-drawer'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
-import { TopNav } from '@/components/layout/top-nav'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { Search } from '@/components/search'
-import { ThemeSwitch } from '@/components/theme-switch'
+import { Page } from '@/components/layout/page'
 import { Analytics } from './components/analytics'
 import { Overview } from './components/overview'
 import { RecentSales } from './components/recent-sales'
@@ -23,25 +17,10 @@ export function Dashboard() {
   const { t } = useTranslation()
   return (
     <>
-      {/* ===== Top Heading ===== */}
-      <Header>
-        <TopNav links={topNav} className='me-auto' />
-        <Search />
-        <ThemeSwitch />
-        <ConfigDrawer />
-        <ProfileDropdown />
-      </Header>
-
-      {/* ===== Main ===== */}
-      <Main>
-        <div className='mb-2 flex items-center justify-between space-y-2'>
-          <h1 className='text-2xl font-bold tracking-tight'>
-            {t('dashboard.title')}
-          </h1>
-          <div className='flex items-center space-x-2'>
-            <Button>{t('dashboard.download')}</Button>
-          </div>
-        </div>
+      <Page
+        title={t('dashboard.title')}
+        extra={<Button>{t('dashboard.download')}</Button>}
+      >
         <Tabs
           orientation='vertical'
           defaultValue='overview'
@@ -195,34 +174,7 @@ export function Dashboard() {
             <Analytics />
           </TabsContent>
         </Tabs>
-      </Main>
+      </Page>
     </>
   )
 }
-
-const topNav = [
-  {
-    title: 'dashboard.topNav.overview',
-    href: 'dashboard/overview',
-    isActive: true,
-    disabled: false,
-  },
-  {
-    title: 'dashboard.topNav.customers',
-    href: 'dashboard/customers',
-    isActive: false,
-    disabled: true,
-  },
-  {
-    title: 'dashboard.topNav.products',
-    href: 'dashboard/products',
-    isActive: false,
-    disabled: true,
-  },
-  {
-    title: 'dashboard.topNav.settings',
-    href: 'dashboard/settings',
-    isActive: false,
-    disabled: true,
-  },
-]

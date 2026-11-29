@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, type RenderResult } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
+import { useShortcutKeysStore } from '@/stores/shortcut-keys-store'
 import { SearchProvider } from '@/context/search-provider'
 
 const COMMAND_MENU_PLACEHOLDER = 'Type a command or search...'
@@ -58,6 +59,8 @@ async function openCommandPalette(
 describe('SearchProvider and CommandMenu', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    localStorage.removeItem('shortcut-keys-preference-storage')
+    useShortcutKeysStore.setState({ enabled: true, globalSearch: true })
   })
 
   it('renders the command palette when the palette is open', async () => {
@@ -103,6 +106,17 @@ describe('SearchProvider and CommandMenu', () => {
         .toBeInTheDocument()
     }
   )
+
+  it('does not open the command menu when the search shortcut is disabled', async () => {
+    useShortcutKeysStore.setState({ globalSearch: false })
+    const screen = await renderWithSearchProvider()
+
+    await userEvent.keyboard('{Control>}k{/Control}')
+
+    await expect
+      .element(screen.getByPlaceholder(COMMAND_MENU_PLACEHOLDER))
+      .not.toBeInTheDocument()
+  })
 
   it('navigates to a top-level route and closes the palette when a nav item is selected', async () => {
     const screen = await renderWithSearchProvider()

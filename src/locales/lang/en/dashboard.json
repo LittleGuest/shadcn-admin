@@ -51,6 +51,69 @@
       "mobile": "Mobile",
       "tablet": "Tablet"
     },
+    "analyticsPage": {
+      "overview": {
+        "users": "Users",
+        "totalUsers": "Total Users",
+        "visits": "Visits",
+        "totalVisits": "Total Visits",
+        "downloads": "Downloads",
+        "totalDownloads": "Total Downloads",
+        "usage": "Usage",
+        "totalUsage": "Total Usage"
+      },
+      "tabs": {
+        "trends": "Traffic Trends",
+        "visits": "Monthly Visits"
+      },
+      "chartCards": {
+        "visitsData": "Visits",
+        "visitsSource": "Visits Source",
+        "visitsSales": "Visits Source"
+      },
+      "radar": {
+        "web": "Web",
+        "mobile": "Mobile",
+        "ipad": "iPad",
+        "client": "Client",
+        "thirdParty": "Third Party",
+        "other": "Other",
+        "visit": "Visit",
+        "trend": "Trend"
+      },
+      "source": {
+        "searchEngine": "Search Engine",
+        "direct": "Direct",
+        "email": "Email Marketing",
+        "affiliate": "Affiliate Ads"
+      },
+      "sales": {
+        "outsourcing": "Outsourcing",
+        "custom": "Custom",
+        "techSupport": "Technical Support",
+        "remote": "Remote"
+      }
+    },
+    "workspace": {
+      "greeting": "Good morning, {{name}}, have a great day!",
+      "weather": "Sunny today, 20℃ - 32℃!",
+      "stats": {
+        "todo": "Todo",
+        "project": "Project",
+        "team": "Team"
+      },
+      "project": "Projects",
+      "trends": "Latest Activity",
+      "quickNav": "Quick Nav",
+      "todo": "Todo List",
+      "visitsSource": {
+        "title": "Visits Source",
+        "searchEngine": "Search Engine",
+        "direct": "Direct",
+        "email": "Email Marketing",
+        "affiliate": "Affiliate Ads"
+      }
+    },
     "months": {
       "jan": "Jan",
       "feb": "Feb",

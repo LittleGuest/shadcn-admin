@@ -1,0 +1,30 @@
+{
+  "demos": {
+    "title": "Ant Design Vue组件使用演示",
+    "description": "支持多语言，主题功能集成切换等",
+    "sections": {
+      "buttons": "按钮",
+      "message": "消息",
+      "notification": "通知"
+    },
+    "buttons": {
+      "default": "默认",
+      "primary": "主要",
+      "info": "信息",
+      "error": "错误"
+    },
+    "actions": {
+      "info": "信息",
+      "error": "错误",
+      "warning": "警告",
+      "success": "成功"
+    },
+    "messages": {
+      "info": "一个人要走过多少路",
+      "error": "从前你衣着光鲜",
+      "warning": "一个人要走过多少路",
+      "success": "因为你手牵手和别人走过我的位置"
+    },
+    "notification": "说点啥呢"
+  }
+}

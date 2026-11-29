@@ -78,7 +78,7 @@ export function ForgotPasswordForm({
             </FormItem>
           )}
         />
-        <Button className='mt-2' disabled={isLoading}>
+        <Button type='submit' className='mt-2' disabled={isLoading}>
           {t('auth.forgotPassword.submit')}
           {isLoading ? <Loader2 className='animate-spin' /> : <ArrowRight />}
         </Button>

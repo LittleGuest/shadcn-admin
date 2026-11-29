@@ -1,7 +1,10 @@
-import { type ReactNode } from 'react'
+import { useState } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { opensInNewWindow } from '@/lib/nav-link'
+import { cn } from '@/lib/utils'
+import { useLayout } from '@/context/layout-provider'
 import {
   Collapsible,
   CollapsibleContent,
@@ -18,7 +21,6 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { Badge } from '../ui/badge'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,37 +36,171 @@ import {
   type NavGroup as NavGroupProps,
 } from './types'
 
-export function NavGroup({ title, items }: NavGroupProps) {
+/** Tailwind classes for vben's `badgeVariants` map (`menu-badge.vue`). */
+const BADGE_VARIANTS: Record<NonNullable<NavItem['badgeVariants']>, string> = {
+  default: 'bg-gray-500',
+  destructive: 'bg-destructive',
+  primary: 'bg-primary',
+  success: 'bg-green-500',
+  warning: 'bg-yellow-500',
+}
+
+export function NavGroup({
+  title,
+  items,
+  hideLabel = false,
+}: NavGroupProps & { hideLabel?: boolean }) {
   const { state, isMobile } = useSidebar()
+  const { accordion, navigationStyle, sidebarCollapsedShowTitle } = useLayout()
   const { t } = useTranslation()
   const href = useLocation({ select: (location) => location.href })
+
+  // vben's `sidebar.collapsedShowTitle` keeps the menu title visible below the
+  // icon while the sidebar is collapsed to icons.
+  const showCollapsedTitle =
+    state === 'collapsed' && !isMobile && sidebarCollapsedShowTitle
+
+  // Accordion mode keeps at most one submenu expanded, matching vben's
+  // `navigation.accordion` behaviour. The active group is expanded initially.
+  const [openKeys, setOpenKeys] = useState<string[]>(() => {
+    const active = items.find(
+      (item) => !!item.items && checkIsActive(href, item, true)
+    )
+    return active ? [active.title] : []
+  })
+
+  const handleOpenChange = (itemTitle: string, open: boolean) => {
+    setOpenKeys((previous) => {
+      if (!open) return previous.filter((key) => key !== itemTitle)
+      return accordion ? [itemTitle] : [...previous, itemTitle]
+    })
+  }
+
   return (
-    <SidebarGroup>
-      <SidebarGroupLabel>{t(title)}</SidebarGroupLabel>
+    <SidebarGroup data-navigation-style={navigationStyle}>
+      {!hideLabel && <SidebarGroupLabel>{t(title)}</SidebarGroupLabel>}
       <SidebarMenu>
         {items.map((item) => {
           const key = `${item.title}-${item.url}`
 
           if (!item.items)
-            return <SidebarMenuLink key={key} item={item} href={href} />
+            return (
+              <SidebarMenuLink
+                key={key}
+                item={item}
+                href={href}
+                showCollapsedTitle={showCollapsedTitle}
+              />
+            )
 
           if (state === 'collapsed' && !isMobile)
             return (
-              <SidebarMenuCollapsedDropdown key={key} item={item} href={href} />
+              <SidebarMenuCollapsedDropdown
+                key={key}
+                item={item}
+                href={href}
+                showCollapsedTitle={showCollapsedTitle}
+              />
             )
 
-          return <SidebarMenuCollapsible key={key} item={item} href={href} />
+          return (
+            <SidebarMenuCollapsible
+              key={key}
+              item={item}
+              href={href}
+              open={openKeys.includes(item.title)}
+              onOpenChange={(open) => handleOpenChange(item.title, open)}
+            />
+          )
         })}
       </SidebarMenu>
     </SidebarGroup>
   )
 }
 
-function NavBadge({ children }: { children: ReactNode }) {
-  return <Badge className='rounded-full px-1 py-0 text-xs'>{children}</Badge>
+function NavBadge({
+  item,
+  className,
+}: {
+  item: Pick<NavItem, 'badge' | 'badgeType' | 'badgeVariants'>
+  className?: string
+}) {
+  // vben's `badgeVariants` map (`menu-badge.vue`).
+  const variantClass = BADGE_VARIANTS[item.badgeVariants ?? 'default']
+
+  if (item.badgeType === 'dot') {
+    return (
+      <span
+        data-badge-type='dot'
+        className={cn('relative flex size-1.5 shrink-0', className)}
+      >
+        <span
+          className={cn(
+            'absolute inline-flex size-full animate-ping rounded-full opacity-75',
+            variantClass
+          )}
+        />
+        <span
+          className={cn(
+            'relative inline-flex size-1.5 rounded-full',
+            variantClass
+          )}
+        />
+      </span>
+    )
+  }
+
+  if (!item.badge) return null
+
+  return (
+    <span
+      data-badge-type='text'
+      data-badge-variant={item.badgeVariants ?? 'default'}
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-xl px-1.5 py-0.5 text-[10px] leading-none text-primary-foreground',
+        variantClass,
+        className
+      )}
+    >
+      {item.badge}
+    </span>
+  )
 }
 
-function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
+/** A badge is rendered for a dot badge or any textual badge. */
+function hasNavBadge(item: NavItem) {
+  return item.badgeType === 'dot' || !!item.badge
+}
+
+/**
+ * Anchor used by a menu item. Internal items navigate through the router,
+ * while http(s) links and `newWindow` items open in a new browser tab,
+ * matching vben's `useNavigation`.
+ */
+function navItemAnchor(item: NavLink, onNavigate: () => void) {
+  if (opensInNewWindow(item)) {
+    return (
+      <a
+        href={String(item.url)}
+        target='_blank'
+        rel='noopener noreferrer'
+        data-external='true'
+        onClick={onNavigate}
+      />
+    )
+  }
+  return <Link to={item.url} onClick={onNavigate} />
+}
+
+function SidebarMenuLink({
+  item,
+  href,
+  showCollapsedTitle,
+}: {
+  item: NavLink
+  href: string
+  showCollapsedTitle?: boolean
+}) {
   const { setOpenMobile } = useSidebar()
   const { t } = useTranslation()
   return (
@@ -72,11 +208,12 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
       <SidebarMenuButton
         isActive={checkIsActive(href, item)}
         tooltip={t(item.title)}
-        render={<Link to={item.url} onClick={() => setOpenMobile(false)} />}
+        data-collapse-show-title={showCollapsedTitle ? 'true' : undefined}
+        render={navItemAnchor(item, () => setOpenMobile(false))}
       >
-        {item.icon && <item.icon />}
+        {item.icon && <item.icon aria-hidden='true' />}
         <span>{t(item.title)}</span>
-        {item.badge && <NavBadge>{item.badge}</NavBadge>}
+        <NavBadge item={item} className='ms-auto' />
       </SidebarMenuButton>
     </SidebarMenuItem>
   )
@@ -85,25 +222,36 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
 function SidebarMenuCollapsible({
   item,
   href,
+  open,
+  onOpenChange,
 }: {
   item: NavCollapsible
   href: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }) {
   const { setOpenMobile } = useSidebar()
   const { t } = useTranslation()
+  const badged = hasNavBadge(item)
   return (
     <Collapsible
-      defaultOpen={checkIsActive(href, item, true)}
       className='group/collapsible'
+      open={open}
+      onOpenChange={onOpenChange}
       render={<SidebarMenuItem />}
     >
       <CollapsibleTrigger
         render={<SidebarMenuButton tooltip={t(item.title)} />}
       >
-        {item.icon && <item.icon />}
+        {item.icon && <item.icon aria-hidden='true' />}
         <span>{t(item.title)}</span>
-        {item.badge && <NavBadge>{item.badge}</NavBadge>}
-        <ChevronRight className='ms-auto transition-transform duration-200 group-data-open/collapsible:rotate-90 rtl:rotate-180' />
+        <NavBadge item={item} className='ms-auto' />
+        <ChevronRight
+          className={cn(
+            'transition-transform duration-200 group-data-open/collapsible:rotate-90 rtl:rotate-180',
+            badged ? 'ms-1' : 'ms-auto'
+          )}
+        />
       </CollapsibleTrigger>
       <CollapsibleContent className='CollapsibleContent'>
         <SidebarMenuSub>
@@ -111,13 +259,11 @@ function SidebarMenuCollapsible({
             <SidebarMenuSubItem key={subItem.title}>
               <SidebarMenuSubButton
                 isActive={checkIsActive(href, subItem)}
-                render={
-                  <Link to={subItem.url} onClick={() => setOpenMobile(false)} />
-                }
+                render={navItemAnchor(subItem, () => setOpenMobile(false))}
               >
-                {subItem.icon && <subItem.icon />}
+                {subItem.icon && <subItem.icon aria-hidden='true' />}
                 <span>{t(subItem.title)}</span>
-                {subItem.badge && <NavBadge>{subItem.badge}</NavBadge>}
+                <NavBadge item={subItem} className='ms-auto' />
               </SidebarMenuSubButton>
             </SidebarMenuSubItem>
           ))}
@@ -130,9 +276,11 @@ function SidebarMenuCollapsible({
 function SidebarMenuCollapsedDropdown({
   item,
   href,
+  showCollapsedTitle,
 }: {
   item: NavCollapsible
   href: string
+  showCollapsedTitle?: boolean
 }) {
   const { t } = useTranslation()
   return (
@@ -143,13 +291,20 @@ function SidebarMenuCollapsedDropdown({
             <SidebarMenuButton
               tooltip={t(item.title)}
               isActive={checkIsActive(href, item)}
+              data-collapse-show-title={showCollapsedTitle ? 'true' : undefined}
             />
           }
         >
-          {item.icon && <item.icon />}
+          {item.icon && <item.icon aria-hidden='true' />}
           <span>{t(item.title)}</span>
-          {item.badge && <NavBadge>{item.badge}</NavBadge>}
-          <ChevronRight className='ms-auto transition-transform duration-200 group-data-open/collapsible:rotate-90' />
+          <NavBadge item={item} className='ms-auto' />
+          <ChevronRight
+            className={cn(
+              'transition-transform duration-200 group-data-open/collapsible:rotate-90',
+              hasNavBadge(item) ? 'ms-1' : 'ms-auto',
+              showCollapsedTitle && 'hidden'
+            )}
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent side='right' align='start' sideOffset={4}>
           <DropdownMenuLabel>
@@ -160,17 +315,25 @@ function SidebarMenuCollapsedDropdown({
             <DropdownMenuItem
               key={`${sub.title}-${sub.url}`}
               render={
-                <Link
-                  to={sub.url}
-                  className={`${checkIsActive(href, sub) ? 'bg-secondary' : ''}`}
-                />
+                opensInNewWindow(sub) ? (
+                  <a
+                    href={String(sub.url)}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    data-external='true'
+                    className={`${checkIsActive(href, sub) ? 'bg-secondary' : ''}`}
+                  />
+                ) : (
+                  <Link
+                    to={sub.url}
+                    className={`${checkIsActive(href, sub) ? 'bg-secondary' : ''}`}
+                  />
+                )
               }
             >
               {sub.icon && <sub.icon />}
               <span className='max-w-52 text-wrap'>{t(sub.title)}</span>
-              {sub.badge && (
-                <span className='ms-auto text-xs'>{sub.badge}</span>
-              )}
+              <NavBadge item={sub} className='ms-auto' />
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
@@ -180,6 +343,9 @@ function SidebarMenuCollapsedDropdown({
 }
 
 function checkIsActive(href: string, item: NavItem, mainNav = false) {
+  // External links never match the current route.
+  if (opensInNewWindow(item)) return false
+
   return (
     href === item.url || // /endpint?search=param
     href.split('?')[0] === item.url || // endpoint

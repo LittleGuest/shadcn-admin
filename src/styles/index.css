@@ -4,7 +4,76 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme inline {
+  /* Authentication slogan float animation, ported from vben. */
+  --animate-float: float 5s linear 0ms infinite;
+  /* Elevated card shadow used by the centered auth panel. */
+  --shadow-float:
+    0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%),
+    0 9px 28px 8px rgb(0 0 0 / 5%);
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-20px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* Auth page background glow, ported from vben's `authentication.vue`. */
+.login-background {
+  background: linear-gradient(
+    154deg,
+    #07070915 30%,
+    color-mix(in srgb, var(--primary) 30%, transparent) 48%,
+    #07070915 64%
+  );
+  filter: blur(100px);
+}
+
+.dark .login-background {
+  background: linear-gradient(
+    154deg,
+    #07070915 30%,
+    color-mix(in srgb, var(--primary) 20%, transparent) 48%,
+    #07070915 64%
+  );
+}
+
+/* Auth slogan entrance animations, ported from vben's `enter-x`. */
+@keyframes enter-x-animation {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.enter-x {
+  opacity: 0;
+  transform: translateX(50px);
+  animation: enter-x-animation 0.3s ease-in-out 0.1s forwards;
+}
+
+.-enter-x {
+  opacity: 0;
+  transform: translateX(-50px);
+  animation: enter-x-animation 0.3s ease-in-out 0.1s forwards;
+}
+
 @layer base {
+  :root {
+    /* vben's default `header.height` and `tabbar.height`. Mirrored by
+       `src/lib/layout-metrics.ts` for the JS-side scroll thresholds. */
+    --layout-header-height: 50px;
+    --layout-tabbar-height: 38px;
+  }
   * {
     @apply border-border outline-ring/50;
     scrollbar-width: thin;
@@ -12,6 +81,7 @@
   }
   html {
     @apply overflow-x-hidden;
+    font-size: var(--font-size-base, 16px);
   }
   body {
     @apply min-h-svh w-full bg-background text-foreground has-[div[data-variant='inset']]:bg-sidebar;
@@ -53,6 +123,68 @@
   scrollbar-width: none; /* Firefox */
 }
 
+/* Color mode filters, mirroring vben's `grayscale-mode` / `invert-mode`. */
+html.invert-mode {
+  filter: invert(1);
+}
+
+html.grayscale-mode {
+  filter: grayscale(1);
+}
+
+/* Navigation menu style, mirroring vben's `navigation.styleType`. In `plain`
+   mode menu items span the sidebar edge-to-edge without rounded corners. */
+[data-navigation-style='plain'] {
+  padding-inline: 0;
+}
+[data-navigation-style='plain'] [data-sidebar='menu-button'],
+[data-navigation-style='plain'] [data-sidebar='menu-sub-button'] {
+  border-radius: 0;
+}
+
+/* Disable sidebar width transitions while the resize handle is being dragged,
+   mirroring vben's immediate `sidebar.draggable` feedback. */
+html.sidebar-resizing [data-slot='sidebar-gap'],
+html.sidebar-resizing [data-slot='sidebar-container'] {
+  transition: none !important;
+}
+
+/* Expand-on-hover keeps the layout gap at its collapsed width so the sidebar
+   overlays the content instead of shifting it, mirroring vben's
+   `sidebar.expandOnHover`. */
+[data-slot='sidebar'][data-hover-expanded='true'] [data-slot='sidebar-gap'] {
+  width: var(--sidebar-width-icon);
+}
+[data-slot='sidebar'][data-hover-expanded='true'][data-variant='inset']
+  [data-slot='sidebar-gap'],
+[data-slot='sidebar'][data-hover-expanded='true'][data-variant='floating']
+  [data-slot='sidebar-gap'] {
+  width: calc(var(--sidebar-width-icon) + 1rem);
+}
+
+/* Keep the menu title visible below the icon while the sidebar is collapsed to
+   icons, mirroring vben's `sidebar.collapsedShowTitle` preference. */
+[data-collapse-show-title='true'] {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 3.25rem;
+  flex-direction: column !important;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem !important;
+  padding: 0.5rem 0.25rem !important;
+  font-size: 0.75rem !important;
+  line-height: 1 !important;
+  text-align: center;
+}
+[data-collapse-show-title='true'] > svg {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+}
+[data-collapse-show-title='true'] > span {
+  max-width: 100%;
+}
+
 @utility faded-bottom {
   @apply after:pointer-events-none after:absolute after:inset-s-0 after:bottom-0 after:hidden after:h-32 after:w-full after:rounded-b-2xl after:bg-[linear-gradient(180deg,transparent_10%,var(--background)_70%)] md:after:block;
 }
@@ -84,4 +216,223 @@
   to {
     height: 0;
   }
+}
+
+@keyframes bell-ring {
+  0%,
+  100% {
+    transform-origin: top;
+  }
+  15% {
+    transform: rotateZ(10deg);
+  }
+  30% {
+    transform: rotateZ(-10deg);
+  }
+  45% {
+    transform: rotateZ(5deg);
+  }
+  60% {
+    transform: rotateZ(-5deg);
+  }
+  75% {
+    transform: rotateZ(2deg);
+  }
+}
+
+/* Page transitions, matching vben's `fade` / `fade-slide` / `fade-up` / `fade-down`. */
+@keyframes page-transition-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes page-transition-fade-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes page-transition-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes page-transition-fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition-fade {
+  animation: page-transition-fade 0.2s ease-in-out both;
+}
+
+.page-transition-fade-slide {
+  animation: page-transition-fade-slide 0.3s ease-in-out both;
+}
+
+.page-transition-fade-up {
+  animation: page-transition-fade-up 0.25s ease-in-out both;
+}
+
+.page-transition-fade-down {
+  animation: page-transition-fade-down 0.3s ease-in-out both;
+}
+
+/* Transition previews used by the preferences drawer. */
+@keyframes transition-preview-fade {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes transition-preview-fade-slide {
+  0% {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@keyframes transition-preview-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes transition-preview-fade-down {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.transition-preview-fade {
+  animation: transition-preview-fade 3s infinite;
+}
+
+.transition-preview-fade-slide {
+  animation: transition-preview-fade-slide 3s infinite;
+}
+
+.transition-preview-fade-up {
+  animation: transition-preview-fade-up 3s infinite;
+}
+
+.transition-preview-fade-down {
+  animation: transition-preview-fade-down 3s infinite;
+}
+
+/* Content loading spinner, matching vben's `VbenSpinner`. */
+@keyframes content-spinner-jump {
+  15% {
+    border-bottom-right-radius: 3px;
+  }
+  25% {
+    transform: translateY(9px) rotate(22.5deg);
+  }
+  50% {
+    border-bottom-right-radius: 40px;
+    transform: translateY(18px) scale(1, 0.9) rotate(45deg);
+  }
+  75% {
+    transform: translateY(9px) rotate(67.5deg);
+  }
+  100% {
+    transform: translateY(0) rotate(90deg);
+  }
+}
+
+@keyframes content-spinner-shadow {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.2, 1);
+  }
+}
+
+.content-spinner-loader {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+
+.content-spinner-loader::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  content: '';
+  background: var(--primary);
+  border-radius: 6px;
+  animation: content-spinner-jump 0.5s linear infinite;
+}
+
+.content-spinner-loader::before {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  width: 48px;
+  height: 5px;
+  content: '';
+  background: color-mix(in srgb, var(--primary) 50%, transparent);
+  border-radius: 9999px;
+  animation: content-spinner-shadow 0.5s linear infinite;
+}
+
+.content-spinner-loader.paused::before,
+.content-spinner-loader.paused::after {
+  animation-play-state: paused;
 }

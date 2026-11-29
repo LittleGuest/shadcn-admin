@@ -1,0 +1,21 @@
+{
+  "about": {
+    "title": "About",
+    "description": "is a modern, out-of-the-box admin solution built with React 19, Vite, Tailwind CSS and TypeScript, offering a rich set of configuration options and a 1:1 replica of the Vben Admin layout.",
+    "view": "View",
+    "sections": {
+      "basic": "Basic information",
+      "dependencies": "Production dependencies",
+      "devDependencies": "Development dependencies"
+    },
+    "fields": {
+      "version": "Version",
+      "license": "License",
+      "buildTime": "Last build time",
+      "homepage": "Homepage",
+      "documentation": "Documentation",
+      "github": "GitHub",
+      "author": "Author"
+    }
+  }
+}

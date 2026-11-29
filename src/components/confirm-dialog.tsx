@@ -1,6 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import {
+  isEscapeReason,
+  type PopupChangeDetails,
+  useGlobalEscapeGuard,
+} from '@/hooks/use-global-escape-guard'
+import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContent,
@@ -13,9 +18,15 @@ import { Button } from '@/components/ui/button'
 
 type ConfirmDialogProps = {
   open: boolean
-  onOpenChange: (open: boolean) => void
+  onOpenChange: (open: boolean, details?: PopupChangeDetails) => void
   title: React.ReactNode
   disabled?: boolean
+  /**
+   * Allow `Esc` to close the dialog. Mirrors vben's `closeOnPressEscape`.
+   * Defaults to `true`; set to `false` for dialogs that must always stay open
+   * (e.g. the "new version available" notice).
+   */
+  closeOnEscape?: boolean
   desc: React.JSX.Element | string
   cancelBtnText?: string
   confirmText?: React.ReactNode
@@ -39,13 +50,27 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     destructive,
     isLoading,
     disabled = false,
+    closeOnEscape = true,
     form,
     handleConfirm,
+    open,
+    onOpenChange,
     ...actions
   } = props
   const { t } = useTranslation()
+  const guardEscape = useGlobalEscapeGuard()
   return (
-    <AlertDialog {...actions}>
+    <AlertDialog
+      {...actions}
+      open={open}
+      onOpenChange={(nextOpen, details) => {
+        if (!nextOpen) {
+          if (!closeOnEscape && isEscapeReason(details)) return
+          if (guardEscape(details)) return
+        }
+        onOpenChange(nextOpen)
+      }}
+    >
       <AlertDialogContent className={cn(className)}>
         <AlertDialogHeader className='text-start'>
           <AlertDialogTitle>{title}</AlertDialogTitle>

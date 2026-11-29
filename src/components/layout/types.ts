@@ -12,14 +12,35 @@ type Team = {
   plan: string
 }
 
+/** vben's `badgeType`: a coloured dot instead of the badge text. */
+type NavBadgeType = 'dot' | 'text'
+
+/** vben's `badgeVariants`, used for both the dot and the text chip colour. */
+type NavBadgeVariant =
+  | 'default'
+  | 'destructive'
+  | 'primary'
+  | 'success'
+  | 'warning'
+
 type BaseNavItem = {
   title: string
   badge?: string
+  /** Defaults to `text` when `badge` is set, matching vben. */
+  badgeType?: NavBadgeType
+  badgeVariants?: NavBadgeVariant
   icon?: React.ElementType
+  /**
+   * vben's `meta.iframeSrc`: the menu renders an embedded page instead of an
+   * in-app route, and the tabbar keeps one iframe alive per open tab.
+   */
+  iframeSrc?: string
 }
 
 type NavLink = BaseNavItem & {
   url: LinkProps['to'] | (string & {})
+  /** vben's `meta.openInNewWindow`: open the resolved link in a new window. */
+  newWindow?: boolean
   items?: never
 }
 
@@ -41,4 +62,12 @@ type SidebarData = {
   navGroups: NavGroup[]
 }
 
-export type { SidebarData, NavGroup, NavItem, NavCollapsible, NavLink }
+export type {
+  NavBadgeType,
+  NavBadgeVariant,
+  SidebarData,
+  NavGroup,
+  NavItem,
+  NavCollapsible,
+  NavLink,
+}

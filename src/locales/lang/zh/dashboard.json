@@ -51,6 +51,69 @@
       "mobile": "移动端",
       "tablet": "平板"
     },
+    "analyticsPage": {
+      "overview": {
+        "users": "用户量",
+        "totalUsers": "总用户量",
+        "visits": "访问量",
+        "totalVisits": "总访问量",
+        "downloads": "下载量",
+        "totalDownloads": "总下载量",
+        "usage": "使用量",
+        "totalUsage": "总使用量"
+      },
+      "tabs": {
+        "trends": "流量趋势",
+        "visits": "月访问量"
+      },
+      "chartCards": {
+        "visitsData": "访问数量",
+        "visitsSource": "访问来源",
+        "visitsSales": "访问来源"
+      },
+      "radar": {
+        "web": "网页",
+        "mobile": "移动端",
+        "ipad": "Ipad",
+        "client": "客户端",
+        "thirdParty": "第三方",
+        "other": "其它",
+        "visit": "访问",
+        "trend": "趋势"
+      },
+      "source": {
+        "searchEngine": "搜索引擎",
+        "direct": "直接访问",
+        "email": "邮件营销",
+        "affiliate": "联盟广告"
+      },
+      "sales": {
+        "outsourcing": "外包",
+        "custom": "定制",
+        "techSupport": "技术支持",
+        "remote": "远程"
+      }
+    },
+    "workspace": {
+      "greeting": "早安, {{name}}, 开始您一天的工作吧！",
+      "weather": "今日晴，20℃ - 32℃！",
+      "stats": {
+        "todo": "待办",
+        "project": "项目",
+        "team": "团队"
+      },
+      "project": "项目",
+      "trends": "最新动态",
+      "quickNav": "快捷导航",
+      "todo": "待办事项",
+      "visitsSource": {
+        "title": "访问来源",
+        "searchEngine": "搜索引擎",
+        "direct": "直接访问",
+        "email": "邮件营销",
+        "affiliate": "联盟广告"
+      }
+    },
     "months": {
       "jan": "1月",
       "feb": "2月",

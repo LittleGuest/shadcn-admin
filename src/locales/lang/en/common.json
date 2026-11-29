@@ -39,8 +39,12 @@
       "openMenu": "Open menu",
       "toggleSidebar": "Toggle Sidebar",
       "toggleTheme": "Toggle theme",
+      "toggleLanguage": "Toggle language",
       "openThemeSettings": "Open theme settings",
-      "openNavigation": "Toggle navigation menu"
+      "openNavigation": "Toggle navigation menu",
+      "refresh": "Refresh",
+      "pinSidebar": "Pin sidebar",
+      "unpinSidebar": "Unpin sidebar"
     },
     "search": {
       "placeholder": "Search",
@@ -52,32 +56,214 @@
       "light": "Light",
       "dark": "Dark",
       "system": "System",
-      "description": "Choose between system preference, light mode, or dark mode"
+      "description": "Choose between system preference, light mode, or dark mode",
+      "darkSidebar": "Semi Dark Sidebar",
+      "darkSidebarTip": "It can be enabled when the theme is light, and the layout is neither 'Horizontal' nor 'Full Content'.",
+      "darkSidebarSub": "Semi Dark Submenu",
+      "darkSidebarSubTip": "It can be enabled when the theme is light, the semi dark sidebar is on, and the two-column layout is active.",
+      "darkHeader": "Semi Dark Header"
     },
     "settings": {
       "title": "Theme Settings",
       "description": "Adjust the appearance and layout to suit your preferences.",
       "resetAll": "Reset",
       "resetAllAria": "Reset all settings to default values",
+      "copyPreferences": "Copy Preferences",
+      "copyPreferencesSuccess": "Preferences copied to clipboard",
+      "copyPreferencesError": "Failed to copy preferences",
+      "clearCacheAndLogout": "Clear cache and logout",
+      "clearInput": "Clear {{name}}",
+      "enableStickyPreferencesNavigationBar": "Enable sticky preferences navigation bar",
+      "disableStickyPreferencesNavigationBar": "Disable sticky preferences navigation bar",
+      "tabs": {
+        "ariaLabel": "Preferences sections",
+        "appearance": "Appearance",
+        "layout": "Layout",
+        "shortcutKeys": "Shortcut Keys",
+        "general": "General"
+      },
       "themeResetAria": "Reset theme preference to default",
       "themeRadioAria": "Select theme preference",
-      "sidebar": {
-        "title": "Sidebar",
-        "inset": "Inset",
-        "floating": "Floating",
-        "sidebar": "Sidebar",
-        "description": "Choose between inset, floating, or standard sidebar layout",
-        "resetAria": "Reset sidebar style to default",
-        "radioAria": "Select sidebar style"
+      "themeColor": {
+        "title": "Theme Color",
+        "description": "Choose the primary color used across the interface.",
+        "resetAria": "Reset theme color to default",
+        "radioAria": "Select theme color",
+        "selectAria": "Select {{color}} color",
+        "customAria": "Choose a custom theme color",
+        "presets": {
+          "default": "Default",
+          "violet": "Violet",
+          "pink": "Pink",
+          "yellow": "Yellow",
+          "sky-blue": "Sky Blue",
+          "green": "Green",
+          "zinc": "Zinc",
+          "deep-green": "Deep Green",
+          "deep-blue": "Deep Blue",
+          "orange": "Orange",
+          "rose": "Rose",
+          "neutral": "Neutral",
+          "slate": "Slate",
+          "gray": "Gray",
+          "custom": "Custom"
+        }
       },
-      "layout": {
+      "radius": {
+        "title": "Radius",
+        "description": "Choose the corner radius of components.",
+        "resetAria": "Reset border radius to default",
+        "radioAria": "Select border radius"
+      },
+      "fontSize": {
+        "title": "Font Size",
+        "description": "Adjust the base font size of the interface.",
+        "resetAria": "Reset font size to default",
+        "decrease": "Decrease font size",
+        "increase": "Increase font size",
+        "tip": "Affects the whole interface. Range: 15px to 22px."
+      },
+      "colorMode": {
+        "title": "Other",
+        "description": "Apply a gray or weak color filter to the whole interface.",
+        "resetAria": "Reset color mode to default",
+        "weakMode": "Weak Mode",
+        "grayMode": "Gray Mode"
+      },
+      "sidebarPreferences": {
+        "title": "Sidebar Preferences",
+        "description": "Configure the sidebar visibility, collapse and width.",
+        "resetAria": "Reset sidebar preferences to default",
+        "enable": "Show sidebar",
+        "draggable": "Draggable sidebar",
+        "collapsed": "Collapse sidebar",
+        "expandOnHover": "Expand on hover",
+        "expandOnHoverTip": "Expand the collapsed sidebar while the pointer hovers over it.",
+        "collapsedShowTitle": "Show menu title",
+        "autoActivateChild": "Auto activate submenu",
+        "autoActivateChildTip": "When a top-level menu is clicked, automatically activate its first or last visited submenu.",
+        "buttons": "Sidebar buttons",
+        "buttonCollapsed": "Collapse button",
+        "buttonFixed": "Fixed button",
+        "width": "Sidebar width",
+        "decrease": "Decrease sidebar width",
+        "increase": "Increase sidebar width",
+        "tip": "Applies to the desktop sidebar. Range: 160px to 320px."
+      },
+      "layoutMode": {
         "title": "Layout",
-        "default": "Default",
+        "sidebarNav": "Vertical",
+        "sidebarNavTip": "Side vertical menu mode",
+        "sidebarMixedNav": "Two Column",
+        "sidebarMixedNavTip": "Vertical Two Column Menu Mode",
+        "headerNav": "Horizontal",
+        "headerNavTip": "Horizontal menu mode, all menus displayed at the top",
+        "headerSidebarNav": "Header Vertical",
+        "headerSidebarNavTip": "Header Full Width, Sidebar Navigation Mode",
+        "mixedNav": "Mixed Menu",
+        "mixedNavTip": "Vertical & Horizontal Menu Co-exists",
+        "headerMixedNav": "Header Two Column",
+        "headerMixedNavTip": "Header Navigation & Sidebar Two Column co-exists",
+        "fullContent": "Full Content",
+        "fullContentTip": "Only display content body, hide all menus",
+        "description": "Choose between vertical, two column, horizontal, header vertical, mixed menu, header two column, or full content layouts",
+        "resetAria": "Reset layout mode to default",
+        "radioAria": "Select layout mode"
+      },
+      "content": {
+        "title": "Content",
+        "wide": "Wide",
         "compact": "Compact",
-        "full": "Full layout",
-        "description": "Choose between default expanded, compact icon-only, or full layout mode",
-        "resetAria": "Reset layout options to default",
-        "radioAria": "Select layout style"
+        "description": "Choose between full-width or fixed-width content area",
+        "resetAria": "Reset content width to default",
+        "radioAria": "Select content width",
+        "selectAria": "Select {{width}} content width"
+      },
+      "animation": {
+        "title": "Animation",
+        "description": "Configure the page transition animation and loading indicators.",
+        "resetAria": "Reset animation preferences to default",
+        "progress": "Show progress bar",
+        "loading": "Show loading spinner",
+        "transition": "Enable page transition",
+        "fade": "Fade",
+        "fadeSlide": "Fade slide",
+        "fadeUp": "Fade up",
+        "fadeDown": "Fade down"
+      },
+      "header": {
+        "title": "Header",
+        "description": "Configure the page header visibility and scroll behaviour.",
+        "resetAria": "Reset header preferences to default",
+        "enable": "Show header",
+        "mode": "Header mode",
+        "modeStatic": "Static",
+        "modeFixed": "Fixed",
+        "modeAuto": "Auto hide & show",
+        "modeAutoScroll": "Scroll to hide & show",
+        "menuAlign": "Header menu alignment",
+        "menuAlignStart": "Start",
+        "menuAlignCenter": "Center",
+        "menuAlignEnd": "End"
+      },
+      "navigation": {
+        "title": "Navigation",
+        "accordion": "Sidebar accordion menu",
+        "style": "Menu style",
+        "styleRounded": "Rounded",
+        "stylePlain": "Plain",
+        "split": "Split menu",
+        "splitTip": "Only the mixed navigation layout splits root menus from their submenus.",
+        "description": "When enabled, only one sidebar submenu stays expanded at a time.",
+        "resetAria": "Reset navigation to default"
+      },
+      "breadcrumb": {
+        "title": "Breadcrumb",
+        "description": "Configure the breadcrumb trail shown in the page header.",
+        "resetAria": "Reset breadcrumb preferences to default",
+        "enable": "Show breadcrumb",
+        "hideOnlyOne": "Hide when only one level",
+        "icon": "Show breadcrumb icon",
+        "home": "Show home link",
+        "style": "Breadcrumb style",
+        "styleNormal": "Normal",
+        "styleBackground": "Background"
+      },
+      "tabbar": {
+        "title": "Tabbar",
+        "description": "Configure the tab bar shown below the page header.",
+        "resetAria": "Reset tabbar preferences to default",
+        "enable": "Show tabbar",
+        "persist": "Keep tabs after refresh",
+        "visitHistory": "Remember visit history",
+        "visitHistoryTip": "When enabled, the tabbar records tab visit history.\nClosing the current tab automatically selects the last opened tab.",
+        "maxCount": "Max open tabs",
+        "maxCountTip": "When the number of tabs exceeds the maximum, the oldest tab is closed.\nSet to 0 to disable the count check.",
+        "maxCountDecrease": "Decrease max tab count",
+        "maxCountIncrease": "Increase max tab count",
+        "showIcon": "Show tab icons",
+        "showMore": "Show more actions",
+        "showMaximize": "Show maximize button",
+        "wheelable": "Scroll tabs with mouse wheel",
+        "wheelableTip": "When enabled, the tabbar responds to vertical mouse wheel scrolling.",
+        "draggable": "Allow dragging tabs to reorder",
+        "middleClickToClose": "Close tabs with middle click",
+        "style": "Tab style",
+        "styleAria": "Select tab style",
+        "styleChrome": "Chrome",
+        "stylePlain": "Plain",
+        "styleCard": "Card",
+        "styleBrisk": "Brisk"
+      },
+      "shortcutKeys": {
+        "title": "Shortcut Keys",
+        "description": "Enable or disable the global keyboard shortcuts.",
+        "enable": "Enable shortcuts",
+        "search": "Global search",
+        "logout": "Sign out",
+        "lockScreen": "Lock screen",
+        "escape": "Close current window",
+        "resetAria": "Reset shortcut keys to default"
       },
       "direction": {
         "title": "Direction",
@@ -86,6 +272,77 @@
         "description": "Choose between left-to-right or right-to-left site direction",
         "resetAria": "Reset text direction to default",
         "radioAria": "Select site direction"
+      },
+      "dynamicTitle": {
+        "title": "Dynamic Title",
+        "description": "Update the browser tab title based on the current page.",
+        "toggle": "Enable dynamic title",
+        "resetAria": "Reset dynamic title to default"
+      },
+      "timezone": {
+        "title": "Timezone",
+        "description": "Choose the timezone used across the interface.",
+        "selectAria": "Select timezone",
+        "resetAria": "Reset timezone to default"
+      },
+      "checkUpdates": {
+        "title": "Check Updates",
+        "description": "Periodically check whether a new deployment is available.",
+        "toggle": "Enable update checks",
+        "resetAria": "Reset update checks to default"
+      },
+      "copyPreferencesToggle": {
+        "title": "Copy Preferences",
+        "description": "Show the copy preferences button in the settings drawer.",
+        "toggle": "Show copy preferences button",
+        "resetAria": "Reset copy preferences button visibility to default"
+      },
+      "watermark": {
+        "title": "Watermark",
+        "description": "Show a repeating watermark across the page content.",
+        "toggle": "Enable watermark",
+        "content": "Watermark content",
+        "contentPlaceholder": "Enter watermark content",
+        "resetAria": "Reset watermark to default"
+      },
+      "footer": {
+        "title": "Footer",
+        "description": "Show a footer below the page content.",
+        "visible": "Show Footer",
+        "fixed": "Fixed at Bottom",
+        "resetAria": "Reset footer to default"
+      },
+      "copyright": {
+        "title": "Copyright",
+        "description": "Customize the copyright information shown in the footer.",
+        "enable": "Enable Copyright",
+        "companyName": "Company Name",
+        "companySiteLink": "Company Site Link",
+        "date": "Date",
+        "icp": "ICP License Number",
+        "icpLink": "ICP Site Link",
+        "resetAria": "Reset copyright to default"
+      },
+      "widget": {
+        "title": "Widget",
+        "description": "Show or hide header widgets and drag to reorder them.",
+        "globalSearch": "Search",
+        "preferences": "Preferences",
+        "themeToggle": "Theme Toggle",
+        "languageToggle": "Language Toggle",
+        "timezone": "Timezone",
+        "fullscreen": "Fullscreen",
+        "refresh": "Refresh",
+        "notification": "Notification",
+        "lockScreen": "Lock Screen",
+        "logout": "Logout",
+        "positionAuto": "Auto",
+        "positionFixed": "Floating",
+        "positionHeader": "Header",
+        "positionUserDropdown": "Dropdown",
+        "positionHidden": "Not shown",
+        "hiddenGroup": "Hidden",
+        "resetAria": "Reset widget preferences to default"
       }
     },
     "language": {
@@ -93,6 +350,96 @@
       "description": "Choose the language used in the interface.",
       "resetAria": "Reset language to default",
       "radioAria": "Select language"
+    },
+    "breadcrumb": {
+      "ariaLabel": "Breadcrumb",
+      "home": "Home"
+    },
+    "tabbar": {
+      "ariaLabel": "Open tabs",
+      "reload": "Refresh",
+      "close": "Close",
+      "closeTab": "Close {{title}} tab",
+      "closeOthers": "Close other tabs",
+      "closeLeft": "Close tabs on the left",
+      "closeRight": "Close tabs on the right",
+      "closeAll": "Close all tabs",
+      "pin": "Pin tab",
+      "unpin": "Unpin tab",
+      "unpinTab": "Unpin {{title}} tab",
+      "maximize": "Maximize content",
+      "restoreMaximize": "Restore content",
+      "more": "More tab actions",
+      "openInNewWindow": "Open in new window",
+      "scrollLeft": "Scroll tabs left",
+      "scrollRight": "Scroll tabs right"
+    },
+    "notifications": {
+      "ariaLabel": "Notifications",
+      "title": "Notifications",
+      "markAllAsRead": "Mark all as read",
+      "markAsRead": "Mark as read",
+      "remove": "Remove",
+      "clear": "Clear notifications",
+      "viewAll": "View all",
+      "empty": "No data",
+      "samples": {
+        "weeklyReport": {
+          "title": "You have 14 new weekly reports",
+          "message": "Description description description",
+          "date": "3 hours ago"
+        },
+        "reply": {
+          "title": "Zhu Pianyou replied to you",
+          "message": "Description description description",
+          "date": "Just now"
+        },
+        "comment": {
+          "title": "Qu Lili commented on you",
+          "message": "Description description description",
+          "date": "2024-01-01"
+        },
+        "todo": {
+          "title": "Todo reminder",
+          "message": "Description description description",
+          "date": "1 day ago"
+        },
+        "workspaceLink": {
+          "title": "Workspace navigation example",
+          "message": "Description description description",
+          "date": "1 day ago"
+        },
+        "externalLink": {
+          "title": "External link example",
+          "message": "Description description description",
+          "date": "1 day ago"
+        }
+      }
+    },
+    "fullscreen": {
+      "enter": "Enter full screen",
+      "exit": "Exit full screen"
+    },
+    "iframe": {
+      "loading": "Loading embedded page",
+      "title": "Embedded page"
+    },
+    "backTop": "Back to top",
+    "timezone": {
+      "setTimezone": "Set Timezone",
+      "setSuccess": "Timezone set successfully",
+      "confirm": "Confirm"
+    },
+    "lockScreen": {
+      "title": "Lock screen",
+      "description": "Set a password to lock the screen.",
+      "password": "Password",
+      "placeholder": "Please enter password",
+      "screenButton": "Lock",
+      "unlock": "Click to unlock",
+      "errorPasswordTip": "Password error, please re-enter",
+      "backToLogin": "Back to login",
+      "entry": "Enter the system"
     },
     "password": {
       "show": "Show password",
@@ -107,6 +454,11 @@
     "dialog": {
       "cancel": "Cancel",
       "continue": "Continue"
+    },
+    "checkUpdates": {
+      "title": "New Version Available",
+      "description": "Click to refresh and get the latest version",
+      "refresh": "Refresh"
     },
     "delete": {
       "warning": "Warning!",

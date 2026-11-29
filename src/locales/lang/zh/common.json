@@ -39,8 +39,12 @@
       "openMenu": "打开菜单",
       "toggleSidebar": "切换侧边栏",
       "toggleTheme": "切换主题",
+      "toggleLanguage": "切换语言",
       "openThemeSettings": "打开主题设置",
-      "openNavigation": "切换导航菜单"
+      "openNavigation": "切换导航菜单",
+      "refresh": "刷新",
+      "pinSidebar": "固定侧边栏",
+      "unpinSidebar": "取消固定侧边栏"
     },
     "search": {
       "placeholder": "搜索",
@@ -52,32 +56,214 @@
       "light": "浅色",
       "dark": "深色",
       "system": "跟随系统",
-      "description": "在跟随系统、浅色模式或深色模式之间选择"
+      "description": "在跟随系统、浅色模式或深色模式之间选择",
+      "darkSidebar": "深色侧边栏",
+      "darkSidebarTip": "当主题为浅色，布局不为水平菜单或不为内容全屏时可开启",
+      "darkSidebarSub": "深色子菜单",
+      "darkSidebarSubTip": "当主题为浅色、已开启深色侧边栏且为双列菜单布局时可开启",
+      "darkHeader": "深色顶栏"
     },
     "settings": {
       "title": "主题设置",
       "description": "根据您的偏好调整外观和布局。",
       "resetAll": "重置",
       "resetAllAria": "将所有设置恢复为默认值",
+      "copyPreferences": "复制偏好设置",
+      "copyPreferencesSuccess": "偏好设置已复制到剪贴板",
+      "copyPreferencesError": "复制偏好设置失败",
+      "clearCacheAndLogout": "清除缓存并退出登录",
+      "clearInput": "清空{{name}}",
+      "enableStickyPreferencesNavigationBar": "开启首选项导航栏吸顶效果",
+      "disableStickyPreferencesNavigationBar": "关闭首选项导航栏吸顶效果",
+      "tabs": {
+        "ariaLabel": "偏好设置分区",
+        "appearance": "外观",
+        "layout": "布局",
+        "shortcutKeys": "快捷键",
+        "general": "通用"
+      },
       "themeResetAria": "将主题偏好恢复为默认值",
       "themeRadioAria": "选择主题偏好",
-      "sidebar": {
-        "title": "侧边栏",
-        "inset": "嵌入",
-        "floating": "悬浮",
-        "sidebar": "侧边栏",
-        "description": "在嵌入、悬浮或标准侧边栏布局之间选择",
-        "resetAria": "将侧边栏样式恢复为默认值",
-        "radioAria": "选择侧边栏样式"
+      "themeColor": {
+        "title": "主题色",
+        "description": "选择界面使用的主色调。",
+        "resetAria": "将主题色恢复为默认值",
+        "radioAria": "选择主题色",
+        "selectAria": "选择 {{color}} 主题色",
+        "customAria": "选择自定义主题色",
+        "presets": {
+          "default": "默认",
+          "violet": "紫罗兰",
+          "pink": "樱花粉",
+          "yellow": "柠檬黄",
+          "sky-blue": "天蓝色",
+          "green": "浅绿色",
+          "zinc": "锌色灰",
+          "deep-green": "深绿色",
+          "deep-blue": "深蓝色",
+          "orange": "橙黄色",
+          "rose": "玫瑰红",
+          "neutral": "中性色",
+          "slate": "石板灰",
+          "gray": "中灰色",
+          "custom": "自定义"
+        }
       },
-      "layout": {
+      "radius": {
+        "title": "圆角",
+        "description": "选择组件的圆角大小。",
+        "resetAria": "将圆角恢复为默认值",
+        "radioAria": "选择圆角大小"
+      },
+      "fontSize": {
+        "title": "字体大小",
+        "description": "调整界面的基础字体大小。",
+        "resetAria": "将字体大小恢复为默认值",
+        "decrease": "减小字体大小",
+        "increase": "增大字体大小",
+        "tip": "影响整个界面，可调范围 15px 至 22px。"
+      },
+      "colorMode": {
+        "title": "其它",
+        "description": "为整个界面应用灰色或色弱滤镜。",
+        "resetAria": "将颜色模式恢复为默认值",
+        "weakMode": "色弱模式",
+        "grayMode": "灰色模式"
+      },
+      "sidebarPreferences": {
+        "title": "侧边栏偏好",
+        "description": "配置侧边栏的显示状态、折叠与宽度。",
+        "resetAria": "将侧边栏偏好恢复为默认值",
+        "enable": "显示侧边栏",
+        "draggable": "拖拽调整侧边栏宽度",
+        "collapsed": "折叠侧边栏",
+        "expandOnHover": "悬停展开",
+        "expandOnHoverTip": "鼠标悬停在折叠的侧边栏上时自动展开。",
+        "collapsedShowTitle": "折叠显示菜单名",
+        "autoActivateChild": "自动激活子菜单",
+        "autoActivateChildTip": "点击顶层菜单时，自动激活第一个子菜单或者上一次激活的子菜单。",
+        "buttons": "侧边栏按钮",
+        "buttonCollapsed": "折叠按钮",
+        "buttonFixed": "固定按钮",
+        "width": "侧边栏宽度",
+        "decrease": "减小侧边栏宽度",
+        "increase": "增大侧边栏宽度",
+        "tip": "应用于桌面端侧边栏，范围为 160px 至 320px。"
+      },
+      "layoutMode": {
         "title": "布局",
-        "default": "默认",
+        "sidebarNav": "垂直",
+        "sidebarNavTip": "侧边垂直菜单模式",
+        "sidebarMixedNav": "双列菜单",
+        "sidebarMixedNavTip": "垂直双列菜单模式",
+        "headerNav": "水平",
+        "headerNavTip": "水平菜单模式，菜单全部显示在顶部",
+        "headerSidebarNav": "侧边导航",
+        "headerSidebarNavTip": "顶部通栏，侧边导航模式",
+        "mixedNav": "混合垂直",
+        "mixedNavTip": "垂直水平菜单共存",
+        "headerMixedNav": "混合双列",
+        "headerMixedNavTip": "双列、水平菜单共存模式",
+        "fullContent": "内容全屏",
+        "fullContentTip": "不显示任何菜单，只显示内容主体",
+        "description": "在垂直、双列菜单、水平、侧边导航、混合垂直、混合双列与内容全屏布局之间选择",
+        "resetAria": "将布局模式恢复为默认值",
+        "radioAria": "选择布局模式"
+      },
+      "content": {
+        "title": "内容区",
+        "wide": "宽屏",
         "compact": "紧凑",
-        "full": "完整布局",
-        "description": "在默认展开、仅图标紧凑或完整布局模式之间选择",
-        "resetAria": "将布局选项恢复为默认值",
-        "radioAria": "选择布局样式"
+        "description": "在铺满全宽或固定宽度居中的内容区之间选择",
+        "resetAria": "将内容区宽度恢复为默认值",
+        "radioAria": "选择内容区宽度",
+        "selectAria": "选择{{width}}内容区宽度"
+      },
+      "animation": {
+        "title": "动画",
+        "description": "配置页面切换动画与加载提示。",
+        "resetAria": "将动画设置恢复为默认值",
+        "progress": "显示进度条",
+        "loading": "显示加载动画",
+        "transition": "开启页面切换动画",
+        "fade": "淡入淡出",
+        "fadeSlide": "左右滑动",
+        "fadeUp": "向上淡入",
+        "fadeDown": "向下淡入"
+      },
+      "header": {
+        "title": "顶栏",
+        "description": "配置页面顶栏的显示状态与滚动行为。",
+        "resetAria": "将顶栏恢复为默认值",
+        "enable": "显示顶栏",
+        "mode": "顶栏模式",
+        "modeStatic": "静止",
+        "modeFixed": "固定",
+        "modeAuto": "自动隐藏和显示",
+        "modeAutoScroll": "滚动隐藏和显示",
+        "menuAlign": "顶栏菜单对齐",
+        "menuAlignStart": "居左",
+        "menuAlignCenter": "居中",
+        "menuAlignEnd": "居右"
+      },
+      "navigation": {
+        "title": "导航菜单",
+        "accordion": "侧边导航菜单手风琴模式",
+        "style": "菜单风格",
+        "styleRounded": "圆角",
+        "stylePlain": "扁平",
+        "split": "分割菜单",
+        "splitTip": "仅混合导航布局下将一级菜单与子菜单分栏显示。",
+        "description": "开启后，侧边栏同一时间只展开一个子菜单。",
+        "resetAria": "将导航菜单恢复为默认值"
+      },
+      "breadcrumb": {
+        "title": "面包屑",
+        "description": "配置页面头部显示的面包屑导航。",
+        "resetAria": "将面包屑偏好恢复为默认值",
+        "enable": "显示面包屑",
+        "hideOnlyOne": "仅一层时隐藏",
+        "icon": "显示面包屑图标",
+        "home": "显示首页链接",
+        "style": "面包屑样式",
+        "styleNormal": "普通",
+        "styleBackground": "背景"
+      },
+      "tabbar": {
+        "title": "标签栏",
+        "description": "配置页面头部下方的标签栏。",
+        "resetAria": "将标签栏偏好恢复为默认值",
+        "enable": "显示标签栏",
+        "persist": "刷新后保留标签",
+        "visitHistory": "记录访问历史",
+        "visitHistoryTip": "开启后，标签栏会记录标签的访问历史。\n关闭当前标签时会自动选择上一次打开的标签。",
+        "maxCount": "最大打开数",
+        "maxCountTip": "当标签数量超过最大打开数时，会关闭最早打开的标签。\n设置为 0 表示不限制。",
+        "maxCountDecrease": "减少最大标签数",
+        "maxCountIncrease": "增加最大标签数",
+        "showIcon": "显示标签图标",
+        "showMore": "显示更多操作",
+        "showMaximize": "显示最大化按钮",
+        "wheelable": "滚轮切换标签",
+        "wheelableTip": "开启后，标签栏区域会响应鼠标滚轮的垂直滚动事件。",
+        "draggable": "允许拖拽排序标签",
+        "middleClickToClose": "中键关闭标签",
+        "style": "标签样式",
+        "styleAria": "选择标签样式",
+        "styleChrome": "谷歌",
+        "stylePlain": "朴素",
+        "styleCard": "卡片",
+        "styleBrisk": "轻快"
+      },
+      "shortcutKeys": {
+        "title": "快捷键",
+        "description": "启用或禁用全局快捷键。",
+        "enable": "启用快捷键",
+        "search": "全局搜索",
+        "logout": "退出登录",
+        "lockScreen": "锁屏",
+        "escape": "关闭当前窗口",
+        "resetAria": "将快捷键恢复为默认值"
       },
       "direction": {
         "title": "文字方向",
@@ -86,6 +272,77 @@
         "description": "在从左到右或从右到左的页面方向之间选择",
         "resetAria": "将文字方向恢复为默认值",
         "radioAria": "选择页面方向"
+      },
+      "dynamicTitle": {
+        "title": "动态标题",
+        "description": "根据当前页面自动更新浏览器标签页标题。",
+        "toggle": "开启动态标题",
+        "resetAria": "将动态标题恢复为默认值"
+      },
+      "timezone": {
+        "title": "时区",
+        "description": "选择界面使用的时区。",
+        "selectAria": "选择时区",
+        "resetAria": "将时区恢复为默认值"
+      },
+      "checkUpdates": {
+        "title": "检查更新",
+        "description": "定期检查是否有新版本部署可用。",
+        "toggle": "启用检查更新",
+        "resetAria": "将检查更新恢复为默认值"
+      },
+      "copyPreferencesToggle": {
+        "title": "复制偏好设置",
+        "description": "在设置抽屉中显示复制偏好设置按钮。",
+        "toggle": "显示复制偏好设置按钮",
+        "resetAria": "将复制偏好设置按钮显示恢复为默认值"
+      },
+      "watermark": {
+        "title": "水印",
+        "description": "在页面内容上显示重复的水印。",
+        "toggle": "启用水印",
+        "content": "水印内容",
+        "contentPlaceholder": "请输入水印内容",
+        "resetAria": "将水印恢复为默认值"
+      },
+      "footer": {
+        "title": "底栏",
+        "description": "在页面内容下方显示底栏。",
+        "visible": "显示底栏",
+        "fixed": "固定在底部",
+        "resetAria": "将底栏恢复为默认值"
+      },
+      "copyright": {
+        "title": "版权",
+        "description": "自定义底栏中显示的版权信息。",
+        "enable": "启用版权",
+        "companyName": "公司名",
+        "companySiteLink": "公司主页",
+        "date": "日期",
+        "icp": "ICP 备案号",
+        "icpLink": "ICP 网站链接",
+        "resetAria": "将版权信息恢复为默认值"
+      },
+      "widget": {
+        "title": "顶栏组件",
+        "description": "显示或隐藏顶栏组件，并可拖动调整顺序。",
+        "globalSearch": "搜索",
+        "preferences": "偏好设置",
+        "themeToggle": "主题切换",
+        "languageToggle": "语言切换",
+        "timezone": "时区",
+        "fullscreen": "全屏",
+        "refresh": "刷新",
+        "notification": "通知",
+        "lockScreen": "锁屏",
+        "logout": "登出",
+        "positionAuto": "自动",
+        "positionFixed": "悬浮",
+        "positionHeader": "顶栏",
+        "positionUserDropdown": "下拉",
+        "positionHidden": "不显示",
+        "hiddenGroup": "已隐藏",
+        "resetAria": "将顶栏组件偏好恢复为默认值"
       }
     },
     "language": {
@@ -93,6 +350,96 @@
       "description": "选择界面使用的语言。",
       "resetAria": "将语言恢复为默认值",
       "radioAria": "选择语言"
+    },
+    "breadcrumb": {
+      "ariaLabel": "面包屑导航",
+      "home": "首页"
+    },
+    "tabbar": {
+      "ariaLabel": "打开的页签",
+      "reload": "刷新",
+      "close": "关闭",
+      "closeTab": "关闭 {{title}} 页签",
+      "closeOthers": "关闭其他页签",
+      "closeLeft": "关闭左侧页签",
+      "closeRight": "关闭右侧页签",
+      "closeAll": "关闭全部页签",
+      "pin": "固定页签",
+      "unpin": "取消固定",
+      "unpinTab": "取消固定 {{title}} 标签页",
+      "maximize": "内容最大化",
+      "restoreMaximize": "还原内容",
+      "more": "更多页签操作",
+      "openInNewWindow": "在新窗口打开",
+      "scrollLeft": "向左滚动页签",
+      "scrollRight": "向右滚动页签"
+    },
+    "notifications": {
+      "ariaLabel": "通知",
+      "title": "通知",
+      "markAllAsRead": "全部标为已读",
+      "markAsRead": "标为已读",
+      "remove": "删除",
+      "clear": "清空通知",
+      "viewAll": "查看全部",
+      "empty": "暂无数据",
+      "samples": {
+        "weeklyReport": {
+          "title": "收到了 14 份新周报",
+          "message": "描述信息描述信息描述信息",
+          "date": "3小时前"
+        },
+        "reply": {
+          "title": "朱偏右 回复了你",
+          "message": "描述信息描述信息描述信息",
+          "date": "刚刚"
+        },
+        "comment": {
+          "title": "曲丽丽 评论了你",
+          "message": "描述信息描述信息描述信息",
+          "date": "2024-01-01"
+        },
+        "todo": {
+          "title": "代办提醒",
+          "message": "描述信息描述信息描述信息",
+          "date": "1天前"
+        },
+        "workspaceLink": {
+          "title": "跳转Workspace示例",
+          "message": "描述信息描述信息描述信息",
+          "date": "1天前"
+        },
+        "externalLink": {
+          "title": "跳转外部链接示例",
+          "message": "描述信息描述信息描述信息",
+          "date": "1天前"
+        }
+      }
+    },
+    "fullscreen": {
+      "enter": "进入全屏",
+      "exit": "退出全屏"
+    },
+    "iframe": {
+      "loading": "正在加载内嵌页面",
+      "title": "内嵌页面"
+    },
+    "backTop": "回到顶部",
+    "timezone": {
+      "setTimezone": "设置时区",
+      "setSuccess": "时区设置成功",
+      "confirm": "确认"
+    },
+    "lockScreen": {
+      "title": "锁定屏幕",
+      "description": "设置密码以锁定屏幕。",
+      "password": "密码",
+      "placeholder": "请输入锁屏密码",
+      "screenButton": "锁定",
+      "unlock": "点击解锁",
+      "errorPasswordTip": "密码错误，请重新输入",
+      "backToLogin": "返回登录",
+      "entry": "进入系统"
     },
     "password": {
       "show": "显示密码",
@@ -107,6 +454,11 @@
     "dialog": {
       "cancel": "取消",
       "continue": "继续"
+    },
+    "checkUpdates": {
+      "title": "新版本可用",
+      "description": "点击刷新以获取最新版本",
+      "refresh": "刷新"
     },
     "delete": {
       "warning": "警告！",

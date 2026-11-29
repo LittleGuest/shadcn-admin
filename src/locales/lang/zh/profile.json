@@ -1,0 +1,55 @@
+{
+  "profile": {
+    "title": "个人中心",
+    "tabs": {
+      "basic": "基本设置",
+      "security": "安全设置",
+      "password": "修改密码",
+      "notice": "新消息提醒"
+    },
+    "base": {
+      "name": "姓名",
+      "username": "用户名",
+      "roles": "角色",
+      "rolesPlaceholder": "请选择角色",
+      "roleAdmin": "管理员",
+      "roleUser": "用户",
+      "roleTest": "测试",
+      "introduction": "个人简介",
+      "introductionPlaceholder": "介绍一下你自己",
+      "update": "更新基本信息"
+    },
+    "security": {
+      "accountPassword": "账户密码",
+      "accountPasswordDesc": "当前密码强度：强",
+      "phone": "密保手机",
+      "phoneDesc": "已绑定手机：138****8293",
+      "question": "密保问题",
+      "questionDesc": "未设置密保问题，密保问题可有效保护账户安全",
+      "email": "备用邮箱",
+      "emailDesc": "已绑定邮箱：ant***sign.com",
+      "mfa": "MFA 设备",
+      "mfaDesc": "未绑定 MFA 设备，绑定后，可以进行二次确认"
+    },
+    "password": {
+      "old": "旧密码",
+      "oldPlaceholder": "请输入旧密码",
+      "new": "新密码",
+      "newPlaceholder": "请输入新密码",
+      "confirm": "确认密码",
+      "confirmPlaceholder": "请再次输入新密码",
+      "required": "请输入密码。",
+      "mismatch": "两次输入的密码不一致。",
+      "update": "修改密码",
+      "success": "密码修改成功"
+    },
+    "notice": {
+      "accountPassword": "账户密码",
+      "accountPasswordDesc": "其他用户的消息将以站内信的形式通知",
+      "systemMessage": "系统消息",
+      "systemMessageDesc": "系统消息将以站内信的形式通知",
+      "todoTask": "待办任务",
+      "todoTaskDesc": "待办任务将以站内信的形式通知"
+    }
+  }
+}

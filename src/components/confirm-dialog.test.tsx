@@ -1,10 +1,18 @@
 import type { SubmitEvent } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
+import {
+  DEFAULT_SHORTCUT_KEYS_PREFERENCES,
+  useShortcutKeysStore,
+} from '@/stores/shortcut-keys-store'
 import { ConfirmDialog } from './confirm-dialog'
 
 describe('ConfirmDialog', () => {
+  afterEach(() => {
+    useShortcutKeysStore.setState({ ...DEFAULT_SHORTCUT_KEYS_PREFERENCES })
+  })
+
   it('renders title, description, and default buttons', async () => {
     const { getByRole, getByText } = await render(
       <ConfirmDialog
@@ -157,6 +165,46 @@ describe('ConfirmDialog', () => {
     await userEvent.click(getByRole('button', { name: 'Delete' }))
 
     expect(handleFormSubmit).toHaveBeenCalledOnce()
+  })
+
+  it('closes the dialog on Escape when the escape shortcut is enabled', async () => {
+    useShortcutKeysStore.setState({ enabled: true, globalEscape: true })
+    const onOpenChange = vi.fn()
+
+    await render(
+      <ConfirmDialog
+        open
+        onOpenChange={onOpenChange}
+        title='Delete'
+        desc='...'
+        handleConfirm={vi.fn()}
+      />
+    )
+
+    await userEvent.keyboard('{Escape}')
+
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('keeps the dialog open on Escape when closeOnEscape is false', async () => {
+    useShortcutKeysStore.setState({ enabled: true, globalEscape: true })
+    const onOpenChange = vi.fn()
+
+    const { getByRole } = await render(
+      <ConfirmDialog
+        open
+        onOpenChange={onOpenChange}
+        closeOnEscape={false}
+        title='New version available'
+        desc='...'
+        handleConfirm={vi.fn()}
+      />
+    )
+
+    await userEvent.keyboard('{Escape}')
+
+    await expect.element(getByRole('alertdialog')).toBeInTheDocument()
+    expect(onOpenChange).not.toHaveBeenCalled()
   })
 
   it('submits the form when Enter key is pressed', async () => {

@@ -3,10 +3,13 @@
     "groups": {
       "general": "General",
       "pages": "Pages",
-      "other": "Other"
+      "other": "Other",
+      "demos": "Demos"
     },
     "items": {
       "dashboard": "Dashboard",
+      "analytics": "Analytics",
+      "workspace": "Workspace",
       "tasks": "Tasks",
       "apps": "Apps",
       "chats": "Chats",
@@ -18,6 +21,8 @@
       "signUp": "Sign Up",
       "forgotPassword": "Forgot Password",
       "otp": "OTP",
+      "codeLogin": "Code Login",
+      "qrcodeLogin": "QR Code Login",
       "userManagement": "User Management",
       "errors": "Errors",
       "unauthorized": "Unauthorized",
@@ -31,7 +36,12 @@
       "appearance": "Appearance",
       "notifications": "Notifications",
       "display": "Display",
-      "helpCenter": "Help Center"
+      "helpCenter": "Help Center",
+      "about": "About",
+      "antDesign": "Ant Design Vue",
+      "vbenProject": "Vben Project",
+      "vbenDocument": "Document",
+      "vbenGithub": "Github"
     },
     "userMenu": {
       "upgrade": "Upgrade to Pro",

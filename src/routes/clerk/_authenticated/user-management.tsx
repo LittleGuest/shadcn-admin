@@ -6,17 +6,13 @@ import {
   useNavigate,
   useRouter,
 } from '@tanstack/react-router'
-import { useAuth, UserButton } from '@clerk/react'
+import { useAuth } from '@clerk/react'
 import { ExternalLink, Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ClerkLogo } from '@/assets/clerk-logo'
 import { Button } from '@/components/ui/button'
-import { ConfigDrawer } from '@/components/config-drawer'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
+import { Page } from '@/components/layout/page'
 import { LearnMore } from '@/components/learn-more'
-import { Search } from '@/components/search'
-import { ThemeSwitch } from '@/components/theme-switch'
 import { UsersDialogs } from '@/features/users/components/users-dialogs'
 import { UsersPrimaryButtons } from '@/features/users/components/users-primary-buttons'
 import { UsersProvider } from '@/features/users/components/users-provider'
@@ -49,49 +45,40 @@ function UserManagement() {
 
   return (
     <UsersProvider>
-      <Header fixed>
-        <Search className='me-auto' />
-        <ThemeSwitch />
-        <ConfigDrawer />
-        <UserButton />
-      </Header>
-
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-2'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>
-              {t('clerk.userManagement.title')}
-            </h2>
-            <div className='flex gap-1'>
-              <p className='text-muted-foreground'>
-                {t('clerk.userManagement.description')}
+      {/* Same page shell as `/users`: the title bar is painted with `bg-card`
+          by `Page` instead of sitting on the deep layout background. */}
+      <Page
+        title={t('clerk.userManagement.title')}
+        description={
+          <div className='flex gap-1'>
+            <p>{t('clerk.userManagement.description')}</p>
+            <LearnMore
+              open={opened}
+              onOpenChange={setOpened}
+              contentProps={{ side: 'right' }}
+            >
+              <p>
+                {t('clerk.userManagement.learnMoreSame')}{' '}
+                <Link
+                  to='/users'
+                  className='text-blue-500 underline decoration-dashed underline-offset-2'
+                >
+                  '/users'
+                </Link>
               </p>
-              <LearnMore
-                open={opened}
-                onOpenChange={setOpened}
-                contentProps={{ side: 'right' }}
-              >
-                <p>
-                  {t('clerk.userManagement.learnMoreSame')}{' '}
-                  <Link
-                    to='/users'
-                    className='text-blue-500 underline decoration-dashed underline-offset-2'
-                  >
-                    '/users'
-                  </Link>
-                </p>
 
-                <p className='mt-4'>
-                  {t('clerk.userManagement.learnMoreManage')}
-                  <ExternalLink className='inline-block size-4' />
-                </p>
-              </LearnMore>
-            </div>
+              <p className='mt-4'>
+                {t('clerk.userManagement.learnMoreManage')}
+                <ExternalLink className='inline-block size-4' />
+              </p>
+            </LearnMore>
           </div>
-          <UsersPrimaryButtons />
-        </div>
+        }
+        extra={<UsersPrimaryButtons />}
+        className='flex flex-1 flex-col gap-4 sm:gap-6'
+      >
         <UsersTable data={users} navigate={navigate} search={search} />
-      </Main>
+      </Page>
 
       <UsersDialogs />
     </UsersProvider>

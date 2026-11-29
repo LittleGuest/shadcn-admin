@@ -38,7 +38,7 @@ export function SelectDropdown({
     ? { value: defaultValue, onValueChange: handleValueChange }
     : { defaultValue, onValueChange: handleValueChange }
   return (
-    <Select {...defaultState}>
+    <Select {...defaultState} items={items}>
       <FormControl>
         <SelectTrigger disabled={disabled} className={cn(className)}>
           <SelectValue
