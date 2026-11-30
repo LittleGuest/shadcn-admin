@@ -32,11 +32,9 @@ import { sidebarData } from './data/sidebar-data'
  */
 export function HeaderNav({
   variant = 'header',
-  showBrand = true,
   className,
 }: React.HTMLAttributes<HTMLElement> & {
   variant?: 'header' | 'mixed'
-  showBrand?: boolean
 }) {
   const { pathname } = useLocation()
   const { history } = useRouter()
@@ -47,7 +45,6 @@ export function HeaderNav({
   // vben's `sidebar.autoActivateChild` opens a root menu's default child route
   // as soon as the root is selected in the mixed menu.
   const { autoActivateChild } = useLayout()
-  const brand = sidebarData.teams[0]?.name ?? 'Shadcn-Admin'
   const isMixed = variant === 'mixed'
 
   const handleSelectGroup = (groupTitle: string) => {
@@ -60,14 +57,6 @@ export function HeaderNav({
 
   return (
     <div className={cn('flex min-w-0 flex-1 items-center gap-2', className)}>
-      {showBrand && (
-        <Link
-          to='/'
-          className='me-2 shrink-0 truncate text-sm font-bold tracking-tight'
-        >
-          {brand}
-        </Link>
-      )}
       <nav
         aria-label={t('common.actions.openNavigation')}
         data-menu-align={menuAlign}

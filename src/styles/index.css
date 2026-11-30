@@ -55,6 +55,13 @@
   }
 }
 
+@keyframes enter-y-animation {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .enter-x {
   opacity: 0;
   transform: translateX(50px);
@@ -65,6 +72,12 @@
   opacity: 0;
   transform: translateX(-50px);
   animation: enter-x-animation 0.3s ease-in-out 0.1s forwards;
+}
+
+.enter-y {
+  opacity: 0;
+  transform: translateY(50px);
+  animation: enter-y-animation 0.3s ease-in-out 0.1s forwards;
 }
 
 @layer base {

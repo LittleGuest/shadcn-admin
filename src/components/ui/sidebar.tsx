@@ -2,8 +2,9 @@ import * as React from 'react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { VariantProps, cva } from 'class-variance-authority'
-import { PanelLeftIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { IconExpand } from '@/assets/custom/icon-expand'
+import { IconFold } from '@/assets/custom/icon-fold'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Button } from '@/components/ui/button'
@@ -282,8 +283,11 @@ function SidebarTrigger({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, state } = useSidebar()
   const { t } = useTranslation()
+  // vben swaps `ep:fold` / `ep:expand` with the sidebar state
+  // (`vben-layout.vue` toggle-button slot).
+  const Icon = state === 'collapsed' ? IconExpand : IconFold
 
   return (
     <Button
@@ -298,7 +302,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <PanelLeftIcon />
+      <Icon className='size-4' />
       <span className='sr-only'>{t('common.actions.toggleSidebar')}</span>
     </Button>
   )

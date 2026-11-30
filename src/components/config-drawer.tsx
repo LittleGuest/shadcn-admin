@@ -9,18 +9,17 @@ import {
   GripVertical,
   LogOut,
   Minus,
-  Paintbrush,
   Pin,
   PinOff,
   Plus,
   RotateCcw,
   Settings,
+  UserRoundPen,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { IconContentCompact } from '@/assets/custom/icon-content-compact'
 import { IconContentWide } from '@/assets/custom/icon-content-wide'
-import { IconDir } from '@/assets/custom/icon-dir'
 import { IconLayoutDefault } from '@/assets/custom/icon-layout-default'
 import { IconLayoutFullContent } from '@/assets/custom/icon-layout-full-content'
 import { IconLayoutHeaderMixed } from '@/assets/custom/icon-layout-header-mixed'
@@ -93,7 +92,6 @@ import {
   THEME_COLOR_PRESETS,
 } from '@/lib/theme-colors'
 import { cn } from '@/lib/utils'
-import { useDirection } from '@/context/direction-provider'
 import {
   type LayoutType,
   SIDEBAR_WIDTH_MAX,
@@ -137,12 +135,20 @@ type PreferencesTab = 'appearance' | 'layout' | 'shortcutKey' | 'general'
 type ConfigDrawerProps = {
   /** Extra classes for the trigger button, e.g. to float it on the right edge. */
   triggerClassName?: string
+  /** Controlled open state; omit to keep the internal trigger + state. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Hide the header trigger, mirroring vben's `:show-button="false"`. */
+  showTrigger?: boolean
 }
 
-export function ConfigDrawer({ triggerClassName }: ConfigDrawerProps = {}) {
+export function ConfigDrawer({
+  triggerClassName,
+  open: controlledOpen,
+  onOpenChange,
+  showTrigger = true,
+}: ConfigDrawerProps = {}) {
   const { setOpen } = useSidebar()
-  const directionState = useDirection()
-  const { resetDir } = directionState
   const themeState = useTheme()
   const {
     resetTheme,
@@ -179,7 +185,13 @@ export function ConfigDrawer({ triggerClassName }: ConfigDrawerProps = {}) {
   )
   const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<PreferencesTab>('appearance')
-  const [open, setPreferencesOpen] = useState(false)
+  const [internalOpen, setInternalOpen] = useState(false)
+  const isControlledOpen = controlledOpen !== undefined
+  const open = isControlledOpen ? controlledOpen : internalOpen
+  const setPreferencesOpen = (nextOpen: boolean) => {
+    if (isControlledOpen) onOpenChange?.(nextOpen)
+    else setInternalOpen(nextOpen)
+  }
   const guardEscape = useGlobalEscapeGuard()
 
   // Current and default preferences, used to mirror vben's diff indicator and
@@ -214,7 +226,6 @@ export function ConfigDrawer({ triggerClassName }: ConfigDrawerProps = {}) {
       sidebarFixedButton: layoutState.sidebarFixedButton,
       sidebarAutoActivateChild: layoutState.autoActivateChild,
     },
-    direction: directionState.dir,
     locale,
   }
 
@@ -248,7 +259,6 @@ export function ConfigDrawer({ triggerClassName }: ConfigDrawerProps = {}) {
       sidebarFixedButton: layoutState.defaultSidebarFixedButton,
       sidebarAutoActivateChild: layoutState.defaultAutoActivateChild,
     },
-    direction: directionState.defaultDir,
     locale: defaultLocale,
   }
 
@@ -259,7 +269,6 @@ export function ConfigDrawer({ triggerClassName }: ConfigDrawerProps = {}) {
 
   const handleReset = () => {
     setOpen(true)
-    resetDir()
     resetTheme()
     resetPrimaryColor()
     resetRadius()
@@ -308,18 +317,20 @@ export function ConfigDrawer({ triggerClassName }: ConfigDrawerProps = {}) {
         setPreferencesOpen(nextOpen)
       }}
     >
-      <SheetTrigger
-        render={
-          <Button
-            size='icon'
-            variant='ghost'
-            aria-label={t('common.actions.openThemeSettings')}
-            className={cn('rounded-full', triggerClassName)}
-          />
-        }
-      >
-        <Settings aria-hidden='true' />
-      </SheetTrigger>
+      {showTrigger && (
+        <SheetTrigger
+          render={
+            <Button
+              size='icon'
+              variant='ghost'
+              aria-label={t('common.actions.openThemeSettings')}
+              className={cn('rounded-full', triggerClassName)}
+            />
+          }
+        >
+          <Settings aria-hidden='true' />
+        </SheetTrigger>
+      )}
       <SheetContent className='flex flex-col'>
         <SheetHeader className='pb-0 text-start'>
           <div className='flex items-start justify-between gap-2'>
@@ -436,7 +447,6 @@ export function ConfigDrawer({ triggerClassName }: ConfigDrawerProps = {}) {
                 <ShortcutKeysConfig />
               </TabsContent>
               <TabsContent value='general' className='space-y-8'>
-                <DirConfig />
                 <LanguageConfig />
                 <TimezoneConfig />
                 <DynamicTitleConfig />
@@ -938,7 +948,6 @@ function ToggleButton({
  */
 function RadioGroupItem({
   item,
-  isTheme = false,
 }: {
   item: {
     value: string
@@ -947,7 +956,6 @@ function RadioGroupItem({
     icon: (props: SVGProps<SVGSVGElement>) => React.ReactElement
     ariaLabel?: string
   }
-  isTheme?: boolean
 }) {
   const { t } = useTranslation()
   return (
@@ -983,10 +991,7 @@ function RadioGroupItem({
           className={cn(
             // vben keeps the preview art at its intrinsic 104x66 height, giving
             // a 74px tall card once the 4px padding is added.
-            'h-[66px] w-full',
-            // The artwork mixes `fill` inheritance with `currentColor`, so both
-            // have to point at the primary colour.
-            !isTheme && 'fill-primary text-primary stroke-primary'
+            'h-[66px] w-full'
           )}
           aria-hidden='true'
         />
@@ -1065,7 +1070,7 @@ function ThemeConfig() {
             icon: IconThemeDark,
           },
         ].map((item) => (
-          <RadioGroupItem key={item.value} item={item} isTheme />
+          <RadioGroupItem key={item.value} item={item} />
         ))}
       </RadioGroupPrimitive>
       <div className='mt-4 flex w-full max-w-md flex-col'>
@@ -1128,79 +1133,66 @@ function ThemeColorConfig() {
         role='group'
         aria-label={t('common.settings.themeColor.radioAria')}
         aria-describedby='theme-color-description'
-        className='grid w-full max-w-md grid-cols-4 gap-2'
+        className='flex w-full flex-wrap justify-between'
       >
         {THEME_COLOR_PRESETS.map((preset) => {
           const selected = primaryColor === preset.type
           const label = t(`common.settings.themeColor.presets.${preset.type}`)
 
-          const swatch = (
-            <span
-              className={cn(
-                'flex size-9 items-center justify-center rounded-md ring-1 ring-border transition',
-                'group-hover:ring-2 group-hover:ring-primary/60 group-focus-visible:ring-2',
-                selected && 'ring-2 ring-primary'
-              )}
-            >
-              {preset.type === 'custom' ? (
-                <span
-                  className='flex size-5 items-center justify-center rounded-sm'
-                  style={{ backgroundColor: customPrimaryColor }}
-                >
-                  <Paintbrush
-                    className='size-3 text-white/90'
-                    aria-hidden='true'
-                  />
-                </span>
-              ) : (
-                <span
-                  className='size-5 rounded-sm'
-                  style={{ backgroundColor: preset.swatch }}
-                  aria-hidden='true'
-                />
-              )}
-            </span>
+          // vben's `.outline-box` card chrome, shared with the layout presets.
+          const boxClass = cn(
+            'relative flex items-center justify-center rounded-md p-1',
+            'outline-1 outline-border',
+            'after:pointer-events-none after:absolute after:inset-0 after:rounded-md',
+            'after:opacity-0 after:outline-2 after:outline-primary',
+            'after:transition-all after:duration-300 after:content-[""]',
+            'hover:after:opacity-100',
+            selected && 'outline-2 outline-primary after:hidden'
           )
 
-          if (preset.type === 'custom') {
-            return (
-              <label
-                key={preset.type}
-                className='group flex cursor-pointer flex-col items-center gap-1'
-              >
-                {swatch}
-                <input
-                  type='color'
-                  className='sr-only'
-                  aria-label={t('common.settings.themeColor.customAria')}
-                  value={customPrimaryColor}
-                  onChange={(event) =>
-                    setPrimaryColor('custom', event.target.value)
-                  }
-                />
-                <span className='w-full truncate text-center text-[10px] text-muted-foreground'>
-                  {label}
-                </span>
-              </label>
-            )
-          }
-
           return (
-            <button
-              key={preset.type}
-              type='button'
-              aria-pressed={selected}
-              aria-label={t('common.settings.themeColor.selectAria', {
-                color: label,
-              })}
-              onClick={() => setPrimaryColor(preset.type)}
-              className='group flex cursor-pointer flex-col items-center gap-1'
-            >
-              {swatch}
-              <span className='w-full truncate text-center text-[10px] text-muted-foreground'>
+            <div key={preset.type} className='flex cursor-pointer flex-col'>
+              {preset.type === 'custom' ? (
+                <label className={cn(boxClass, 'group')}>
+                  <span className='flex size-full items-center justify-center px-9 py-2'>
+                    <span className='relative flex size-5 items-center justify-center rounded-sm'>
+                      <UserRoundPen
+                        className='absolute z-[1] size-5 opacity-60 group-hover:opacity-100'
+                        aria-hidden='true'
+                      />
+                      <input
+                        type='color'
+                        className='absolute inset-0 cursor-pointer opacity-0'
+                        aria-label={t('common.settings.themeColor.customAria')}
+                        value={customPrimaryColor}
+                        onChange={(event) =>
+                          setPrimaryColor('custom', event.target.value)
+                        }
+                      />
+                    </span>
+                  </span>
+                </label>
+              ) : (
+                <button
+                  type='button'
+                  aria-pressed={selected}
+                  aria-label={t('common.settings.themeColor.selectAria', {
+                    color: label,
+                  })}
+                  onClick={() => setPrimaryColor(preset.type)}
+                  className={boxClass}
+                >
+                  <span
+                    className='mx-9 my-2 size-5 rounded-md'
+                    style={{ backgroundColor: preset.swatch }}
+                    aria-hidden='true'
+                  />
+                </button>
+              )}
+              <div className='my-2 text-center text-xs text-muted-foreground'>
                 {label}
-              </span>
-            </button>
+              </div>
+            </div>
           )
         })}
       </div>
@@ -2362,7 +2354,9 @@ function AnimationConfig() {
           </SwitchRow>
         ))}
         {enabled && (
-          <div className='mt-1 flex flex-wrap gap-3'>
+          // vben's animation preset strip: `.outline-box p-2` cards holding a
+          // full `bg-primary` box that plays the named transition on loop.
+          <div className='mt-3 mb-2 flex justify-between gap-3 px-2'>
             {transitionOptions.map((option) => (
               <button
                 key={option.value}
@@ -2371,23 +2365,23 @@ function AnimationConfig() {
                 aria-label={option.label}
                 onClick={() => setName(option.value)}
                 className={cn(
-                  'flex flex-col items-center gap-1 rounded-md p-2 outline-none',
-                  name === option.value
-                    ? 'ring-2 ring-primary'
-                    : 'ring-1 ring-border hover:ring-muted-foreground'
+                  'relative cursor-pointer rounded-md p-2 outline-none',
+                  'outline-1 outline-border',
+                  'after:pointer-events-none after:absolute after:inset-0 after:rounded-md',
+                  'after:opacity-0 after:outline-2 after:outline-primary',
+                  'after:transition-all after:duration-300 after:content-[""]',
+                  'hover:after:opacity-100',
+                  name === option.value &&
+                    'outline-2 outline-primary after:hidden'
                 )}
               >
-                <span className='flex h-10 w-12 items-center justify-center overflow-hidden rounded-md bg-muted'>
-                  <span
-                    className={cn(
-                      'size-6 rounded-sm bg-primary',
-                      `transition-preview-${option.value}`
-                    )}
-                  />
-                </span>
-                <span className='text-xs text-muted-foreground'>
-                  {option.label}
-                </span>
+                <span
+                  className={cn(
+                    'block h-10 w-12 rounded-md bg-primary',
+                    `transition-preview-${option.value}`
+                  )}
+                  aria-hidden='true'
+                />
               </button>
             ))}
           </div>
@@ -2395,50 +2389,6 @@ function AnimationConfig() {
       </div>
       <div id='animation-description' className='sr-only'>
         {t('common.settings.animation.description')}
-      </div>
-    </div>
-  )
-}
-
-function DirConfig() {
-  const { defaultDir, dir, setDir } = useDirection()
-  const { t } = useTranslation()
-  return (
-    <div>
-      <SectionTitle
-        title={t('common.settings.direction.title')}
-        showReset={defaultDir !== dir}
-        onReset={() => setDir(defaultDir)}
-        resetAriaLabel={t('common.settings.direction.resetAria')}
-      />
-      <RadioGroupPrimitive
-        value={dir}
-        onValueChange={setDir}
-        className='grid w-full max-w-md grid-cols-3 gap-4'
-        aria-label={t('common.settings.direction.radioAria')}
-        aria-describedby='direction-description'
-      >
-        {[
-          {
-            value: 'ltr',
-            label: t('common.settings.direction.ltr'),
-            icon: (props: SVGProps<SVGSVGElement>) => (
-              <IconDir dir='ltr' {...props} />
-            ),
-          },
-          {
-            value: 'rtl',
-            label: t('common.settings.direction.rtl'),
-            icon: (props: SVGProps<SVGSVGElement>) => (
-              <IconDir dir='rtl' {...props} />
-            ),
-          },
-        ].map((item) => (
-          <RadioGroupItem key={item.value} item={item} />
-        ))}
-      </RadioGroupPrimitive>
-      <div id='direction-description' className='sr-only'>
-        {t('common.settings.direction.description')}
       </div>
     </div>
   )

@@ -12,9 +12,15 @@ type DescriptionGridProps = {
   items: DescriptionItem[]
   /** Row padding, matching vben's `p-5` page cards. */
   rowClassName?: string
+  /** dd color, vben uses full foreground on the basic card, /80 elsewhere. */
+  ddClassName?: string
 }
 
-function DescriptionGrid({ items, rowClassName }: DescriptionGridProps) {
+function DescriptionGrid({
+  items,
+  rowClassName,
+  ddClassName = 'text-foreground/80',
+}: DescriptionGridProps) {
   return (
     <dl className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4'>
       {items.map((item) => (
@@ -24,8 +30,8 @@ function DescriptionGrid({ items, rowClassName }: DescriptionGridProps) {
             rowClassName ?? 'py-3'
           }`}
         >
-          <dt className='text-sm font-medium text-foreground'>{item.title}</dt>
-          <dd className='mt-1 text-sm text-foreground/80 sm:mt-2'>
+          <dt className='text-sm/6 font-medium text-foreground'>{item.title}</dt>
+          <dd className={`mt-1 text-sm/6 sm:mt-2 ${ddClassName}`}>
             {item.content}
           </dd>
         </div>
@@ -87,18 +93,32 @@ export function AboutContent() {
       content: renderLink(ABOUT_METADATA.documentationUrl),
     },
     {
+      title: t('about.fields.preview'),
+      content: renderLink(ABOUT_METADATA.previewUrl),
+    },
+    {
       title: t('about.fields.github'),
       content: renderLink(ABOUT_METADATA.repositoryUrl),
     },
     {
       title: t('about.fields.author'),
       content: (
-        <a
-          href={`mailto:${ABOUT_METADATA.authorEmail}`}
-          className='text-primary transition-colors hover:underline'
-        >
-          {ABOUT_METADATA.authorName}
-        </a>
+        <div className='flex gap-2'>
+          <a
+            href={ABOUT_METADATA.authorUrl}
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-primary transition-colors hover:underline'
+          >
+            {ABOUT_METADATA.authorName}
+          </a>
+          <a
+            href={`mailto:${ABOUT_METADATA.authorEmail}`}
+            className='text-primary transition-colors hover:underline'
+          >
+            {ABOUT_METADATA.authorEmail}
+          </a>
+        </div>
       ),
     },
   ]
@@ -114,7 +134,7 @@ export function AboutContent() {
   return (
     <div className='flex flex-col gap-5'>
       <SectionCard title={t('about.sections.basic')}>
-        <DescriptionGrid items={basicItems} rowClassName='py-6' />
+        <DescriptionGrid items={basicItems} rowClassName='py-6' ddClassName='text-foreground' />
       </SectionCard>
 
       <SectionCard title={t('about.sections.dependencies')}>

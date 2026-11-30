@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useLocation } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useTabbarPreferenceStore } from '@/stores/tabbar-preference-store'
 import { useTabbarStore } from '@/stores/tabbar-store'
 import { cn } from '@/lib/utils'
 
@@ -28,11 +29,17 @@ export function IframePage() {
 export function IframeRouterView() {
   const { pathname } = useLocation()
   const { t } = useTranslation()
+  const tabbarEnabled = useTabbarPreferenceStore((state) => state.enabled)
   const tabs = useTabbarStore((state) => state.tabs)
-  const iframeTabs = useMemo(
-    () => tabs.filter((tab) => Boolean(tab.iframeSrc)),
-    [tabs]
-  )
+  // vben renders every embedded tab while the tabbar is on; with the tabbar
+  // off (`preferences.tabbar.enable === false`) only the current route's frame
+  // is rendered (`iframe-router-view.vue` branches on `enableTabbar`).
+  const iframeTabs = useMemo(() => {
+    const withFrame = tabs.filter((tab) => Boolean(tab.iframeSrc))
+    return tabbarEnabled
+      ? withFrame
+      : withFrame.filter((tab) => tab.path === pathname)
+  }, [tabs, tabbarEnabled, pathname])
   const [loaded, setLoaded] = useState<Record<string, boolean>>({})
 
   if (iframeTabs.length === 0) return null

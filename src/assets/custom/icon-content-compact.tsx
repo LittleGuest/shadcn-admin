@@ -1,55 +1,114 @@
 import { type SVGProps } from 'react'
 
+/**
+ * Exact copy of vben's `content-compact.vue` preferences icon: the artwork hard-codes
+ * `var(--primary)` and `#e5e5e5` fills instead of inheriting color.
+ */
 export function IconContentCompact(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       data-name='icon-content-compact'
       xmlns='http://www.w3.org/2000/svg'
-      viewBox='0 0 79.86 51.14'
+      viewBox='0 0 104 66'
+      fill='none'
       {...props}
     >
-      <rect
-        x={5.84}
-        y={5.89}
-        width={68.26}
-        height={3.42}
-        rx={0.64}
-        ry={0.64}
-        opacity={0.9}
-      />
-      <rect
-        x={17.16}
-        y={13.19}
-        width={45.62}
-        height={31.95}
-        rx={2.11}
-        ry={2.11}
-        opacity={0.4}
-      />
-      <g stroke='#fff' strokeLinecap='round' strokeMiterlimit={10}>
-        <path
-          fill='none'
-          opacity={0.7}
-          strokeWidth='2px'
-          d='M20.34 19.71L43.6 19.71'
+      <g>
+        <rect
+          fill='currentColor'
+          fillOpacity='0.02'
+          height='66'
+          rx='4'
+          stroke='null'
+          width='104'
+          x='0.13514'
+          y='0.13514'
+        />
+        <rect
+          fill='var(--primary)'
+          height='9.07027'
+          stroke='null'
+          width='104.07934'
+          x='-0.07419'
+          y='-0.05773'
+        />
+        <rect
+          fill='#e5e5e5'
+          height='2.789'
+          rx='1.395'
+          stroke='null'
+          width='7.52486'
+          x='15.58168'
+          y='3.20832'
         />
         <path
-          fill='none'
-          opacity={0.5}
-          strokeWidth='2px'
-          d='M20.34 25.39L59.6 25.39'
+          d='m98.19822,2.872c0,-0.54338 0.45662,-1 1,-1l1.925,0c0.54338,0 1,0.45662 1,1l0,2.4c0,0.54338 -0.45662,1 -1,1l-1.925,0c-0.54338,0 -1,-0.45662 -1,-1l0,-2.4z'
+          fill='#ffffff'
+          opacity='undefined'
+          stroke='null'
+        />
+        <rect
+          fill='currentColor'
+          fillOpacity='0.08'
+          height='21.51892'
+          rx='2'
+          stroke='null'
+          width='41.98275'
+          x='45.37589'
+          y='13.53192'
         />
         <path
-          fill='none'
-          opacity={0.5}
-          strokeWidth='2px'
-          d='M20.34 31.07L59.6 31.07'
+          d='m16.4123,15.53192c0,-1.08676 0.74096,-2 1.62271,-2l21.74653,0c0.88175,0 1.62271,0.91324 1.62271,2l0,17.24865c0,1.08676 -0.74096,2 -1.62271,2l-21.74653,0c-0.88175,0 -1.62271,-0.91324 -1.62271,-2l0,-17.24865z'
+          fill='currentColor'
+          fillOpacity='0.08'
+          opacity='undefined'
+          stroke='null'
         />
-        <path
-          fill='none'
-          opacity={0.5}
-          strokeWidth='2px'
-          d='M20.34 36.75L40.42 36.75'
+        <rect
+          fill='currentColor'
+          fillOpacity='0.08'
+          height='21.65405'
+          rx='2'
+          stroke='null'
+          width='71.10636'
+          x='16.54743'
+          y='39.34689'
+        />
+        <rect
+          fill='#e5e5e5'
+          height='2.789'
+          rx='1.395'
+          stroke='null'
+          width='7.52486'
+          x='28.14924'
+          y='3.07319'
+        />
+        <rect
+          fill='#e5e5e5'
+          height='2.789'
+          rx='1.395'
+          stroke='null'
+          width='7.52486'
+          x='41.25735'
+          y='3.20832'
+        />
+        <rect
+          fill='#e5e5e5'
+          height='2.789'
+          rx='1.395'
+          stroke='null'
+          width='7.52486'
+          x='54.23033'
+          y='3.07319'
+        />
+        <rect
+          fill='#ffffff'
+          height='7.13843'
+          rx='2'
+          stroke='null'
+          width='7.78397'
+          x='1.5327'
+          y='0.881'
         />
       </g>
     </svg>

@@ -4,9 +4,11 @@ type User = {
   name: string
   email: string
   avatar: string
+  /** Badge text next to the name, mirroring vben's `tagText`. */
+  tagText?: string
 }
 
-type Team = {
+export type Team = {
   name: string
   logo: React.ElementType
   plan: string

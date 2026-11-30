@@ -37,6 +37,8 @@ export const sidebarData: SidebarData = {
     name: 'satnaing',
     email: 'satnaingdev@gmail.com',
     avatar: '/avatars/shadcn.jpg',
+    // web-antd passes `tag-text="Pro"` to the user dropdown
+    tagText: 'Pro',
   },
   teams: [
     {

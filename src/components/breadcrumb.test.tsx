@@ -1,10 +1,13 @@
 import { type ReactNode } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { clearCookies } from '@/test-utils/cookies'
 import {
   DEFAULT_BREADCRUMB_PREFERENCES,
   useBreadcrumbStore,
 } from '@/stores/breadcrumb-store'
+import { setCookie } from '@/lib/cookies'
+import { LayoutProvider } from '@/context/layout-provider'
 import { Breadcrumb } from './breadcrumb'
 
 const location = vi.hoisted(() => ({ pathname: '/settings/account' }))
@@ -95,5 +98,43 @@ describe('Breadcrumb', () => {
 
     await expect.element(screen.getByText('Settings')).toBeInTheDocument()
     expect(document.querySelector('li > span.bg-accent')).not.toBeNull()
+  })
+})
+
+// vben only renders the breadcrumb slot when the header does not hold the
+// horizontal menu (`v-if="!showHeaderNav"` in `basic/layout.vue`).
+describe('Breadcrumb with a header menu', () => {
+  beforeEach(() => {
+    localStorage.removeItem('breadcrumb-preference-storage')
+    useBreadcrumbStore.setState({ ...DEFAULT_BREADCRUMB_PREFERENCES })
+    location.pathname = '/settings/account'
+  })
+
+  afterEach(() => clearCookies())
+
+  for (const layout of ['header-nav', 'mixed-nav', 'header-mixed-nav'] as const) {
+    it(`renders nothing for ${layout}`, async () => {
+      setCookie('layout_type', layout)
+
+      const screen = await render(
+        <LayoutProvider>
+          <Breadcrumb />
+        </LayoutProvider>
+      )
+
+      expect(screen.container.querySelector('nav')).toBeNull()
+    })
+  }
+
+  it('keeps the trail for layouts without a header menu', async () => {
+    setCookie('layout_type', 'sidebar-nav')
+
+    const screen = await render(
+      <LayoutProvider>
+        <Breadcrumb />
+      </LayoutProvider>
+    )
+
+    await expect.element(screen.getByText('Settings')).toBeInTheDocument()
   })
 })

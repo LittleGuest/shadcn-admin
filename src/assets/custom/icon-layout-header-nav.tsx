@@ -1,8 +1,8 @@
 import { type SVGProps } from 'react'
 
 /**
- * Preview icon for the `header-nav` preset: a full-width header carrying the
- * menu items over a horizontal content area, mirroring vben's preferences icon.
+ * Exact copy of vben's `header-nav.vue` preferences icon: the artwork hard-codes
+ * `var(--primary)` and `#e5e5e5` fills instead of inheriting color.
  */
 export function IconLayoutHeaderNav(props: SVGProps<SVGSVGElement>) {
   return (
@@ -13,109 +13,104 @@ export function IconLayoutHeaderNav(props: SVGProps<SVGSVGElement>) {
       fill='none'
       {...props}
     >
-      <rect
-        x={0.14}
-        y={0.14}
-        width={103.72}
-        height={65.72}
-        rx={4}
-        fill='currentColor'
-        opacity={0.02}
-      />
-      {/* Full-width header */}
-      <rect
-        x={0}
-        y={0}
-        width={104}
-        height={9}
-        fill='currentColor'
-        opacity={0.08}
-      />
-      {/* Logo */}
-      <rect
-        x={4}
-        y={2.5}
-        width={5}
-        height={4}
-        rx={1}
-        fill='currentColor'
-        opacity={0.8}
-      />
-      {/* Horizontal menu */}
-      <rect
-        x={16}
-        y={3.4}
-        width={7.5}
-        height={2.2}
-        rx={1.1}
-        fill='currentColor'
-        opacity={0.45}
-      />
-      <rect
-        x={28}
-        y={3.4}
-        width={7.5}
-        height={2.2}
-        rx={1.1}
-        fill='currentColor'
-        opacity={0.45}
-      />
-      <rect
-        x={41}
-        y={3.4}
-        width={7.5}
-        height={2.2}
-        rx={1.1}
-        fill='currentColor'
-        opacity={0.45}
-      />
-      <rect
-        x={54}
-        y={3.4}
-        width={7.5}
-        height={2.2}
-        rx={1.1}
-        fill='currentColor'
-        opacity={0.45}
-      />
-      {/* Header widgets */}
-      <rect
-        x={93}
-        y={3}
-        width={4}
-        height={3}
-        rx={1}
-        fill='currentColor'
-        opacity={0.45}
-      />
-      {/* Content */}
-      <rect
-        x={3.3}
-        y={13.7}
-        width={53.6}
-        height={21.5}
-        rx={2}
-        fill='currentColor'
-        opacity={0.08}
-      />
-      <rect
-        x={60.5}
-        y={13.7}
-        width={37.9}
-        height={21.5}
-        rx={2}
-        fill='currentColor'
-        opacity={0.08}
-      />
-      <rect
-        x={3.3}
-        y={39.3}
-        width={95}
-        height={21.7}
-        rx={2}
-        fill='currentColor'
-        opacity={0.08}
-      />
+      <g>
+        <rect
+          fill='currentColor'
+          fillOpacity='0.02'
+          height='66'
+          rx='4'
+          stroke='null'
+          width='104'
+          x='0.13514'
+          y='0.13514'
+        />
+        <rect
+          fill='var(--primary)'
+          height='9.07027'
+          stroke='null'
+          width='104.07934'
+          x='-0.07419'
+          y='-0.05773'
+        />
+        <rect
+          fill='#e5e5e5'
+          height='2.789'
+          rx='1.395'
+          stroke='null'
+          width='7.52486'
+          x='15.58168'
+          y='3.20832'
+        />
+        <path
+          d='m98.19822,2.872c0,-0.54338 0.45662,-1 1,-1l1.925,0c0.54338,0 1,0.45662 1,1l0,2.4c0,0.54338 -0.45662,1 -1,1l-1.925,0c-0.54338,0 -1,-0.45662 -1,-1l0,-2.4z'
+          fill='#ffffff'
+          opacity='undefined'
+          stroke='null'
+        />
+        <rect
+          fill='currentColor'
+          fillOpacity='0.08'
+          height='21.51892'
+          rx='2'
+          stroke='null'
+          width='53.60438'
+          x='43.484'
+          y='13.66705'
+        />
+        <path
+          d='m3.43932,15.53192c0,-1.08676 1.03344,-2 2.26323,-2l30.33036,0c1.22979,0 2.26323,0.91324 2.26323,2l0,17.24865c0,1.08676 -1.03344,2 -2.26323,2l-30.33036,0c-1.22979,0 -2.26323,-0.91324 -2.26323,-2l0,-17.24865z'
+          fill='currentColor'
+          fillOpacity='0.08'
+          opacity='undefined'
+          stroke='null'
+        />
+        <rect
+          fill='currentColor'
+          fillOpacity='0.08'
+          height='21.65405'
+          rx='2'
+          stroke='null'
+          width='95.02528'
+          x='3.30419'
+          y='39.34689'
+        />
+        <rect
+          fill='#e5e5e5'
+          height='2.789'
+          rx='1.395'
+          stroke='null'
+          width='7.52486'
+          x='28.14924'
+          y='3.07319'
+        />
+        <rect
+          fill='#e5e5e5'
+          height='2.789'
+          rx='1.395'
+          stroke='null'
+          width='7.52486'
+          x='41.25735'
+          y='3.20832'
+        />
+        <rect
+          fill='#e5e5e5'
+          height='2.789'
+          rx='1.395'
+          stroke='null'
+          width='7.52486'
+          x='54.23033'
+          y='3.07319'
+        />
+        <rect
+          fill='#ffffff'
+          height='7.13843'
+          rx='2'
+          stroke='null'
+          width='7.78397'
+          x='1.5327'
+          y='0.881'
+        />
+      </g>
     </svg>
   )
 }

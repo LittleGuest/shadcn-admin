@@ -1,5 +1,8 @@
-import { getRouteApi } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import {
+  useTabPageNavigate,
+  useTabPageSearch,
+} from '@/context/tab-page-context'
 import { Page } from '@/components/layout/page'
 import { UsersDialogs } from './components/users-dialogs'
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
@@ -7,11 +10,11 @@ import { UsersProvider } from './components/users-provider'
 import { UsersTable } from './components/users-table'
 import { users } from './data/users'
 
-const route = getRouteApi('/_authenticated/users/')
-
 export function Users() {
-  const search = route.useSearch()
-  const navigate = route.useNavigate()
+  // Search comes from the tab snapshot so the page keeps working when the
+  // tabbar keep-alive hosts it outside the router outlet.
+  const search = useTabPageSearch()
+  const navigate = useTabPageNavigate()
   const { t } = useTranslation()
 
   return (

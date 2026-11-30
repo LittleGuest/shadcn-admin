@@ -43,7 +43,7 @@ import {
 } from '@/stores/widget-preference-store'
 
 /**
- * Preference values that live in React context (theme / layout / direction /
+ * Preference values that live in React context (theme / layout /
  * locale) instead of a zustand store. The preferences drawer collects them and
  * passes them in so the snapshot can be built as plain JSON.
  */
@@ -77,7 +77,6 @@ export type PreferenceContextValues = {
     sidebarFixedButton: boolean
     sidebarAutoActivateChild: boolean
   }
-  direction: string
   locale: string
 }
 
@@ -240,7 +239,6 @@ function assemblePreferences(
     },
     timezone: sources.timezone.timezone,
     locale: context.locale,
-    direction: context.direction,
   }
 }
 

@@ -1,7 +1,10 @@
 import { type ChangeEvent, useState } from 'react'
-import { getRouteApi } from '@tanstack/react-router'
 import { SlidersHorizontal, ArrowUpAZ, ArrowDownAZ } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import {
+  useTabPageNavigate,
+  useTabPageSearch,
+} from '@/context/tab-page-context'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -15,17 +18,23 @@ import { Separator } from '@/components/ui/separator'
 import { Page } from '@/components/layout/page'
 import { apps } from './data/apps'
 
-const route = getRouteApi('/_authenticated/apps/')
-
 type AppType = 'all' | 'connected' | 'notConnected'
 
+type AppsSearch = {
+  filter?: string
+  type?: AppType
+  sort?: 'asc' | 'desc'
+}
+
 export function Apps() {
+  // Search comes from the tab snapshot so the page keeps working when the
+  // tabbar keep-alive hosts it outside the router outlet.
   const {
     filter = '',
     type = 'all',
     sort: initSort = 'asc',
-  } = route.useSearch()
-  const navigate = route.useNavigate()
+  } = useTabPageSearch<AppsSearch>()
+  const navigate = useTabPageNavigate()
   const { t } = useTranslation()
 
   const appText: Record<AppType, string> = {

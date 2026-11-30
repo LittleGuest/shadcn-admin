@@ -488,3 +488,131 @@ describe('Tabbar', () => {
     expect(extra.classList.contains('right-1.5')).toBe(true)
   })
 })
+
+// vben's context menu order (`use-tabbar.ts`): close, pin, maximize, reload,
+// open-in-new-window, close-left, close-right, close-other, close-all — and
+// its `getTabDisableState` gating (reload / close-left / close-right /
+// close-other only apply to the active tab; close / close-all require more
+// than one tab).
+describe('Tabbar context menu', () => {
+  const ANALYTICS = { key: '/analytics', path: '/analytics' }
+
+  function setTabs() {
+    useTabbarStore.setState({
+      tabs: [HOME_TAB, { key: '/tasks', path: '/tasks' }, ANALYTICS],
+      visitHistory: [],
+      contentMaximized: false,
+      refreshToken: 0,
+    })
+    router.location = { href: '/tasks', pathname: '/tasks' }
+  }
+
+  type TabbarScreen = {
+    getByRole: (
+      role: string,
+      options: { name: RegExp }
+    ) => { element(): Element }
+  }
+
+  async function openContextMenu(screen: TabbarScreen, name: RegExp) {
+    const tab = screen.getByRole('tab', { name }).element()
+    // vitest's userEvent has no rightClick; dispatch the native event that
+    // React's root listener handles for `onContextMenu`.
+    tab.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 20,
+        clientY: 20,
+      })
+    )
+    // React commits the overlay asynchronously after the contextmenu event.
+    return vi.waitFor(() => {
+      const menu = document.querySelector('[role="menu"]') as HTMLElement | null
+      if (!menu) throw new Error('context menu did not open')
+      return menu
+    })
+  }
+
+  it('lists actions in the vben order', async () => {
+    setTabs()
+    const screen = await render(<Tabbar />)
+    const menu = await openContextMenu(screen, /^tasks$/i)
+
+    const labels = Array.from(menu.querySelectorAll('[role="menuitem"]')).map(
+      (item) => item.textContent
+    )
+    expect(labels[0]).toBe('Close')
+    expect(labels[1]).toBe('Pin tab')
+    expect(labels[2]).toBe('Maximize content')
+    expect(labels[3]).toBe('Refresh')
+    expect(labels).toContain('Open in new window')
+    expect(labels).toContain('Close other tabs')
+    expect(labels).toContain('Close all tabs')
+  })
+
+  it('disables tab-scoped actions for a non-active tab', async () => {
+    setTabs()
+    const screen = await render(<Tabbar />)
+    const menu = await openContextMenu(screen, /^analytics$/i)
+
+    const state = Object.fromEntries(
+      Array.from(menu.querySelectorAll('[role="menuitem"]')).map((item) => [
+        item.textContent,
+        (item as HTMLButtonElement).disabled,
+      ])
+    )
+    expect(state['Close']).toBe(false)
+    expect(state['Pin tab']).toBe(false)
+    expect(state['Refresh']).toBe(true)
+    expect(state['Close tabs on the left']).toBe(true)
+    expect(state['Close tabs on the right']).toBe(true)
+    expect(state['Close other tabs']).toBe(true)
+    expect(state['Close all tabs']).toBe(false)
+  })
+
+  it('keeps tab-scoped actions usable for the active tab', async () => {
+    setTabs()
+    const screen = await render(<Tabbar />)
+    const menu = await openContextMenu(screen, /^tasks$/i)
+
+    const state = Object.fromEntries(
+      Array.from(menu.querySelectorAll('[role="menuitem"]')).map((item) => [
+        item.textContent,
+        (item as HTMLButtonElement).disabled,
+      ])
+    )
+    expect(state['Refresh']).toBe(false)
+    // Only the affix Dashboard tab sits on the left of Tasks.
+    expect(state['Close tabs on the left']).toBe(true)
+    expect(state['Close tabs on the right']).toBe(false)
+    expect(state['Close other tabs']).toBe(false)
+    expect(state['Close']).toBe(false)
+  })
+
+  it('disables close for an affix tab while close-all stays usable', async () => {
+    // Mounting the tabbar re-inserts the affix tabs (Dashboard + Analytics),
+    // matching vben where only the plain close action is gated on the affix
+    // flag and close-all is disabled solely with a single remaining tab.
+    useTabbarStore.setState({
+      tabs: [HOME_TAB],
+      visitHistory: [],
+      contentMaximized: false,
+      refreshToken: 0,
+    })
+    router.location = { href: '/', pathname: '/' }
+    const screen = await render(<Tabbar />)
+    const menu = await openContextMenu(screen, /^dashboard$/i)
+
+    const state = Object.fromEntries(
+      Array.from(menu.querySelectorAll('[role="menuitem"]')).map((item) => [
+        item.textContent,
+        (item as HTMLButtonElement).disabled,
+      ])
+    )
+    expect(state['Close']).toBe(true)
+    // The affix Dashboard tab offers "Unpin tab" instead of "Pin tab".
+    expect(state['Unpin tab']).toBe(false)
+    expect(state['Close all tabs']).toBe(false)
+  })
+})

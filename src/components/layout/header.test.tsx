@@ -1,5 +1,5 @@
 import { clearCookies } from '@/test-utils/cookies'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import {
   DEFAULT_THEME_PREFERENCES,
@@ -9,6 +9,12 @@ import { setCookie } from '@/lib/cookies'
 import { LayoutProvider } from '@/context/layout-provider'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { Header } from './header'
+
+const mobile = vi.hoisted(() => ({ value: false }))
+
+vi.mock('@/hooks/use-mobile', () => ({
+  useIsMobile: () => mobile.value,
+}))
 
 function resetThemePreferences() {
   localStorage.removeItem('theme-preference-storage')
@@ -101,5 +107,58 @@ describe('Header header-sidebar layout', () => {
     expect(
       screen.container.querySelector('[data-slot="sidebar-trigger"]')
     ).toBeNull()
+  })
+})
+
+// vben hides the header toggle for `sidebar-mixed-nav`; the rail and the
+// submenu column own their collapse controls.
+describe('Header sidebar-mixed-nav layout', () => {
+  afterEach(() => clearCookies())
+
+  it('renders no sidebar trigger in the header', async () => {
+    setCookie('layout_type', 'sidebar-mixed-nav')
+    const screen = await render(
+      <LayoutProvider>
+        <SidebarProvider>
+          <Header />
+        </SidebarProvider>
+      </LayoutProvider>
+    )
+
+    expect(
+      screen.container.querySelector('[data-slot="sidebar-trigger"]')
+    ).toBeNull()
+  })
+})
+
+// On mobile vben renders the header logo collapsed to its icon in a 40px cell
+// (`logoStyle` min-width when `isMobile`), with the sidebar toggle after it.
+describe('Header mobile layout', () => {
+  afterEach(() => {
+    mobile.value = false
+    clearCookies()
+  })
+
+  it('renders the collapsed brand before the sidebar trigger', async () => {
+    mobile.value = true
+    const screen = await render(
+      <LayoutProvider>
+        <SidebarProvider>
+          <Header />
+        </SidebarProvider>
+      </LayoutProvider>
+    )
+
+    const brand = screen.container.querySelector<HTMLElement>(
+      '[data-slot="header-brand"]'
+    )
+    expect(brand).not.toBeNull()
+    expect(brand?.dataset.compact).toBe('true')
+    // The mobile variant collapses the logo to the icon.
+    expect(brand?.textContent).not.toContain('Shadcn Admin')
+    expect(brand?.classList.contains('w-10')).toBe(true)
+    expect(
+      screen.container.querySelector('[data-slot="sidebar-trigger"]')
+    ).not.toBeNull()
   })
 })

@@ -161,9 +161,6 @@ describe('ConfigDrawer (integration)', () => {
 
     await openTab(screen, 'General')
     await expect
-      .element(drawer.getByRole('radio', { name: /select right to left/i }))
-      .toBeInTheDocument()
-    await expect
       .element(drawer.getByRole('combobox', { name: /select timezone/i }))
       .toBeInTheDocument()
 
@@ -891,29 +888,6 @@ describe('ConfigDrawer (integration)', () => {
       await vi.waitFor(() => expect(getCookie('vite-ui-theme')).toBe('system'))
     })
 
-    it('resets direction via section control after choosing RTL', async () => {
-      const screen = await renderConfigDrawer()
-      await openDrawer(screen)
-      await openTab(screen, 'General')
-
-      await userEvent.click(
-        screen.getByRole('radio', { name: /select right to left/i })
-      )
-      await vi.waitFor(() =>
-        expect(document.documentElement.getAttribute('dir')).toBe('rtl')
-      )
-
-      await userEvent.click(
-        screen.getByRole('button', {
-          name: /reset text direction to default/i,
-        })
-      )
-      await vi.waitFor(() =>
-        expect(document.documentElement.getAttribute('dir')).toBe('ltr')
-      )
-      expect(getCookie('dir')).toBe('ltr')
-    })
-
   })
 
   describe('breadcrumb preference', () => {
@@ -1346,21 +1320,6 @@ describe('ConfigDrawer (integration)', () => {
     })
   })
 
-  it('changes direction and applies it to <html dir>', async () => {
-    const screen = await renderConfigDrawer()
-
-    await openDrawer(screen)
-    await openTab(screen, 'General')
-
-    await userEvent.click(
-      screen.getByRole('radio', { name: /select right to left/i })
-    )
-    await vi.waitFor(() =>
-      expect(document.documentElement.getAttribute('dir')).toBe('rtl')
-    )
-    expect(getCookie('dir')).toBe('rtl')
-  })
-
   describe('color mode preference', () => {
     it('toggles gray / weak mode filters on <html> and resets them', async () => {
       const screen = await renderConfigDrawer()
@@ -1399,16 +1358,12 @@ describe('ConfigDrawer (integration)', () => {
     })
   })
 
-  it('reset restores defaults across theme/layout/direction', async () => {
+  it('reset restores defaults across theme and layout', async () => {
     const screen = await renderConfigDrawer({ sidebarDefaultOpen: true })
 
     await openDrawer(screen)
 
     await userEvent.click(screen.getByRole('radio', { name: /select dark/i }))
-    await openTab(screen, 'General')
-    await userEvent.click(
-      screen.getByRole('radio', { name: /select right to left/i })
-    )
     await openTab(screen, 'Layout')
     await userEvent.click(
       screen.getByRole('radio', { name: /select horizontal/i })
@@ -1418,7 +1373,6 @@ describe('ConfigDrawer (integration)', () => {
     )
 
     await vi.waitFor(() => expect(getCookie('vite-ui-theme')).toBe('dark'))
-    await vi.waitFor(() => expect(getCookie('dir')).toBe('rtl'))
     await vi.waitFor(() => expect(getCookie('layout_type')).toBe('header-nav'))
     await vi.waitFor(() =>
       expect(getCookie('layout_content_compact')).toBe('compact')
@@ -1431,14 +1385,10 @@ describe('ConfigDrawer (integration)', () => {
     )
 
     await vi.waitFor(() => expect(getCookie('sidebar_state')).toBe('true'))
-    await vi.waitFor(() => expect(getCookie('dir')).toBeUndefined())
     await vi.waitFor(() => expect(getCookie('vite-ui-theme')).toBeUndefined())
     await vi.waitFor(() => expect(getCookie('layout_type')).toBe('sidebar-nav'))
     await vi.waitFor(() =>
       expect(getCookie('layout_content_compact')).toBe('wide')
-    )
-    await vi.waitFor(() =>
-      expect(document.documentElement.getAttribute('dir')).toBe('ltr')
     )
   })
 })
@@ -1680,5 +1630,95 @@ describe('ConfigDrawer widget preference', () => {
     expect(
       widgetRows('widget-draggable-list').map((row) => row.dataset.key)
     ).toContain('refresh')
+  })
+})
+
+describe('ConfigDrawer vben block parity', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en')
+    localStorage.removeItem('i18nextLng')
+    clearCookies()
+    localStorage.removeItem('watermark-storage')
+  })
+
+  it('renders the layout preset icons with vben artwork fills', async () => {
+    const screen = await renderConfigDrawer()
+    await openDrawer(screen)
+    await openTab(screen, 'Layout')
+
+    // vben hard-codes `#e5e5e5` text bars and `var(--primary)` header bars in
+    // the preset SVGs instead of inheriting the current colour.
+    const art = document.querySelector('[data-name="icon-layout-header-nav"]')
+    expect(art).not.toBeNull()
+    const fills = Array.from(art?.querySelectorAll('[fill]') ?? []).map(
+      (el) => el.getAttribute('fill')
+    )
+    expect(fills).toContain('#e5e5e5')
+    expect(fills).toContain('var(--primary)')
+  })
+
+  it('renders builtin theme colors as vben outline-box cards', async () => {
+    const screen = await renderConfigDrawer()
+    await openDrawer(screen)
+    await openTab(screen, 'Appearance')
+
+    // Nothing is selected until the user picks a preset (default is 'none').
+    const first = document.querySelector(
+      'button[aria-pressed="false"] > .size-5'
+    ) as HTMLElement | null
+    expect(first).not.toBeNull()
+    await userEvent.click(first!.closest('button') as HTMLElement)
+    const swatch = document.querySelector(
+      'button[aria-pressed="true"] > .size-5'
+    ) as HTMLElement | null
+    expect(swatch).not.toBeNull()
+    // vben's swatch: `mx-9 my-2 size-5 rounded-md` inside an outline-box card.
+    expect(swatch?.className).toContain('mx-9')
+    expect(swatch?.className).toContain('rounded-md')
+
+    const caption = swatch
+      ?.closest('.flex.cursor-pointer.flex-col')
+      ?.querySelector('.my-2.text-xs')
+    expect(caption).not.toBeNull()
+
+    // The custom entry exposes a hidden color input behind the pen icon.
+    expect(document.querySelector('input[type="color"]')).not.toBeNull()
+  })
+
+  it('renders animation presets as vben outline-box strips without captions', async () => {
+    const screen = await renderConfigDrawer()
+    await openDrawer(screen)
+    await openTab(screen, 'General')
+
+    // The transition is enabled by default, like vben's default preferences.
+    const strip = await vi.waitFor(() => {
+      const el = document.querySelector('.mt-3.mb-2.flex.justify-between')
+      expect(el).not.toBeNull()
+      return el as HTMLElement
+    })
+
+    const cards = strip.querySelectorAll('button')
+    expect(cards).toHaveLength(4)
+    // vben's card: `outline-box p-2` holding a full `bg-primary` preview box.
+    expect(cards[0].className).toContain('p-2')
+    const preview = cards[0].querySelector('.bg-primary')
+    expect(preview?.className).toContain('h-10')
+    expect(preview?.className).toContain('w-12')
+    // vben shows no caption under the animation boxes.
+    expect(cards[0].textContent).toBe('')
+  })
+
+  it('no longer renders a direction section (vben has no RTL preference)', async () => {
+    const screen = await renderConfigDrawer()
+    await openDrawer(screen)
+    await openTab(screen, 'General')
+
+    const radioNames = Array.from(
+      document.querySelectorAll('[role="radio"]')
+    ).map((el) => el.getAttribute('aria-label') ?? el.textContent ?? '')
+    expect(
+      radioNames.some((n) => /right to left/i.test(n))
+    ).toBe(false)
+    expect(document.querySelector('[data-name="icon-dir-ltr"]')).toBeNull()
   })
 })

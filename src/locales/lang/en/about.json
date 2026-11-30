@@ -14,6 +14,7 @@
       "buildTime": "Last build time",
       "homepage": "Homepage",
       "documentation": "Documentation",
+      "preview": "Preview",
       "github": "GitHub",
       "author": "Author"
     }

@@ -3,11 +3,8 @@ import { useHeaderPreferenceStore } from '@/stores/header-preference-store'
 import { useThemePreferenceStore } from '@/stores/theme-preference-store'
 import { LAYOUT_HEADER_HEIGHT } from '@/lib/layout-metrics'
 import { cn } from '@/lib/utils'
-import {
-  useEffectiveLayoutType,
-  useNavigationSplit,
-} from '@/context/layout-provider'
-import { Separator } from '@/components/ui/separator'
+import { useEffectiveLayoutType, useNavigationSplit } from '@/context/layout-provider'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { sidebarData } from './data/sidebar-data'
 import { HeaderNav } from './header-nav'
@@ -21,11 +18,16 @@ const HEADER_HEIGHT = LAYOUT_HEADER_HEIGHT
 const HEADER_TRIGGER_DISTANCE = 100
 
 /**
- * Brand block of the `header-sidebar-nav` preset. Its width equals the
- * expanded sidebar width so the header content lines up with the sidebar edge,
- * mirroring vben's header logo slot.
+ * Brand block of vben's header logo slot. Its width equals the expanded
+ * sidebar width so the header content lines up with the sidebar edge. Used by
+ * `header-sidebar-nav` and `mixed-nav`, where vben renders the logo in a
+ * full-width header above the sidebar (`showHeaderLogo` in `vben-layout.vue`).
+ *
+ * `compact` mirrors the mobile variant: vben renders the header logo with a
+ * 40px cell (`logoStyle` min-width when `isMobile`) and collapses it to the
+ * icon, because the sidebar becomes a drawer.
  */
-function HeaderBrand() {
+function HeaderBrand({ compact = false }: { compact?: boolean }) {
   const brand = sidebarData.teams[0]
   const BrandLogo = brand?.logo
 
@@ -33,14 +35,23 @@ function HeaderBrand() {
     <a
       href='/'
       data-slot='header-brand'
-      className='flex w-(--sidebar-width) shrink-0 items-center gap-2 px-1'
+      data-compact={compact ? 'true' : undefined}
+      className={cn(
+        'flex h-full shrink-0 items-center',
+        compact ? 'w-10 justify-center' : 'w-(--sidebar-width) gap-2 px-3 text-lg'
+      )}
     >
       {BrandLogo && (
-        <BrandLogo className='size-5 shrink-0' aria-hidden='true' />
+        <BrandLogo
+          className={cn('shrink-0', compact ? 'size-6' : 'size-8')}
+          aria-hidden='true'
+        />
       )}
-      <span className='truncate text-sm font-bold tracking-tight'>
-        {brand?.name ?? 'Shadcn-Admin'}
-      </span>
+      {!compact && (
+        <span className='truncate font-semibold text-nowrap text-foreground'>
+          {brand?.name ?? 'Shadcn-Admin'}
+        </span>
+      )}
     </a>
   )
 }
@@ -61,6 +72,7 @@ export function Header({ className, children, ...props }: HeaderProps) {
   // menu horizontally in the header; the mixed presets only show the root
   // menus. All fall back to `sidebar-nav` on mobile.
   const layoutType = useEffectiveLayoutType()
+  const isMobile = useIsMobile()
   const isHeaderNav = layoutType === 'header-nav'
   const isMixedNav = layoutType === 'mixed-nav'
   const isHeaderMixedNav = layoutType === 'header-mixed-nav'
@@ -69,19 +81,30 @@ export function Header({ className, children, ...props }: HeaderProps) {
   // the complete navigation tree.
   const navigationSplit = useNavigationSplit()
   const showHeaderNav = isHeaderNav || isMixedNav || isHeaderMixedNav
-  // `header-mixed-nav` keeps the logo in the sidebar and only spans the content
-  // area, so the header has no brand block.
-  const showHeaderBrand = !isHeaderMixedNav
   // vben's `header-sidebar-nav` spans a fixed header over the sidebar and
-  // moves the logo into the header.
+  // moves the logo into the header. `mixed-nav` does the same: the header is
+  // full width with the brand cell above the sidebar, and the sidebar starts
+  // below it (`headerFixed` + `sidebarMarginTop` in `vben-layout.vue`).
   const isHeaderSidebarNav = layoutType === 'header-sidebar-nav'
+  const fullWidthHeader = isHeaderSidebarNav || isMixedNav
+  // vben keeps the logo in the sidebar for `sidebar-mixed-nav` and hides the
+  // header toggle there (`showHeaderToggleButton` excludes it); the rail and
+  // the panel own the collapse buttons for that preset.
+  const isSidebarMixedNav = layoutType === 'sidebar-mixed-nav'
+  // `header-nav` has no sidebar but vben still renders the logo in a header
+  // cell that reserves the sidebar width (`logoStyle` min-width), so the
+  // horizontal menu starts at the same x as an expanded sidebar edge.
+  const showHeaderBrand = isHeaderNav || fullWidthHeader
   const [offset, setOffset] = useState(0)
   const lastScrollTop = useRef(0)
   const pointerY = useRef<number | null>(null)
 
   const sticky = enabled && mode !== 'static'
-  const stickyPosition = sticky && !isHeaderSidebarNav
-  const hiddenWithScroll = hidden && (mode === 'auto' || mode === 'auto-scroll')
+  const stickyPosition = sticky && !fullWidthHeader
+  // vben never hides the `mixed-nav` header while scrolling
+  // (`handleLayoutScroll` returns early for the mixed preset).
+  const hiddenWithScroll =
+    hidden && (mode === 'auto' || mode === 'auto-scroll') && !isMixedNav
 
   useEffect(() => {
     if (!enabled) return
@@ -156,7 +179,7 @@ export function Header({ className, children, ...props }: HeaderProps) {
         // which also separates it from the tabbar right below. `shrink-0`
         // mirrors vben's `flex-[0_0_auto]` so a `fixed` page cannot squeeze it.
         'z-50 h-(--layout-header-height) shrink-0 border-b border-border bg-background',
-        isHeaderSidebarNav && 'fixed inset-x-0 top-0',
+        fullWidthHeader && 'fixed inset-x-0 top-0',
         semiDarkHeader && 'dark bg-background',
         stickyPosition && 'sticky top-0 transition-transform duration-150',
         hiddenWithScroll && '-translate-y-full',
@@ -175,12 +198,8 @@ export function Header({ className, children, ...props }: HeaderProps) {
             'after:absolute after:inset-0 after:-z-10 after:bg-background/20 after:backdrop-blur-lg'
         )}
       >
-        {isHeaderSidebarNav ? (
-          <>
-            <HeaderBrand />
-            <Separator orientation='vertical' className='h-6' />
-          </>
-        ) : showHeaderNav ? (
+        {showHeaderBrand && <HeaderBrand />}
+        {showHeaderNav ? (
           <>
             {/* vben keeps the sidebar toggle in the header for the
                 `header-mixed-nav` preset. */}
@@ -193,14 +212,19 @@ export function Header({ className, children, ...props }: HeaderProps) {
                   ? 'mixed'
                   : 'header'
               }
-              showBrand={showHeaderBrand}
             />
           </>
         ) : (
-          <>
-            <SidebarTrigger variant='outline' className='max-md:scale-125' />
-            <Separator orientation='vertical' className='h-6' />
-          </>
+          !fullWidthHeader && (
+            <>
+              {/* vben shows the collapsed logo in the header on mobile, where
+                  the sidebar becomes a drawer (`showHeaderLogo` = isMobile). */}
+              {isMobile && <HeaderBrand compact />}
+              {!isSidebarMixedNav && (
+                <SidebarTrigger variant='outline' className='max-md:scale-125' />
+              )}
+            </>
+          )
         )}
         {children}
       </div>

@@ -48,7 +48,6 @@ const context: PreferenceContextValues = {
     sidebarFixedButton: true,
     sidebarAutoActivateChild: false,
   },
-  direction: 'ltr',
   locale: 'en',
 }
 
@@ -83,7 +82,6 @@ const defaultContext: PreferenceContextValues = {
     sidebarFixedButton: true,
     sidebarAutoActivateChild: false,
   },
-  direction: 'ltr',
   locale: DEFAULT_LOCALE,
 }
 
@@ -118,7 +116,6 @@ describe('buildPreferencesSnapshot', () => {
       tabbar: { styleType: 'card', maxCount: 8 },
       shortcutKeys: { globalEscape: false },
       watermark: { enabled: true, content: 'hello' },
-      direction: 'ltr',
       locale: 'en',
     })
   })

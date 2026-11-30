@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { useTabbarPreferenceStore } from '@/stores/tabbar-preference-store'
 import { useTabbarStore } from '@/stores/tabbar-store'
 import { IframeRouterView } from './index'
 
@@ -29,6 +30,7 @@ const IFRAME_TAB = {
 describe('IframeRouterView', () => {
   beforeEach(() => {
     router.pathname = '/vben-admin/document'
+    useTabbarPreferenceStore.setState({ enabled: true })
     useTabbarStore.setState({
       tabs: [IFRAME_TAB],
       visitHistory: [],
@@ -78,5 +80,35 @@ describe('IframeRouterView', () => {
     await render(<IframeRouterView />)
 
     expect(document.querySelector('[data-slot="iframe-view"]')).toBeNull()
+  })
+
+  // vben's `iframe-router-view.vue` only renders the current route when the
+  // tabbar is disabled (`enableTabbar === false`).
+  it('renders only the current route with the tabbar disabled', async () => {
+    const OTHER_TAB = {
+      key: '/other-iframe',
+      path: '/other-iframe',
+      titleKey: 'common.iframe.title',
+      iframeSrc: 'about:blank#other',
+    }
+    useTabbarStore.setState({
+      tabs: [IFRAME_TAB, OTHER_TAB],
+      visitHistory: [],
+      contentMaximized: false,
+      refreshToken: 0,
+    })
+    useTabbarPreferenceStore.setState({ enabled: false })
+
+    await render(<IframeRouterView />)
+
+    const frames = Array.from(document.querySelectorAll('iframe'))
+    expect(frames.length).toBe(1)
+    expect(frames[0]?.getAttribute('src')).toBe('about:blank')
+
+    // The tabbar store keeps every visited embedded tab.
+    const storedTabs = useTabbarStore.getState().tabs
+    expect(storedTabs.length).toBe(2)
+
+    useTabbarPreferenceStore.setState({ enabled: true })
   })
 })

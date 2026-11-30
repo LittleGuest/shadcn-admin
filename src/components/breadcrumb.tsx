@@ -92,11 +92,19 @@ export function Breadcrumb() {
   const { enabled, showIcon, showHome, hideOnlyOne, styleType } =
     useBreadcrumbStore()
   // vben hides the breadcrumb on desktop when the header renders the menu,
-  // while mobile falls back to the sidebar layout and keeps the breadcrumb.
+  // vben renders the breadcrumb slot only when the header does not hold the
+  // horizontal menu (`v-if="!showHeaderNav"` in `basic/layout.vue`), i.e. not
+  // for `header-nav`, `mixed-nav` and `header-mixed-nav`; mobile falls back to
+  // the sidebar layout and keeps the breadcrumb.
   const layoutType = useLayoutType()
   const isMobile = useIsMobile()
 
-  if (layoutType === 'header-nav' && !isMobile) return null
+  const headerShowsMenu =
+    layoutType === 'header-nav' ||
+    layoutType === 'mixed-nav' ||
+    layoutType === 'header-mixed-nav'
+
+  if (headerShowsMenu && !isMobile) return null
   if (!enabled) return null
 
   const trail = findBreadcrumbTrail(pathname)

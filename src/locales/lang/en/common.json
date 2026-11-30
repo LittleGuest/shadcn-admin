@@ -47,9 +47,18 @@
       "unpinSidebar": "Unpin sidebar"
     },
     "search": {
-      "placeholder": "Search",
-      "commandPlaceholder": "Type a command or search...",
       "noResults": "No results found."
+    },
+    "globalSearch": {
+      "title": "Search",
+      "placeholder": "Search Navigation",
+      "select": "Select",
+      "navigate": "Navigate",
+      "close": "Close",
+      "noResults": "No Search Results Found",
+      "noRecent": "No Search History",
+      "recent": "Search History",
+      "remove": "Remove {{title}}"
     },
     "theme": {
       "title": "Theme",
@@ -265,14 +274,6 @@
         "escape": "Close current window",
         "resetAria": "Reset shortcut keys to default"
       },
-      "direction": {
-        "title": "Direction",
-        "ltr": "Left to Right",
-        "rtl": "Right to Left",
-        "description": "Choose between left-to-right or right-to-left site direction",
-        "resetAria": "Reset text direction to default",
-        "radioAria": "Select site direction"
-      },
       "dynamicTitle": {
         "title": "Dynamic Title",
         "description": "Update the browser tab title based on the current page.",
@@ -435,6 +436,7 @@
       "description": "Set a password to lock the screen.",
       "password": "Password",
       "placeholder": "Please enter password",
+      "passwordTip": "Please enter password",
       "screenButton": "Lock",
       "unlock": "Click to unlock",
       "errorPasswordTip": "Password error, please re-enter",
@@ -512,6 +514,12 @@
       "title": "Coming Soon!",
       "description": "This page has not been created yet.",
       "note": "Stay tuned though!"
+    },
+    "widgets": {
+      "document": "Document",
+      "qa": "Q&A",
+      "globalSearch": "Global Search",
+      "preferences": "Preferences"
     }
   }
 }

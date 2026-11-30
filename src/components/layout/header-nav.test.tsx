@@ -69,6 +69,12 @@ describe('Header layout modes', () => {
     expect(
       screen.container.querySelector('[data-slot="sidebar-trigger"]')
     ).toBeNull()
+    // vben renders the logo in a header cell that reserves the sidebar width,
+    // outside the horizontal menu.
+    const brand = screen.container.querySelector('[data-slot="header-brand"]')
+    expect(brand).not.toBeNull()
+    expect(brand?.textContent).toContain('Shadcn Admin')
+    expect(brand?.closest('nav')).toBeNull()
     // The sidebar navigation groups become the horizontal menu roots.
     expect(screen.container.textContent).toContain('General')
     expect(screen.container.textContent).toContain('Pages')
@@ -86,6 +92,26 @@ describe('Header layout modes', () => {
     expect(screen.container.textContent).toContain('General')
     expect(screen.container.textContent).toContain('Pages')
     expect(screen.container.textContent).toContain('Other')
+  })
+
+  // vben's `mixed-nav` renders the logo in a full-width header, in a brand
+  // cell above the sidebar (`showHeaderLogo`), instead of inside the menu.
+  it('renders the header brand cell for mixed-nav and no in-menu brand', async () => {
+    setCookie('layout_type', 'mixed-nav')
+
+    const screen = await renderHeader()
+
+    const header = screen.container.querySelector<HTMLElement>(
+      '[data-slot="layout-header"]'
+    )
+    expect(header?.classList.contains('fixed')).toBe(true)
+
+    const brand = screen.container.querySelector('[data-slot="header-brand"]')
+    expect(brand).not.toBeNull()
+    expect(brand?.textContent).toContain('Shadcn Admin')
+    expect(
+      screen.container.querySelector('nav')?.textContent
+    ).not.toContain('Shadcn Admin')
   })
 
   it('falls back to dropdown menus for mixed-nav when navigation.split is disabled', async () => {

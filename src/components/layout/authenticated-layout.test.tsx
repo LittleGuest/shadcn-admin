@@ -65,6 +65,13 @@ vi.mock('@/components/global-shortcuts', () => ({
 }))
 vi.mock('@/features/iframe', () => ({ IframeRouterView: () => null }))
 
+// The keep-alive host falls back to the router outlet for pages outside the
+// registry, which is what these shell-order tests exercise.
+vi.mock('@/lib/tab-pages', () => ({
+  TAB_KEEP_ALIVE_PAGES: {},
+  TAB_KEEP_ALIVE_ENABLED: true,
+}))
+
 describe('AuthenticatedLayout', () => {
   it('renders the header and tabbar chrome around the routed page', async () => {
     await render(<AuthenticatedLayout />)

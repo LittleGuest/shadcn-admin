@@ -68,4 +68,33 @@ describe('About page', () => {
       .element(links[1])
       .toHaveAttribute('href', ABOUT_METADATA.documentationUrl)
   })
+
+  // vben's `about.vue` renders a preview-site row ("预览地址") between the
+  // documentation and GitHub rows, and lists the author with both a profile
+  // link and a mailto link.
+  it('lists the preview URL and the author profile and email links', async () => {
+    const screen = await renderAbout()
+
+    await expect
+      .element(screen.getByText(/^preview$/i))
+      .toBeInTheDocument()
+    const links = screen.getByRole('link', { name: /^view$/i }).all()
+    const hrefs = await Promise.all(
+      links.map(async (link) => {
+        await expect.element(link).toHaveAttribute('target', '_blank')
+        return link.element().getAttribute('href')
+      })
+    )
+    expect(hrefs).toContain(ABOUT_METADATA.previewUrl)
+
+    const authorLinks = document.querySelectorAll(
+      'dd a[href="mailto:satnaingdev@gmail.com"]'
+    )
+    expect(authorLinks.length).toBe(1)
+    const profileLink = Array.from(
+      document.querySelectorAll('dd a[target="_blank"]')
+    ).find((link) => link.getAttribute('href') === ABOUT_METADATA.authorUrl)
+    expect(profileLink).toBeDefined()
+    expect(profileLink?.textContent).toBe(ABOUT_METADATA.authorName)
+  })
 })

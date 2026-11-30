@@ -36,21 +36,16 @@ function LogoutButton() {
 
 type WidgetRendererProps = {
   widgetKey: WidgetKey
-  /** Extra classes for the global search widget. */
-  searchClassName?: string
 }
 
 /**
  * Renders a single configurable widget by key.
  * Shared by the header widgets and the user dropdown (`user-dropdown` position).
  */
-export function WidgetRenderer({
-  widgetKey,
-  searchClassName = '',
-}: WidgetRendererProps) {
+export function WidgetRenderer({ widgetKey }: WidgetRendererProps) {
   switch (widgetKey) {
     case 'globalSearch':
-      return <Search className={searchClassName} />
+      return <Search />
     case 'preferences':
       return <ConfigDrawer />
     case 'themeToggle':

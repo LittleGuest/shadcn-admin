@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, Fragment } from 'react'
 import { Outlet, useLocation, useNavigate } from '@tanstack/react-router'
 import { useAppPreferenceStore } from '@/stores/app-preference-store'
 import { useHeaderPreferenceStore } from '@/stores/header-preference-store'
@@ -17,6 +17,7 @@ import {
 } from '@/context/layout-provider'
 import { PageTransitionProvider } from '@/context/page-transition-provider'
 import { SearchProvider } from '@/context/search-provider'
+import { TabPageSearchProvider } from '@/context/tab-page-context'
 import { useHeaderMixedNav } from '@/hooks/use-header-mixed-nav'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useWidgetPositionContext } from '@/hooks/use-widget-position'
@@ -32,10 +33,12 @@ import { Footer } from '@/components/layout/footer'
 import { Header } from '@/components/layout/header'
 import { HeaderWidgets } from '@/components/layout/header-widgets'
 import { Tabbar } from '@/components/layout/tabbar'
+import { TabKeepAliveView } from '@/components/layout/tab-keep-alive'
 import { LockScreen } from '@/components/lock-screen'
 import { SkipToMain } from '@/components/skip-to-main'
 import { Watermark } from '@/components/watermark'
 import { IframeRouterView } from '@/features/iframe'
+import { TAB_KEEP_ALIVE_ENABLED } from '@/lib/tab-pages'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
@@ -98,9 +101,17 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
   const headerMixedNav = useHeaderMixedNav()
   // `header-sidebar-nav` spans a full-width header over the sidebar, so the
   // sidebar starts below the header and the content is pushed down to match.
+  // `mixed-nav` follows the same structure in vben: a full-width header holds
+  // the brand cell and the sidebar begins underneath.
   const isHeaderSidebarNav = effectiveLayout === 'header-sidebar-nav'
+  // `mixed-nav` renders a full-width header with the brand cell above the
+  // sidebar, so the sidebar and the content both start below it.
+  const isMixedNav = effectiveLayout === 'mixed-nav'
   const headerOffset =
-    isHeaderSidebarNav && headerEnabled && !headerHidden && !contentMaximized
+    (isHeaderSidebarNav || isMixedNav) &&
+    headerEnabled &&
+    !headerHidden &&
+    !contentMaximized
       ? LAYOUT_HEADER_HEIGHT
       : 0
 
@@ -174,18 +185,20 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
         {
           '--sidebar-width': `${reservedSidebarWidth}px`,
           // vben's collapsed sidebar keeps a wider icon rail (60px) when the
-          // menu titles are shown below the icons.
-          ...(sidebarCollapsedShowTitle && collapsible === 'icon'
-            ? { '--sidebar-width-icon': '3.75rem' }
-            : {}),
+          // menu titles are shown below the icons. The two-column presets keep
+          // the root rail at its full `sidebarMixedWidth` (80px) and only
+          // collapse the submenu column, so the rail never shrinks.
+          ...(isTwoColumn
+            ? { '--sidebar-width-icon': `${MIXED_NAV_WIDTH}px` }
+            : sidebarCollapsedShowTitle && collapsible === 'icon'
+              ? { '--sidebar-width-icon': '3.75rem' }
+              : {}),
           // Rails of the two-column layouts (`sidebar-mixed-nav`).
           '--mixed-nav-width': `${MIXED_NAV_WIDTH}px`,
           '--mixed-nav-panel-width': `${sidebarWidth}px`,
-          // `header-sidebar-nav` starts the sidebar below the full-width header,
-          // matching vben's `sidebarMarginTop`.
-          '--sidebar-top-offset': isHeaderSidebarNav
-            ? `${LAYOUT_HEADER_HEIGHT}px`
-            : '0px',
+          // `header-sidebar-nav` / `mixed-nav` start the sidebar below the
+          // full-width header, matching vben's `sidebarMarginTop`.
+          '--sidebar-top-offset': `${headerOffset}px`,
         } as React.CSSProperties
       }
     >
@@ -235,13 +248,22 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
           <HeaderWidgets />
         </Header>
         <Tabbar />
-        {/* The refresh action re-creates only the router view (vben keeps the
-            shell, the tabbar and the embedded pages mounted). */}
-        <PageTransitionProvider
-          key={refreshToken}
-          pathname={location.pathname}
-        >
-          {children ?? <Outlet />}
+        {/*
+          With the keep-alive enabled, the cache host owns the routed content:
+          every visited tab page stays mounted (hidden while inactive) and the
+          router outlet only renders pages outside the registry. Otherwise the
+          route view renders as before, remounted on refresh.
+        */}
+        <PageTransitionProvider pathname={location.pathname}>
+          {TAB_KEEP_ALIVE_ENABLED ? (
+            <TabKeepAliveView>{children ?? <Outlet />}</TabKeepAliveView>
+          ) : (
+            <TabPageSearchProvider
+              value={location.search as Record<string, unknown>}
+            >
+              <Fragment key={refreshToken}>{children ?? <Outlet />}</Fragment>
+            </TabPageSearchProvider>
+          )}
         </PageTransitionProvider>
         {/* vben keeps every embedded page alive outside the router view. */}
         <IframeRouterView />

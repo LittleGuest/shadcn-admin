@@ -14,6 +14,8 @@ export const ABOUT_METADATA = {
   devDependencies: __APP_METADATA__.devDependencies,
   repositoryUrl: 'https://github.com/satnaing/shadcn-admin',
   documentationUrl: 'https://github.com/satnaing/shadcn-admin#readme',
+  previewUrl: 'https://shadcn-admin.netlify.app',
   authorName: 'satnaing',
+  authorUrl: 'https://github.com/satnaing',
   authorEmail: 'satnaingdev@gmail.com',
 }

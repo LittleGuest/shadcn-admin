@@ -118,7 +118,8 @@ type TabAction = {
   label: string
   icon: LucideIcon
   disabled?: boolean
-  separatorBefore?: boolean
+  /** vben renders the divider *after* the item with `separator: true`. */
+  separatorAfter?: boolean
   onSelect: () => void
 }
 
@@ -164,8 +165,10 @@ export function Tabbar() {
 
   // vben renders the tabbar inside the fixed header wrapper, so it follows the
   // header mode even when the header itself is hidden. Content maximize mode
-  // keeps the tabbar visible while the header is hidden.
-  const sticky = headerMode !== 'static'
+  // keeps the tabbar visible while the header is hidden. `mixed-nav` always
+  // fixes its header (`headerFixed` in `vben-layout.vue`), so the tabbar stays
+  // pinned below it regardless of `header.mode`.
+  const sticky = headerMode !== 'static' || layoutType === 'mixed-nav'
   const hiddenWithScroll =
     !contentMaximized &&
     headerEnabled &&
@@ -398,24 +401,22 @@ export function Tabbar() {
     (tab: TabItem): TabAction[] => {
       const index = tabs.findIndex((item) => item.key === tab.key)
       const hasClosableBefore = tabs.some((item, i) => i < index && !item.affix)
-      const hasClosableAfter = tabs.some((item, i) => i > index && !item.affix)
       const hasClosableOthers = tabs.some(
         (item) => item.key !== tab.key && !item.affix
       )
-      const hasClosableTabs = tabs.some((item) => !item.affix)
+      // vben's `getTabDisableState`: the reload / close-left / close-right /
+      // close-other actions only apply to the currently active tab, and the
+      // plain close and close-all actions are disabled while a single tab
+      // remains.
+      const isCurrentTab = tab.key === activeTab.key
+      const singleTab = tabs.length <= 1
 
       return [
-        {
-          key: 'reload',
-          label: t('common.tabbar.reload'),
-          icon: RotateCw,
-          onSelect: handleRefresh,
-        },
         {
           key: 'close',
           label: t('common.tabbar.close'),
           icon: X,
-          disabled: tab.affix,
+          disabled: tab.affix || singleTab,
           onSelect: () => handleClose(tab.key),
         },
         {
@@ -436,43 +437,52 @@ export function Tabbar() {
           },
         },
         {
+          key: 'reload',
+          label: t('common.tabbar.reload'),
+          icon: RotateCw,
+          disabled: !isCurrentTab,
+          onSelect: handleRefresh,
+        },
+        {
           key: 'open-in-new-window',
           label: t('common.tabbar.openInNewWindow'),
           icon: ExternalLink,
-          separatorBefore: true,
+          separatorAfter: true,
           onSelect: () => window.open(tab.key, '_blank'),
         },
         {
           key: 'close-left',
           label: t('common.tabbar.closeLeft'),
           icon: ArrowLeftToLine,
-          disabled: !hasClosableBefore,
+          disabled: !isCurrentTab || !hasClosableBefore,
           onSelect: () => handleCloseLeft(tab.key),
         },
         {
           key: 'close-right',
           label: t('common.tabbar.closeRight'),
           icon: ArrowRightToLine,
-          disabled: !hasClosableAfter,
+          disabled: !isCurrentTab || index === tabs.length - 1,
+          separatorAfter: true,
           onSelect: () => handleCloseRight(tab.key),
         },
         {
           key: 'close-others',
           label: t('common.tabbar.closeOthers'),
           icon: FoldHorizontal,
-          disabled: !hasClosableOthers,
+          disabled: !isCurrentTab || !hasClosableOthers,
           onSelect: () => handleCloseOthers(tab.key),
         },
         {
           key: 'close-all',
           label: t('common.tabbar.closeAll'),
           icon: ArrowRightLeft,
-          disabled: !hasClosableTabs,
+          disabled: singleTab,
           onSelect: handleCloseAll,
         },
       ]
     },
     [
+      activeTab,
       contentMaximized,
       handleClose,
       handleCloseAll,
@@ -787,7 +797,6 @@ export function Tabbar() {
             <DropdownMenuContent align='end' className='w-48'>
               {buildActions(activeTab).map((action) => (
                 <Fragment key={action.key}>
-                  {action.separatorBefore && <DropdownMenuSeparator />}
                   <DropdownMenuItem
                     disabled={action.disabled}
                     onClick={action.onSelect}
@@ -795,6 +804,7 @@ export function Tabbar() {
                     <action.icon className='size-4' />
                     {action.label}
                   </DropdownMenuItem>
+                  {action.separatorAfter && <DropdownMenuSeparator />}
                 </Fragment>
               ))}
             </DropdownMenuContent>
@@ -848,9 +858,6 @@ export function Tabbar() {
           >
             {buildActions(contextTab).map((action) => (
               <Fragment key={action.key}>
-                {action.separatorBefore && (
-                  <div className='-mx-1 my-1 h-px bg-border' />
-                )}
                 <button
                   type='button'
                   role='menuitem'
@@ -864,6 +871,9 @@ export function Tabbar() {
                   <action.icon className='size-4' />
                   {action.label}
                 </button>
+                {action.separatorAfter && (
+                  <div className='-mx-1 my-1 h-px bg-border' />
+                )}
               </Fragment>
             ))}
           </div>

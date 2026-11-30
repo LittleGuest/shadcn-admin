@@ -23,9 +23,33 @@ import {
 // import { AppTitle } from './app-title'
 import { sidebarData } from './data/sidebar-data'
 import { NavGroup } from './nav-group'
-import { NavUser } from './nav-user'
-import { SidebarSponsors } from './sidebar-sponsors'
-import { TeamSwitcher } from './team-switcher'
+import { type Team } from './types'
+
+/**
+ * vben's `VbenLogo` (`@core/ui-kit/shadcn-ui/src/components/logo/logo.vue`):
+ * a square brand icon plus a single-line bold title, icon-only while
+ * collapsed (`gap-2 px-3` / collapsed `w-full p-0 justify-center`).
+ */
+function SidebarLogo({ team, collapsed = false }: { collapsed?: boolean; team?: Team }) {
+  const BrandLogo = team?.logo
+
+  return (
+    <div
+      data-slot='sidebar-logo'
+      className={cn(
+        'flex h-full items-center overflow-hidden',
+        collapsed ? 'w-full justify-center' : 'justify-start gap-2 px-3'
+      )}
+    >
+      {BrandLogo && <BrandLogo className='size-8 shrink-0' aria-hidden='true' />}
+      {!collapsed && (
+        <span className='truncate text-lg font-semibold text-nowrap text-foreground'>
+          {team?.name}
+        </span>
+      )}
+    </div>
+  )
+}
 
 /**
  * Thin strip on the sidebar's inline-end edge that resizes the sidebar width
@@ -114,18 +138,15 @@ function SidebarActionButtons() {
 
   if (!showCollapseButton && !showFixedButton) return null
 
+  // vben reserves a 42px strip at the bottom of the sidebar and pins both
+  // actions to it (`bottom-2 left-3` / `bottom-2 right-3` in
+  // `layout-sidebar.vue`), instead of laying them out in a padded footer row.
   return (
-    <div
-      className={`flex items-center px-1 ${
-        sidebarCollapsed ? 'justify-center' : 'justify-between'
-      }`}
-    >
+    <div className='relative h-[42px] shrink-0'>
       {showCollapseButton && (
-        <Button
+        <button
           type='button'
-          variant='ghost'
-          size='icon'
-          className='size-7 text-sidebar-foreground/60 hover:text-sidebar-foreground'
+          className='absolute bottom-2 left-3 z-10 flex size-6 cursor-pointer items-center justify-center rounded-sm bg-accent text-foreground/60 transition-colors hover:bg-accent/80 hover:text-foreground'
           aria-label={t('common.actions.toggleSidebar')}
           aria-pressed={sidebarCollapsed}
           onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -135,28 +156,29 @@ function SidebarActionButtons() {
           ) : (
             <ChevronsLeft className='size-4' aria-hidden='true' />
           )}
-        </Button>
+        </button>
       )}
       {showFixedButton && (
-        <Button
+        <button
           type='button'
-          variant='ghost'
-          size='icon'
-          className='size-7 text-sidebar-foreground/60 hover:text-sidebar-foreground'
+          className='absolute right-3 bottom-2 z-10 flex size-6 cursor-pointer items-center justify-center rounded-sm bg-accent text-foreground/60 transition-colors hover:bg-accent/80 hover:text-foreground'
           aria-label={
             sidebarExpandOnHover
               ? t('common.actions.unpinSidebar')
               : t('common.actions.pinSidebar')
           }
           aria-pressed={sidebarExpandOnHover}
-          onClick={() => setSidebarExpandOnHover(!sidebarExpandOnHover)}
+          onClick={() => {
+            setSidebarExpandOnHover(!sidebarExpandOnHover)
+            setSidebarCollapsed(false)
+          }}
         >
           {sidebarExpandOnHover ? (
-            <Pin className='size-4' aria-hidden='true' />
+            <Pin className='size-3.5' aria-hidden='true' />
           ) : (
-            <PinOff className='size-4' aria-hidden='true' />
+            <PinOff className='size-3.5' aria-hidden='true' />
           )}
-        </Button>
+        </button>
       )}
     </div>
   )
@@ -201,7 +223,7 @@ function MixedNavRail({
       {/* vben sizes the sidebar logo slot to `headerHeight - 1` so the slot's
           bottom border lines up with the header's bottom border. */}
       <div className='flex h-[calc(var(--layout-header-height)-1px)] shrink-0 items-center justify-center border-b border-sidebar-border'>
-        {BrandLogo && <BrandLogo className='size-5' aria-hidden='true' />}
+        {BrandLogo && <BrandLogo className='size-8' aria-hidden='true' />}
       </div>
       <nav
         aria-label={t('common.actions.openNavigation')}
@@ -386,16 +408,15 @@ export function AppSidebar({
               )}
             >
               <SidebarHeader className='h-[calc(var(--layout-header-height)-1px)] justify-center px-1 py-0'>
-                <TeamSwitcher teams={sidebarData.teams} />
+                {/* vben's `side-extra-title` slot renders the full logo. */}
+                <SidebarLogo team={sidebarData.teams[0]} />
               </SidebarHeader>
               <SidebarContent>
                 {navGroups.map((props) => (
                   <NavGroup key={props.title} {...props} hideLabel />
                 ))}
               </SidebarContent>
-              <SidebarFooter>
-                <SidebarSponsors />
-                <NavUser user={sidebarData.user} />
+              <SidebarFooter className='relative h-[42px] shrink-0 gap-0 p-0'>
                 <SidebarActionButtons />
               </SidebarFooter>
             </div>
@@ -403,13 +424,17 @@ export function AppSidebar({
         </div>
       ) : (
         <>
-          {!mixedSplit && !isHeaderSidebarNav && (
+          {/* vben renders the logo in the full-width header for
+              `header-sidebar-nav` and `mixed-nav`, so the sidebar has no logo
+              area there (`sidebarHeaderHeight` is 0). */}
+          {!mixedSplit && !isHeaderSidebarNav && !isMixedNav && (
             <SidebarHeader className='h-[calc(var(--layout-header-height)-1px)] justify-center px-1 py-0'>
-              <TeamSwitcher teams={sidebarData.teams} />
-
-              {/* Replace <TeamSwitch /> with the following <AppTitle />
-               /* if you want to use the normal app title instead of TeamSwitch dropdown */}
-              {/* <AppTitle /> */}
+              {/* vben collapses the logo to an icon while the sidebar is
+                  icon-only (`logoCollapsed` in `basic/layout.vue`). */}
+              <SidebarLogo
+                team={sidebarData.teams[0]}
+                collapsed={state === 'collapsed' && !isMobile}
+              />
             </SidebarHeader>
           )}
           <SidebarContent>
@@ -417,9 +442,7 @@ export function AppSidebar({
               <NavGroup key={props.title} {...props} hideLabel={mixedSplit} />
             ))}
           </SidebarContent>
-          <SidebarFooter>
-            <SidebarSponsors />
-            <NavUser user={sidebarData.user} />
+          <SidebarFooter className='relative h-[42px] shrink-0 gap-0 p-0'>
             <SidebarActionButtons />
           </SidebarFooter>
         </>
