@@ -1,133 +1,170 @@
-# Shadcn Admin Dashboard
+# Vben Admin React
 
-Admin Dashboard UI crafted with Shadcn and Vite. Built with responsiveness and accessibility in mind.
+**[vue-vben-admin](https://github.com/vbenjs/vue-vben-admin) 的 React 版本。**
 
-![alt text](public/images/shadcn-admin.png)
+本项目以 [vue-vben-admin](https://github.com/vbenjs/vue-vben-admin) 为唯一参考基准，用 React 19 + TanStack Router + shadcn/ui 从零实现它的布局体系、偏好设置与交互细节，目标是 **1:1 对齐**：相同的布局预设、相同的默认值、相同的边界行为。
 
-I've been creating dashboard UIs at work and for my personal projects. I always wanted to make a reusable collection of dashboard UI for future projects; and here it is now. While I've created a few custom components, some of the code is directly adapted from ShadcnUI examples.
+- 上游项目：[vbenjs/vue-vben-admin](https://github.com/vbenjs/vue-vben-admin)（Vue 3 · Vite · Ant Design Vue）
+- 本项目：React 生态下的等价实现，**非官方移植**，与 vbenjs 团队无隶属关系
+- 起点：[satnaing/shadcn-admin](https://github.com/satnaing/shadcn-admin) 的脚手架，界面与交互已按 vben 重做
 
-> This is not a starter project (template) though. I'll probably make one in the future.
+![界面预览](public/images/vben-admin-react.png)
 
-## Features
+<sub>默认布局 `sidebar-nav`、浅色主题。示例品牌与演示数据沿用 shadcn-admin，与布局复刻无关。</sub>
 
-- Light/dark mode
-- Responsive
-- Accessible
-- With built-in Sidebar component
-- Global search command
-- 10+ pages
-- Extra custom components
-- RTL support
+## 为什么会有这个项目
 
-<details>
-<summary>Customized Components (click to expand)</summary>
+vue-vben-admin 是一个成熟的 Vue 中后台框架，但 React 生态里缺少行为和偏好体系同样完整的对应物。本项目把 vben 的「应用外壳」完整搬到了 React：
 
-This project uses Shadcn UI components, but some have been slightly modified for better RTL (Right-to-Left) support and other improvements. These customized components differ from the original Shadcn UI versions.
+- 严格只参考 `apps/web-antd`、`packages/effects/layouts`、`packages/@core/preferences`，不参考 `web-ele` / `web-naive` 等其他 UI 分支；
+- 布局尺寸、间距、断点、默认值、偏好项的禁用逻辑都按源码逐项对齐（例如 header 50px、tabbar 38px、mixed-nav 的品牌区与吸顶头部）；
+- 用 shadcn/ui + Base UI 重写组件层，不引入 Ant Design，也不使用 Vue/Vben 的运行时。
 
-If you want to update components using the Shadcn CLI (e.g., `npx shadcn@latest add <component>`), it's generally safe for non-customized components. For the listed customized ones, you may need to manually merge changes to preserve the project's modifications and avoid overwriting RTL support or other updates.
+## 功能
 
-> If you don't require RTL support, you can safely update the 'RTL Updated Components' via the Shadcn CLI, as these changes are primarily for RTL compatibility. The 'Modified Components' may have other customizations to consider.
+**布局体系**
 
-### Modified Components
+- 7 种布局预设：`sidebar-nav`、`sidebar-mixed-nav`、`header-nav`、`header-sidebar-nav`、`mixed-nav`、`header-mixed-nav`、`full-content`，与 vben 的 `app.layout` 一一对应；
+- 细分偏好：固定头部 / 固定页脚、内容宽度（wide / compact）、圆角导航、侧栏折叠（offcanvas / icon / none）、悬停展开、拖拽调整宽度、折叠显示标题、自动激活子菜单、双列菜单、`navigation.split` 等；
+- 桌面端与移动端分别适配：移动端抽屉侧栏、紧凑品牌区、折叠按钮位置与 vben 保持一致。
 
-- scroll-area
-- sonner
-- separator
+**偏好设置**
 
-### RTL Updated Components
+- 设置抽屉分为「外观 / 布局 / 快捷键 / 通用」四个分区，默认值、区块置灰规则、重置逻辑与 `@core/preferences` 对齐；
+- 支持复制偏好设置、清除缓存并退出登录、偏好项持久化（localStorage / cookie）。
 
-- alert-dialog
-- calendar
-- command
-- dialog
-- dropdown-menu
-- select
-- table
-- sheet
-- sidebar
-- switch
+**多页签与缓存**
 
-**Notes:**
+- 页签以 `fullPath` 为 key（同路由不同 query 各自独立），支持固定、右键菜单（关闭其他 / 关闭全部 / 最大化 / 刷新）、拖拽排序、溢出滚动；
+- keepAlive 缓存页面实例与滚动位置；iframe 页签按页独立保活；
+- 页签标题按导航树解析并随语言切换，固定页签（首页、分析页）与 vben 的 `meta.affixTab` 路由保持一致。
 
-- **Modified Components**: These have general updates, potentially including RTL adjustments.
-- **RTL Updated Components**: These have specific changes for RTL language support (e.g., layout, positioning).
-- For implementation details, check the source files in `src/components/ui/`.
-- All other Shadcn UI components in the project are standard and can be safely updated via the CLI.
+**主题与视觉**
 
-</details>
+- 浅色 / 深色 / 跟随系统，深色侧边栏、深色子菜单、深色顶栏；
+- 多套主题色预设 + 自定义主色，字号与圆角可调；
+- 水印、页脚、回到顶部、页面切换动画、顶部加载进度条。
 
-## Tech Stack
+**应用能力**
 
-**UI:** [ShadcnUI](https://ui.shadcn.com) (TailwindCSS + Base UI)
+- 中英文双语（i18next），语言持久化并同步 `<html lang>`；
+- 全局搜索面板（搜索历史、上下键选择、回车跳转）、快捷键设置、通知、全屏、刷新、面包屑、用户下拉、锁屏与解锁；
+- 全局快捷键：`Alt + L` 锁屏、`Alt + Q` 退出登录，可在偏好设置中逐项开关；
+- 登录 / 注册 / 忘记密码 / OTP / 二维码登录 / 验证码登录，5 个错误页；
+- 仪表盘、分析页、工作台、任务、应用、聊天、用户、个人设置、帮助中心、关于等示例页面；
+- 无障碍：跳转主内容、键盘导航、`aria-*` 标注、可见焦点环。
 
-**Build Tool:** [Vite](https://vitejs.dev/)
+**工程质量**
 
-**Routing:** [TanStack Router](https://tanstack.com/router/latest)
+- TypeScript 严格模式、oxlint、Prettier（含 Tailwind class 排序）；
+- Vitest Browser Mode + Playwright 组件测试（真实 Chromium 渲染）；
+- Knip 检查未使用依赖与导出。
 
-**Type Checking:** [TypeScript](https://www.typescriptlang.org/)
+## 技术栈
 
-**Linting/Formatting:** [Oxlint](https://oxc.rs/docs/guide/usage/linter) & [Prettier](https://prettier.io/)
+| 领域       | 选型                                                                                                             |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| 框架       | [React 19](https://react.dev)                                                                                    |
+| 路由       | [TanStack Router](https://tanstack.com/router)（文件式路由、类型安全的 search params）                           |
+| 数据       | [TanStack Query](https://tanstack.com/query) · [TanStack Table](https://tanstack.com/table)                      |
+| UI         | [shadcn/ui](https://ui.shadcn.com) · [Base UI](https://base-ui.com) · [Tailwind CSS v4](https://tailwindcss.com) |
+| 状态       | [Zustand](https://zustand.docs.pmnd.rs)（含 persist 中间件）                                                     |
+| 表单与校验 | React Hook Form · Zod                                                                                            |
+| 国际化     | i18next · react-i18next                                                                                          |
+| 图表       | [Recharts](https://recharts.org)                                                                                 |
+| 图标       | [Lucide](https://lucide.dev) · [Tabler](https://tabler.io/icons)（品牌图标）                                     |
+| 构建       | [Vite](https://vite.dev)                                                                                         |
+| 测试       | Vitest（Browser Mode）· Playwright                                                                               |
+| 代码质量   | oxlint · Prettier · Knip · TypeScript                                                                            |
 
-**Icons:** [Lucide Icons](https://lucide.dev/icons/), [Tabler Icons](https://tabler.io/icons) (Brand icons only)
+## 快速开始
 
-**Auth (partial):** [Clerk](https://go.clerk.com/GttUAaK)
-
-## Run Locally
-
-Clone the project
-
-```bash
-  git clone https://github.com/satnaing/shadcn-admin.git
-```
-
-Go to the project directory
-
-```bash
-  cd shadcn-admin
-```
-
-Install dependencies
+环境要求：Node.js >= 20.19、pnpm >= 10。
 
 ```bash
-  pnpm install
+# 安装依赖
+pnpm install
+
+# 启动开发服务器（默认 http://localhost:5173）
+pnpm dev
+
+# 生产构建 + 本地预览
+pnpm build
+pnpm preview
 ```
 
-Start the server
+常用脚本：
+
+| 命令                        | 说明                         |
+| --------------------------- | ---------------------------- |
+| `pnpm dev`                  | 启动 Vite 开发服务器         |
+| `pnpm build`                | 类型检查（`tsc -b`）并构建   |
+| `pnpm preview`              | 预览构建产物                 |
+| `pnpm lint`                 | oxlint 检查                  |
+| `pnpm test`                 | 以无头 Chromium 运行全部测试 |
+| `pnpm test:ui`              | 打开 Vitest UI               |
+| `pnpm test:browser:install` | 安装测试所需的 Chromium      |
+| `pnpm format`               | Prettier 格式化              |
+| `pnpm knip`                 | 检查未使用的文件、依赖与导出 |
+
+首次运行测试前需要安装浏览器：
 
 ```bash
-  pnpm run dev
+pnpm test:browser:install
 ```
 
-## Sponsoring this project ❤️
+环境变量（可选）：复制 `.env.example` 为 `.env`，填入 `VITE_CLERK_PUBLISHABLE_KEY` 后可体验 Clerk 登录示例；不配置时其余页面不受影响。
 
-If you find this project helpful or use this in your own work, consider [sponsoring me](https://github.com/sponsors/satnaing) to support development and maintenance. You can [buy me a coffee](https://buymeacoffee.com/satnaing) as well. Don’t worry, every penny helps. Thank you! 🙏
+## 目录结构
 
-For questions or sponsorship inquiries, feel free to reach out at [satnaingdev@gmail.com](mailto:satnaingdev@gmail.com).
+```text
+src/
+├── assets/          品牌标识与自定义图标
+├── components/      通用组件
+│   ├── layout/      头部、侧栏、页签、主内容区、页脚
+│   └── ui/          shadcn/ui 组件
+├── context/         布局与页签上下文
+├── features/        按页面域组织的业务组件
+├── hooks/           自定义 hooks
+├── lib/             布局预设、主题色、页签缓存、工具函数
+├── locales/lang/    中英文文案
+├── routes/          TanStack Router 文件路由
+├── stores/          Zustand 状态（偏好、页签、锁屏、水印等）
+├── styles/          全局样式与主题变量
+└── main.tsx         应用入口
+```
 
-### Current Sponsors
+## 与 vue-vben-admin 的对应关系
 
-<table>
-  <tr>
-    <td align="center" width="140">
-      <a href="https://www.shadcnblocks.com/admin-dashboard">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset=".github/assets/sponsors/shadcnblocks-white.svg">
-          <img src=".github/assets/sponsors/shadcnblocks.svg" alt="" height="64">
-        </picture>
-        <br>
-        <b>Shadcnblocks</b>
-      </a>
-    </td>
-    <td align="center" width="140">
-      <a href="mailto:satnaingdev@gmail.com?subject=shadcn-admin%20sponsorship">Your logo here</a>
-    </td>
-  </tr>
-</table>
+| vue-vben-admin                       | 本项目                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------- |
+| `apps/web-antd/src/layouts`          | `src/components/layout`                                                 |
+| `packages/effects/layouts/src/basic` | `src/components/layout/authenticated-layout.tsx`                        |
+| `packages/@core/preferences`         | `src/components/config-drawer.tsx` + `src/stores/*-preference-store.ts` |
+| `@vben/stores`（Pinia）              | `src/stores`（Zustand + persist）                                       |
+| `@vben/router`（vue-router）         | `src/routes`（TanStack Router 文件路由）                                |
+| `@vben/locales`（vue-i18n）          | `src/locales`（i18next）                                                |
+| `@vben-core/shadcn-ui`               | `src/components/ui`（shadcn/ui + Base UI）                              |
+| `preferences.ts` 默认值              | `src/context/layout-provider.tsx`、`src/lib/layout-presets.ts`          |
 
-## Author
+## 当前进度与已知差异
 
-Crafted with 🤍 by [@satnaing](https://github.com/satnaing)
+已对齐：布局预设与尺寸、偏好设置抽屉、多页签与 keepAlive、头部部件（面包屑、搜索、通知、全屏、语言、主题、锁屏、用户菜单）、主题变量、锁屏弹窗、错误页与认证页。
+
+仍在推进或有意的差异：
+
+- 示例数据为本地 mock（用户、任务、应用、聊天等），未接入真实后端；
+- 访问控制仅区分已登录 / 未登录，未实现 vben 的角色权限体系；
+- 未移植 vben 的表单设计器、工作流等扩展应用；
+- 组件层基于 shadcn/ui，DOM 结构与 class 命名和 vben 不同，视觉与交互以对齐为准；
+- 主题变量使用 shadcn 的 token 命名，未复用 vben 的 CSS 变量生成器。
+
+## 致谢
+
+- [vue-vben-admin](https://github.com/vbenjs/vue-vben-admin)：布局、偏好与交互的参考来源；
+- [shadcn-admin](https://github.com/satnaing/shadcn-admin)：项目脚手架与初始页面；
+- [shadcn/ui](https://ui.shadcn.com)、[Base UI](https://base-ui.com)、[TanStack](https://tanstack.com)：组件与基础设施。
 
 ## License
 
-Licensed under the [MIT License](https://choosealicense.com/licenses/mit/)
+[MIT](./LICENSE)。vue-vben-admin 与 shadcn-admin 同样以 MIT 协议开源；本项目的布局、偏好与交互设计源自 vue-vben-admin（Copyright © vbenjs），脚手架部分源自 shadcn-admin（Copyright © Sat Naing）。
