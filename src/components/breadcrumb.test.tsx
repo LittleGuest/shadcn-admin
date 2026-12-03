@@ -82,7 +82,7 @@ describe('Breadcrumb', () => {
   })
 
   it('hides the trail when it only has one level and hideOnlyOne is set', async () => {
-    location.pathname = '/help-center'
+    location.pathname = '/about'
     useBreadcrumbStore.setState({ hideOnlyOne: true })
 
     const screen = await render(<Breadcrumb />)

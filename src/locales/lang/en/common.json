@@ -510,11 +510,6 @@
       "somethingWentWrong": "Something went wrong!",
       "noContent": "No content."
     },
-    "comingSoon": {
-      "title": "Coming Soon!",
-      "description": "This page has not been created yet.",
-      "note": "Stay tuned though!"
-    },
     "widgets": {
       "document": "Document",
       "qa": "Q&A",

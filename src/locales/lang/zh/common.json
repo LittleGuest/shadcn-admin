@@ -510,11 +510,6 @@
       "somethingWentWrong": "出了点问题！",
       "noContent": "无内容。"
     },
-    "comingSoon": {
-      "title": "敬请期待！",
-      "description": "此页面尚未创建。",
-      "note": "请保持关注！"
-    },
     "widgets": {
       "document": "文档",
       "qa": "问题 & 帮助",

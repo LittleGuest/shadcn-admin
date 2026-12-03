@@ -9,7 +9,6 @@ import { Profile } from '@/features/profile'
 import { Tasks } from '@/features/tasks'
 import { Users } from '@/features/users'
 import { Workspace } from '@/features/workspace'
-import { ComingSoon } from '@/components/coming-soon'
 
 /**
  * Pages eligible for the tabbar keep-alive cache, mirroring vben's
@@ -29,7 +28,6 @@ export const TAB_KEEP_ALIVE_PAGES: Record<string, ComponentType> = {
   '/apps': Apps,
   '/chats': Chats,
   '/demos/ant-design': AntDesignDemo,
-  '/help-center': ComingSoon,
   '/profile': Profile,
   '/tasks': Tasks,
   '/users': Users,

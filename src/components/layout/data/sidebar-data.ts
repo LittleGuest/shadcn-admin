@@ -9,7 +9,6 @@ import {
   FolderGit2,
   ListTodo,
   FileX,
-  HelpCircle,
   Lock,
   Bell,
   Package,
@@ -220,11 +219,6 @@ export const sidebarData: SidebarData = {
               icon: Monitor,
             },
           ],
-        },
-        {
-          title: 'nav.items.helpCenter',
-          url: '/help-center',
-          icon: HelpCircle,
         },
         {
           title: 'nav.items.about',
