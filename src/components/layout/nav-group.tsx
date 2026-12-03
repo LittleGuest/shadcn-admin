@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { opensInNewWindow } from '@/lib/nav-link'
 import { cn } from '@/lib/utils'
 import { useLayout } from '@/context/layout-provider'
+import { useNavMenu } from '@/context/nav-menu-provider'
 import {
   Collapsible,
   CollapsibleContent,
@@ -60,19 +61,36 @@ export function NavGroup({
   const showCollapsedTitle =
     state === 'collapsed' && !isMobile && sidebarCollapsedShowTitle
 
-  // Accordion mode keeps at most one submenu expanded, matching vben's
-  // `navigation.accordion` behaviour. The active group is expanded initially.
-  const [openKeys, setOpenKeys] = useState<string[]>(() => {
-    const active = items.find(
-      (item) => !!item.items && checkIsActive(href, item, true)
-    )
-    return active ? [active.title] : []
-  })
+  // Accordion mode keeps at most one submenu expanded across the whole sidebar,
+  // matching vben's `navigation.accordion` behaviour (one `Menu` instance for
+  // every group). The active group is expanded initially.
+  const navMenu = useNavMenu()
+  const activeItemTitle = items.find(
+    (item) => !!item.items && checkIsActive(href, item, true)
+  )?.title
+  const [localOpenKeys, setLocalOpenKeys] = useState<string[]>(() =>
+    activeItemTitle ? [activeItemTitle] : []
+  )
+  const openKeys = navMenu ? navMenu.openKeys : localOpenKeys
+  const setOpenKeys = navMenu ? navMenu.setOpenKeys : setLocalOpenKeys
+
+  // Expand the active submenu on mount, like vben's `initMenu`.
+  useEffect(() => {
+    if (!activeItemTitle) return
+    setOpenKeys((previous) => {
+      if (previous.includes(activeItemTitle)) return previous
+      return accordion ? [activeItemTitle] : [...previous, activeItemTitle]
+    })
+    // Mount-only: later expansions follow the user's clicks.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleOpenChange = (itemTitle: string, open: boolean) => {
     setOpenKeys((previous) => {
       if (!open) return previous.filter((key) => key !== itemTitle)
-      return accordion ? [itemTitle] : [...previous, itemTitle]
+      if (!accordion)
+        return previous.includes(itemTitle) ? previous : [...previous, itemTitle]
+      return [itemTitle]
     })
   }
 

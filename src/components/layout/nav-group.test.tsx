@@ -5,6 +5,7 @@ import { userEvent } from 'vitest/browser'
 import { setCookie } from '@/lib/cookies'
 import { isItemActive } from '@/lib/nav-active'
 import { LayoutProvider } from '@/context/layout-provider'
+import { NavMenuProvider } from '@/context/nav-menu-provider'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { NavGroup } from './nav-group'
 import { type NavGroup as NavGroupProps } from './types'
@@ -87,6 +88,61 @@ describe('NavGroup accordion', () => {
     setCookie('layout_accordion', 'false')
 
     const screen = await renderNavGroup()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Beta' }))
+
+    await expect
+      .element(screen.getByRole('button', { name: 'Alpha' }))
+      .toHaveAttribute('aria-expanded', 'true')
+    await expect
+      .element(screen.getByRole('button', { name: 'Beta' }))
+      .toHaveAttribute('aria-expanded', 'true')
+  })
+})
+
+describe('NavGroup accordion across groups', () => {
+  const firstGroup: NavGroupProps = {
+    title: 'First',
+    items: [{ title: 'Alpha', items: [{ title: 'Alpha One', url: '/alpha/one' }] }],
+  }
+  const secondGroup: NavGroupProps = {
+    title: 'Second',
+    items: [{ title: 'Beta', items: [{ title: 'Beta One', url: '/beta/one' }] }],
+  }
+
+  async function renderTwoGroups() {
+    return await render(
+      <LayoutProvider>
+        <SidebarProvider defaultOpen>
+          <NavMenuProvider>
+            <NavGroup {...firstGroup} />
+            <NavGroup {...secondGroup} />
+          </NavMenuProvider>
+        </SidebarProvider>
+      </LayoutProvider>
+    )
+  }
+
+  beforeEach(() => {
+    clearCookies()
+  })
+
+  it('keeps a single submenu expanded across groups when accordion is enabled', async () => {
+    const screen = await renderTwoGroups()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Beta' }))
+
+    await expect
+      .element(screen.getByRole('button', { name: 'Alpha' }))
+      .toHaveAttribute('aria-expanded', 'false')
+    await expect
+      .element(screen.getByRole('button', { name: 'Beta' }))
+      .toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('lets every group keep a submenu open when accordion is disabled', async () => {
+    setCookie('layout_accordion', 'false')
+    const screen = await renderTwoGroups()
 
     await userEvent.click(screen.getByRole('button', { name: 'Beta' }))
 

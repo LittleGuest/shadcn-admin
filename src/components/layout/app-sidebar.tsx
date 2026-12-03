@@ -11,6 +11,7 @@ import {
 } from '@/context/layout-provider'
 import { useHeaderMixedNav } from '@/hooks/use-header-mixed-nav'
 import { useMixedNav } from '@/hooks/use-mixed-nav'
+import { NavMenuProvider } from '@/context/nav-menu-provider'
 import { Button } from '@/components/ui/button'
 import {
   Sidebar,
@@ -412,9 +413,11 @@ export function AppSidebar({
                 <SidebarLogo team={sidebarData.teams[0]} />
               </SidebarHeader>
               <SidebarContent>
-                {navGroups.map((props) => (
-                  <NavGroup key={props.title} {...props} hideLabel />
-                ))}
+                <NavMenuProvider>
+                  {navGroups.map((props) => (
+                    <NavGroup key={props.title} {...props} hideLabel />
+                  ))}
+                </NavMenuProvider>
               </SidebarContent>
               <SidebarFooter className='relative h-[42px] shrink-0 gap-0 p-0'>
                 <SidebarActionButtons />
@@ -438,9 +441,11 @@ export function AppSidebar({
             </SidebarHeader>
           )}
           <SidebarContent>
-            {navGroups.map((props) => (
-              <NavGroup key={props.title} {...props} hideLabel={mixedSplit} />
-            ))}
+            <NavMenuProvider>
+              {navGroups.map((props) => (
+                <NavGroup key={props.title} {...props} hideLabel={mixedSplit} />
+              ))}
+            </NavMenuProvider>
           </SidebarContent>
           <SidebarFooter className='relative h-[42px] shrink-0 gap-0 p-0'>
             <SidebarActionButtons />
