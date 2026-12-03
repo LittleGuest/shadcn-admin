@@ -142,8 +142,13 @@ describe('ProfileDropdown (vben user-dropdown parity)', () => {
 
     await expect.element(screen.getByText('Lock screen')).toBeInTheDocument()
     await expect.element(screen.getByText('Sign out')).toBeInTheDocument()
-    await expect.element(screen.getByText('⌥ L')).toBeInTheDocument()
-    await expect.element(screen.getByText('⌥ Q')).toBeInTheDocument()
+    // vben shows `Alt` on Windows and `⌥` elsewhere.
+    await expect
+      .element(screen.getByText(/^(?:⌥|Alt) L$/))
+      .toBeInTheDocument()
+    await expect
+      .element(screen.getByText(/^(?:⌥|Alt) Q$/))
+      .toBeInTheDocument()
 
     // The lock entry opens the lock-screen dialog (vben's LockScreenModal).
     await userEvent.click(screen.getByText('Lock screen'))
