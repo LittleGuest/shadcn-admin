@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { usePreferencesUiStore } from '@/stores/preferences-ui-store'
 import { useShortcutKeysStore } from '@/stores/shortcut-keys-store'
 import { LockScreenDialog } from '@/components/lock-screen'
 import { SignOutDialog } from '@/components/sign-out-dialog'
@@ -7,6 +8,7 @@ import { SignOutDialog } from '@/components/sign-out-dialog'
  * Global keyboard shortcuts, mirroring vben's `shortcutKeys` preferences:
  * - `Alt + L` opens the lock-screen dialog.
  * - `Alt + Q` opens the sign-out dialog.
+ * - `Alt + P` opens the preferences drawer.
  */
 export function GlobalShortcuts() {
   const enabled = useShortcutKeysStore((state) => state.enabled)
@@ -14,6 +16,12 @@ export function GlobalShortcuts() {
     (state) => state.globalLockScreen
   )
   const globalLogout = useShortcutKeysStore((state) => state.globalLogout)
+  const globalPreferences = useShortcutKeysStore(
+    (state) => state.globalPreferences
+  )
+  const requestOpenPreferences = usePreferencesUiStore(
+    (state) => state.requestOpen
+  )
 
   const [lockOpen, setLockOpen] = useState(false)
   const [signOutOpen, setSignOutOpen] = useState(false)
@@ -39,12 +47,21 @@ export function GlobalShortcuts() {
       } else if (event.code === 'KeyQ' && globalLogout) {
         event.preventDefault()
         setSignOutOpen(true)
+      } else if (event.code === 'KeyP' && globalPreferences) {
+        event.preventDefault()
+        requestOpenPreferences()
       }
     }
 
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [enabled, globalLockScreen, globalLogout])
+  }, [
+    enabled,
+    globalLockScreen,
+    globalLogout,
+    globalPreferences,
+    requestOpenPreferences,
+  ])
 
   return (
     <>

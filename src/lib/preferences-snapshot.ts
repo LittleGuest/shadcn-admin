@@ -87,6 +87,9 @@ export type PreferenceStoreSources = {
     | 'dynamicTitle'
     | 'enableCheckUpdates'
     | 'enableCopyPreferences'
+    | 'enablePreferences'
+    | 'enableRefreshToken'
+    | 'zIndex'
     | 'enableStickyPreferencesNavigationBar'
     | 'authPageLayout'
   >
@@ -146,6 +149,9 @@ function assemblePreferences(
       dynamicTitle: app.dynamicTitle,
       enableCheckUpdates: app.enableCheckUpdates,
       enableCopyPreferences: app.enableCopyPreferences,
+      enablePreferences: app.enablePreferences,
+      enableRefreshToken: app.enableRefreshToken,
+      zIndex: app.zIndex,
       enableStickyPreferencesNavigationBar:
         app.enableStickyPreferencesNavigationBar,
       authPageLayout: app.authPageLayout,
@@ -219,6 +225,7 @@ function assemblePreferences(
       globalSearch: shortcutKeys.globalSearch,
       globalLogout: shortcutKeys.globalLogout,
       globalLockScreen: shortcutKeys.globalLockScreen,
+      globalPreferences: shortcutKeys.globalPreferences,
       globalEscape: shortcutKeys.globalEscape,
     },
     widget: {

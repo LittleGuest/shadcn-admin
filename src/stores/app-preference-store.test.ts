@@ -22,6 +22,28 @@ describe('useAppPreferenceStore', () => {
     expect(useAppPreferenceStore.getState().authPageLayout).toBe('panel-right')
     expect(useAppPreferenceStore.getState().loginExpiredMode).toBe('page')
     expect(useAppPreferenceStore.getState().accessMode).toBe('frontend')
+    expect(useAppPreferenceStore.getState().enablePreferences).toBe(true)
+    expect(useAppPreferenceStore.getState().enableRefreshToken).toBe(false)
+    expect(useAppPreferenceStore.getState().zIndex).toBe(200)
+  })
+
+  it('toggles the preferences entry and refresh token preferences', () => {
+    useAppPreferenceStore.getState().setEnablePreferences(false)
+    useAppPreferenceStore.getState().setEnableRefreshToken(true)
+
+    expect(useAppPreferenceStore.getState().enablePreferences).toBe(false)
+    expect(useAppPreferenceStore.getState().enableRefreshToken).toBe(true)
+  })
+
+  it('clamps the base z-index to a sane range', () => {
+    useAppPreferenceStore.getState().setZIndex(10.6)
+    expect(useAppPreferenceStore.getState().zIndex).toBe(11)
+
+    useAppPreferenceStore.getState().setZIndex(99999)
+    expect(useAppPreferenceStore.getState().zIndex).toBe(3000)
+
+    useAppPreferenceStore.getState().setZIndex(-5)
+    expect(useAppPreferenceStore.getState().zIndex).toBe(0)
   })
 
   it('updates the access mode preference', () => {

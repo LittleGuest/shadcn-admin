@@ -100,6 +100,7 @@
         "radioAria": "Select theme color",
         "selectAria": "Select {{color}} color",
         "customAria": "Choose a custom theme color",
+        "paletteAria": "Primary color scale from 50 to 950",
         "presets": {
           "default": "Default",
           "violet": "Violet",
@@ -271,6 +272,7 @@
         "search": "Global search",
         "logout": "Sign out",
         "lockScreen": "Lock screen",
+        "preferences": "Open preferences",
         "escape": "Close current window",
         "resetAria": "Reset shortcut keys to default"
       },
@@ -323,6 +325,29 @@
         "mixed": "Mixed",
         "radioAria": "Select the access control mode",
         "resetAria": "Reset access control mode to default"
+      },
+      "enablePreferences": {
+        "title": "Preferences Entry",
+        "description": "Hide the header and floating settings buttons; Alt+P still opens the drawer.",
+        "toggle": "Show the preferences entry",
+        "tip": "Alt+P keeps the drawer reachable while the buttons are hidden.",
+        "resetAria": "Reset the preferences entry to default"
+      },
+      "enableRefreshToken": {
+        "title": "Refresh Token",
+        "description": "Try to renew the session silently before falling back to the login expiry mode.",
+        "toggle": "Enable refresh token",
+        "tip": "Without a backend the remembered account stands in for the refresh token.",
+        "resetAria": "Reset the refresh token preference to default"
+      },
+      "zIndex": {
+        "title": "Overlay z-index",
+        "description": "Base z-index used by floating overlays such as the settings button.",
+        "base": "Base z-index",
+        "decrease": "Decrease the overlay z-index",
+        "increase": "Increase the overlay z-index",
+        "tip": "Between 0 and 3000, defaults to 200.",
+        "resetAria": "Reset the overlay z-index to default"
       },
       "footer": {
         "title": "Footer",

@@ -90,6 +90,32 @@ describe('useAuthStore', () => {
     expect(useAuthStore.getState().auth.sessionExpired).toBe(false)
   })
 
+  it('renews an expired session from the persisted account', async () => {
+    const useAuthStore = await importAuthStore()
+    // Persist an account whose `exp` already passed, then refresh it.
+    useAuthStore.getState().auth.setUser({
+      ...sampleUser,
+      exp: Date.now() - 1000,
+    })
+    expect(getCookie('auth_user')).toBeDefined()
+
+    const before = Date.now()
+    expect(useAuthStore.getState().auth.refreshSession()).toBe(true)
+
+    const refreshed = useAuthStore.getState().auth.user
+    expect(refreshed?.exp).toBeGreaterThan(before)
+    expect(refreshed?.email).toBe(sampleUser.email)
+    expect(useAuthStore.getState().auth.sessionExpired).toBe(false)
+    // The renewed session is written back to the cookie.
+    expect(decodeAuthUser(getCookie('auth_user'))).not.toBeNull()
+  })
+
+  it('cannot refresh without a remembered account', async () => {
+    const useAuthStore = await importAuthStore()
+
+    expect(useAuthStore.getState().auth.refreshSession()).toBe(false)
+  })
+
   it('reset clears user and access token and drops persistence', async () => {
     const useAuthStore = await importAuthStore()
     useAuthStore.getState().auth.setAccessToken('will-be-cleared')

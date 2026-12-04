@@ -100,6 +100,7 @@
         "radioAria": "选择主题色",
         "selectAria": "选择 {{color}} 主题色",
         "customAria": "选择自定义主题色",
+        "paletteAria": "主色的 50 到 950 色阶",
         "presets": {
           "default": "默认",
           "violet": "紫罗兰",
@@ -271,6 +272,7 @@
         "search": "全局搜索",
         "logout": "退出登录",
         "lockScreen": "锁屏",
+        "preferences": "打开偏好设置",
         "escape": "关闭当前窗口",
         "resetAria": "将快捷键恢复为默认值"
       },
@@ -323,6 +325,29 @@
         "mixed": "混合",
         "radioAria": "选择访问控制模式",
         "resetAria": "将访问控制模式恢复为默认值"
+      },
+      "enablePreferences": {
+        "title": "偏好设置入口",
+        "description": "关闭后隐藏头部与右侧悬浮的设置按钮，Alt+P 仍可打开设置抽屉。",
+        "toggle": "显示偏好设置入口",
+        "tip": "关闭后设置抽屉仍可通过 Alt+P 打开。",
+        "resetAria": "将偏好设置入口恢复为默认值"
+      },
+      "enableRefreshToken": {
+        "title": "刷新令牌",
+        "description": "会话到期时先尝试静默续期，失败后再按登录过期模式处理。",
+        "toggle": "启用刷新令牌",
+        "tip": "没有后端，演示用记住的账号模拟刷新令牌。",
+        "resetAria": "将刷新令牌恢复为默认值"
+      },
+      "zIndex": {
+        "title": "浮层层级",
+        "description": "悬浮设置按钮等浮层的基准 z-index。",
+        "base": "基准 z-index",
+        "decrease": "减小浮层层级",
+        "increase": "增大浮层层级",
+        "tip": "取值范围 0 - 3000，默认 200。",
+        "resetAria": "将浮层层级恢复为默认值"
       },
       "footer": {
         "title": "底栏",

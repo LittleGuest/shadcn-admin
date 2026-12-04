@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { collectAffixTabs } from '@/lib/nav-meta'
 import { useTabbarPreferenceStore } from './tabbar-preference-store'
 
 export type TabItem = {
@@ -13,6 +14,10 @@ export type TabItem = {
   affix?: boolean
   /** vben's `meta.iframeSrc`: the tab renders an embedded page. */
   iframeSrc?: string
+  /** Matched menu url, used to group tabs of the same route. */
+  routeKey?: string
+  /** vben's `meta.maxNumOfOpenTab`: how many tabs of this route may stay open. */
+  maxNumOfOpenTab?: number
 }
 
 export const HOME_TAB: TabItem = {
@@ -30,8 +35,17 @@ export const ANALYTICS_TAB: TabItem = {
   affix: true,
 }
 
-/** Tabs that are always present in the tabbar, matching vben's affix routes. */
-export const AFFIX_TABS: TabItem[] = [HOME_TAB, ANALYTICS_TAB]
+/**
+ * Tabs that are always present in the tabbar: the home tab plus every menu entry
+ * marked with `meta.affixTab` (the navigation tree is the single source of
+ * truth, like vben's affix routes).
+ */
+function getAffixTabs(): TabItem[] {
+  const byKey = new Map<string, TabItem>()
+  byKey.set(HOME_TAB.key, HOME_TAB)
+  for (const tab of collectAffixTabs()) byKey.set(tab.key, tab)
+  return [...byKey.values()]
+}
 
 const TABBAR_STORAGE_KEY = 'tabbar-storage'
 
@@ -91,6 +105,20 @@ export const useTabbarStore = create<TabbarState>()(
 
           if (index === -1) {
             tabs = [...state.tabs]
+            const maxNumOfOpenTab = tab.maxNumOfOpenTab ?? -1
+            // vben limits dynamic routes (same route name, different params):
+            // opening one more closes the oldest tab of that route.
+            if (maxNumOfOpenTab > 0 && tab.routeKey) {
+              const sameRoute = tabs.filter(
+                (item) => item.routeKey === tab.routeKey
+              )
+              if (sameRoute.length >= maxNumOfOpenTab) {
+                const victim = sameRoute.find((item) => !item.affix)
+                if (victim) {
+                  tabs = tabs.filter((item) => item.key !== victim.key)
+                }
+              }
+            }
             const maxCount = useTabbarPreferenceStore.getState().maxCount
             if (maxCount > 0 && tabs.length >= maxCount) {
               const removable = tabs.findIndex((item) => !item.affix)
@@ -122,9 +150,8 @@ export const useTabbarStore = create<TabbarState>()(
         }),
       initAffixTabs: () =>
         set((state) => {
-          const missing = AFFIX_TABS.filter(
-            (affixTab) =>
-              !state.tabs.some((tab) => tab.key === affixTab.key)
+          const missing = getAffixTabs().filter(
+            (affixTab) => !state.tabs.some((tab) => tab.key === affixTab.key)
           )
           if (missing.length === 0) return state
 

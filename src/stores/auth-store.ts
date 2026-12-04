@@ -4,6 +4,9 @@ import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 const ACCESS_TOKEN = 'thisisjustarandomstring'
 const AUTH_USER = 'auth_user'
 
+/** Session length handed out by the mock sign-in, reused when refreshing. */
+const SESSION_DURATION = 24 * 60 * 60 * 1000
+
 export interface AuthUser {
   accountNo: string
   email: string
@@ -26,6 +29,13 @@ interface AuthState {
     sessionExpired: boolean
     markSessionExpired: () => void
     resolveSessionExpired: () => void
+    /**
+     * Extend the current session without asking for the password again,
+     * mirroring the request client's refresh-token flow
+     * (`app.enableRefreshToken`). The demo has no backend, so the remembered
+     * account stands in for the refresh token.
+     */
+    refreshSession: () => boolean
     reset: () => void
   }
 }
@@ -99,6 +109,29 @@ export const useAuthStore = create<AuthState>()((set) => {
           ...state,
           auth: { ...state.auth, sessionExpired: false },
         })),
+      refreshSession: () => {
+        const raw = getCookie(AUTH_USER)
+        if (!raw) return false
+
+        let previous: AuthUser | null = null
+        try {
+          previous = JSON.parse(decodeURIComponent(raw)) as AuthUser
+        } catch {
+          return false
+        }
+        if (!previous?.email) return false
+
+        const user: AuthUser = {
+          ...previous,
+          exp: Date.now() + SESSION_DURATION,
+        }
+        writeUserCookie(user)
+        set((state) => ({
+          ...state,
+          auth: { ...state.auth, user, sessionExpired: false },
+        }))
+        return true
+      },
       reset: () =>
         set((state) => {
           removeCookie(ACCESS_TOKEN)

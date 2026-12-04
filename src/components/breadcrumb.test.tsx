@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
+import { clearCookies } from '@/test-utils/cookies'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { clearCookies } from '@/test-utils/cookies'
 import {
   DEFAULT_BREADCRUMB_PREFERENCES,
   useBreadcrumbStore,
@@ -60,6 +60,28 @@ describe('Breadcrumb', () => {
     await expect.element(screen.getByRole('navigation')).not.toBeInTheDocument()
   })
 
+  it('skips a level marked hideInBreadcrumb', async () => {
+    location.pathname = '/settings/display'
+
+    const screen = await render(<Breadcrumb />)
+
+    await expect.element(screen.getByText('Settings')).toBeInTheDocument()
+    await expect.element(screen.getByText('Display')).not.toBeInTheDocument()
+  })
+
+  it('skips a parent marked hideChildrenInMenu', async () => {
+    location.pathname = '/clerk/sign-in'
+
+    const screen = await render(<Breadcrumb />)
+
+    // The parent menu is skipped, the matched child is still shown.
+    await expect.element(screen.getByRole('navigation')).toBeInTheDocument()
+    await expect.element(screen.getByText('Sign in')).toBeInTheDocument()
+    await expect
+      .element(screen.getByText('Secured by Clerk'))
+      .not.toBeInTheDocument()
+  })
+
   it('renders nothing when the breadcrumb is disabled', async () => {
     location.pathname = '/settings/account'
     useBreadcrumbStore.setState({ enabled: false })
@@ -112,7 +134,11 @@ describe('Breadcrumb with a header menu', () => {
 
   afterEach(() => clearCookies())
 
-  for (const layout of ['header-nav', 'mixed-nav', 'header-mixed-nav'] as const) {
+  for (const layout of [
+    'header-nav',
+    'mixed-nav',
+    'header-mixed-nav',
+  ] as const) {
     it(`renders nothing for ${layout}`, async () => {
       setCookie('layout_type', layout)
 

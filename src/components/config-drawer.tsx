@@ -1,4 +1,4 @@
-import { type SVGProps, useState } from 'react'
+import { type SVGProps, useEffect, useState } from 'react'
 import { Radio as RadioPrimitive } from '@base-ui/react/radio'
 import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group'
 import { LANGUAGE_MAP, default as useLocale } from '@/locales/use-locale'
@@ -44,6 +44,7 @@ import {
   DEFAULT_HEADER_PREFERENCES,
   useHeaderPreferenceStore,
 } from '@/stores/header-preference-store'
+import { usePreferencesUiStore } from '@/stores/preferences-ui-store'
 import {
   DEFAULT_SHORTCUT_KEYS_PREFERENCES,
   useShortcutKeysStore,
@@ -69,6 +70,7 @@ import {
   type WidgetPosition,
   useWidgetPreferenceStore,
 } from '@/stores/widget-preference-store'
+import { generateColorPalette, hslToHex } from '@/lib/color-palette'
 import {
   hasAutoActivateChildLayout,
   hasBreadcrumbLayout,
@@ -192,6 +194,18 @@ export function ConfigDrawer({
     if (isControlledOpen) onOpenChange?.(nextOpen)
     else setInternalOpen(nextOpen)
   }
+  // `Alt + P` asks whichever drawer is mounted to open, even when the trigger
+  // buttons are hidden by `app.enablePreferences`. Subscribing to the store
+  // keeps the update out of the render/effect body.
+  useEffect(
+    () =>
+      usePreferencesUiStore.subscribe((state, previous) => {
+        if (state.openRequest !== previous.openRequest) setPreferencesOpen(true)
+      }),
+    // The subscription only forwards later requests.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
   const guardEscape = useGlobalEscapeGuard()
 
   // Current and default preferences, used to mirror vben's diff indicator and
@@ -455,6 +469,9 @@ export function ConfigDrawer({
                 <CopyPreferencesConfig />
                 <AccessModeConfig />
                 <LoginExpiredConfig />
+                <PreferencesVisibilityConfig />
+                <RefreshTokenConfig />
+                <ZIndexConfig />
                 <AnimationConfig />
               </TabsContent>
             </div>
@@ -1118,10 +1135,23 @@ function ThemeColorConfig() {
   const {
     primaryColor,
     customPrimaryColor,
+    resolvedTheme,
     setPrimaryColor,
     resetPrimaryColor,
   } = useTheme()
   const { t } = useTranslation()
+
+  // The 50–950 scale vben generates for the active primary colour.
+  const preset = THEME_COLOR_PRESETS.find((item) => item.type === primaryColor)
+  const paletteHex =
+    primaryColor === 'none'
+      ? null
+      : primaryColor === 'custom'
+        ? customPrimaryColor
+        : preset
+          ? hslToHex(resolvedTheme === 'dark' ? preset.dark : preset.light)
+          : null
+  const palette = paletteHex ? generateColorPalette(paletteHex) : null
 
   return (
     <div>
@@ -1201,6 +1231,25 @@ function ThemeColorConfig() {
       <div id='theme-color-description' className='sr-only'>
         {t('common.settings.themeColor.description')}
       </div>
+      {palette && (
+        <div
+          className='mt-3 flex w-full max-w-md overflow-hidden rounded-md border'
+          aria-label={t('common.settings.themeColor.paletteAria')}
+          data-slot='primary-color-palette'
+        >
+          {[50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map(
+            (level) => (
+              <span
+                key={level}
+                title={`--primary-${level}`}
+                data-level={level}
+                className='h-6 flex-1'
+                style={{ backgroundColor: palette[level] }}
+              />
+            )
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -2186,6 +2235,12 @@ function ShortcutKeysConfig() {
   const setGlobalLockScreen = useShortcutKeysStore(
     (state) => state.setGlobalLockScreen
   )
+  const globalPreferences = useShortcutKeysStore(
+    (state) => state.globalPreferences
+  )
+  const setGlobalPreferences = useShortcutKeysStore(
+    (state) => state.setGlobalPreferences
+  )
   const setGlobalEscape = useShortcutKeysStore((state) => state.setGlobalEscape)
   const reset = useShortcutKeysStore((state) => state.reset)
 
@@ -2194,6 +2249,7 @@ function ShortcutKeysConfig() {
     globalSearch === DEFAULT_SHORTCUT_KEYS_PREFERENCES.globalSearch &&
     globalLogout === DEFAULT_SHORTCUT_KEYS_PREFERENCES.globalLogout &&
     globalLockScreen === DEFAULT_SHORTCUT_KEYS_PREFERENCES.globalLockScreen &&
+    globalPreferences === DEFAULT_SHORTCUT_KEYS_PREFERENCES.globalPreferences &&
     globalEscape === DEFAULT_SHORTCUT_KEYS_PREFERENCES.globalEscape
 
   const shortcuts: Array<{
@@ -2223,6 +2279,13 @@ function ShortcutKeysConfig() {
       keys: '⌥/Alt L',
       checked: globalLockScreen,
       onChange: setGlobalLockScreen,
+    },
+    {
+      key: 'globalPreferences',
+      label: t('common.settings.shortcutKeys.preferences'),
+      keys: '⌥/Alt P',
+      checked: globalPreferences,
+      onChange: setGlobalPreferences,
     },
     {
       key: 'globalEscape',
@@ -2782,6 +2845,132 @@ function LoginExpiredConfig() {
       </div>
       <div id='login-expired-mode-description' className='sr-only'>
         {t('common.settings.loginExpiredMode.description')}
+      </div>
+    </div>
+  )
+}
+
+function PreferencesVisibilityConfig() {
+  const enablePreferences = useAppPreferenceStore(
+    (state) => state.enablePreferences
+  )
+  const setEnablePreferences = useAppPreferenceStore(
+    (state) => state.setEnablePreferences
+  )
+  const { t } = useTranslation()
+
+  return (
+    <div>
+      <SectionTitle
+        title={t('common.settings.enablePreferences.title')}
+        showReset={
+          enablePreferences !== DEFAULT_APP_PREFERENCES.enablePreferences
+        }
+        onReset={() =>
+          setEnablePreferences(DEFAULT_APP_PREFERENCES.enablePreferences)
+        }
+        resetAriaLabel={t('common.settings.enablePreferences.resetAria')}
+      />
+      <div
+        role='group'
+        aria-label={t('common.settings.enablePreferences.title')}
+        aria-describedby='enable-preferences-description'
+        className='flex w-full max-w-md flex-col'
+      >
+        <SwitchRow
+          checked={enablePreferences}
+          onCheckedChange={setEnablePreferences}
+          ariaLabel={t('common.settings.enablePreferences.toggle')}
+          tip={t('common.settings.enablePreferences.tip')}
+        >
+          {t('common.settings.enablePreferences.toggle')}
+        </SwitchRow>
+      </div>
+      <div id='enable-preferences-description' className='sr-only'>
+        {t('common.settings.enablePreferences.description')}
+      </div>
+    </div>
+  )
+}
+
+function RefreshTokenConfig() {
+  const enableRefreshToken = useAppPreferenceStore(
+    (state) => state.enableRefreshToken
+  )
+  const setEnableRefreshToken = useAppPreferenceStore(
+    (state) => state.setEnableRefreshToken
+  )
+  const { t } = useTranslation()
+
+  return (
+    <div>
+      <SectionTitle
+        title={t('common.settings.enableRefreshToken.title')}
+        showReset={
+          enableRefreshToken !== DEFAULT_APP_PREFERENCES.enableRefreshToken
+        }
+        onReset={() =>
+          setEnableRefreshToken(DEFAULT_APP_PREFERENCES.enableRefreshToken)
+        }
+        resetAriaLabel={t('common.settings.enableRefreshToken.resetAria')}
+      />
+      <div
+        role='group'
+        aria-label={t('common.settings.enableRefreshToken.title')}
+        aria-describedby='enable-refresh-token-description'
+        className='flex w-full max-w-md flex-col'
+      >
+        <SwitchRow
+          checked={enableRefreshToken}
+          onCheckedChange={setEnableRefreshToken}
+          ariaLabel={t('common.settings.enableRefreshToken.toggle')}
+          tip={t('common.settings.enableRefreshToken.tip')}
+        >
+          {t('common.settings.enableRefreshToken.toggle')}
+        </SwitchRow>
+      </div>
+      <div id='enable-refresh-token-description' className='sr-only'>
+        {t('common.settings.enableRefreshToken.description')}
+      </div>
+    </div>
+  )
+}
+
+function ZIndexConfig() {
+  const zIndex = useAppPreferenceStore((state) => state.zIndex)
+  const setZIndex = useAppPreferenceStore((state) => state.setZIndex)
+  const { t } = useTranslation()
+
+  return (
+    <div>
+      <SectionTitle
+        title={t('common.settings.zIndex.title')}
+        showReset={zIndex !== DEFAULT_APP_PREFERENCES.zIndex}
+        onReset={() => setZIndex(DEFAULT_APP_PREFERENCES.zIndex)}
+        resetAriaLabel={t('common.settings.zIndex.resetAria')}
+      />
+      <div
+        role='group'
+        aria-label={t('common.settings.zIndex.title')}
+        aria-describedby='z-index-description'
+        className='flex w-full max-w-md flex-col'
+      >
+        <NumberFieldRow
+          label={t('common.settings.zIndex.base')}
+          value={zIndex}
+          onChange={setZIndex}
+          min={0}
+          max={3000}
+          step={10}
+          ariaLabel={t('common.settings.zIndex.base')}
+          decreaseLabel={t('common.settings.zIndex.decrease')}
+          increaseLabel={t('common.settings.zIndex.increase')}
+          tip={t('common.settings.zIndex.tip')}
+          dataKey='z-index'
+        />
+      </div>
+      <div id='z-index-description' className='sr-only'>
+        {t('common.settings.zIndex.description')}
       </div>
     </div>
   )

@@ -12,6 +12,8 @@ export type ShortcutKeysPreferences = {
   globalLogout: boolean
   /** `Alt + L` opens the lock-screen dialog. Matches `shortcutKeys.globalLockScreen`. */
   globalLockScreen: boolean
+  /** `Alt + P` opens the preferences drawer. Matches `shortcutKeys.globalPreferences`. */
+  globalPreferences: boolean
   /** `Esc` closes the current modal/drawer. Matches `shortcutKeys.globalEscape`. */
   globalEscape: boolean
 }
@@ -22,6 +24,7 @@ export const DEFAULT_SHORTCUT_KEYS_PREFERENCES: ShortcutKeysPreferences = {
   globalSearch: true,
   globalLogout: true,
   globalLockScreen: true,
+  globalPreferences: true,
   globalEscape: false,
 }
 
@@ -30,6 +33,7 @@ interface ShortcutKeysState extends ShortcutKeysPreferences {
   setGlobalSearch: (globalSearch: boolean) => void
   setGlobalLogout: (globalLogout: boolean) => void
   setGlobalLockScreen: (globalLockScreen: boolean) => void
+  setGlobalPreferences: (globalPreferences: boolean) => void
   setGlobalEscape: (globalEscape: boolean) => void
   reset: () => void
 }
@@ -42,6 +46,7 @@ export const useShortcutKeysStore = create<ShortcutKeysState>()(
       setGlobalSearch: (globalSearch) => set({ globalSearch }),
       setGlobalLogout: (globalLogout) => set({ globalLogout }),
       setGlobalLockScreen: (globalLockScreen) => set({ globalLockScreen }),
+      setGlobalPreferences: (globalPreferences) => set({ globalPreferences }),
       setGlobalEscape: (globalEscape) => set({ globalEscape }),
       reset: () => set({ ...DEFAULT_SHORTCUT_KEYS_PREFERENCES }),
     }),

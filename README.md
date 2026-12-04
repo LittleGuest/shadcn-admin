@@ -49,10 +49,12 @@ vue-vben-admin 是一个成熟的 Vue 中后台框架，但 React 生态里缺�
 
 - 中英文双语（i18next），语言持久化并同步 `<html lang>`；
 - 全局搜索面板（搜索历史、上下键选择、回车跳转）、快捷键设置、通知、全屏、刷新、面包屑、用户下拉、锁屏与解锁；
-- 全局快捷键：`Alt + L` 锁屏、`Alt + Q` 退出登录，可在偏好设置中逐项开关；
+- 全局快捷键：`Alt + L` 锁屏、`Alt + Q` 退出登录、`Alt + P` 打开偏好设置，可在偏好设置中逐项开关；
 - 访问控制：`super` / `admin` / `user` 三种角色决定菜单可见项，路由守卫拦截未登录访问并记住目标地址，越权访问落到 403；`AccessControl` 按角色或权限码控制按钮级渲染；
+- 菜单 meta 与 vben 同名同义：`hideInMenu`、`hideChildrenInMenu`、`hideInTab`、`hideInBreadcrumb`、`affixTab`、`activeIcon`、`order`、`maxNumOfOpenTab`、`ignoreAccess` 均作用于菜单、页签、面包屑与路由守卫；
 - `app.accessMode` 支持 `frontend` / `mixed`：混合模式在角色之外再校验账号的权限码（菜单与路由同时生效），可在「通用」分区切换，另有「权限演示」页展示当前角色与权限码；
-- 登录过期处理：`app.loginExpiredMode` 支持 `page`（跳转登录页）与 `modal`（当前页弹出重新登录窗口），可在「通用」分区切换；
+- 登录过期处理：`app.loginExpiredMode` 支持 `page`（跳转登录页）与 `modal`（当前页弹出重新登录窗口），可在「通用」分区切换；开启 `app.enableRefreshToken` 时先静默续期，失败再走上述模式；
+- 偏好设置：对齐 vben 的 `app.enablePreferences`（关闭后隐藏设置入口，`Alt + P` 仍可打开）、`app.zIndex`（浮层基准层级）、`colorGrayMode` / `colorWeakMode`；主题色由主色生成 50–950 色阶并写入 `--primary-50 … --primary-950`；
 - 登录 / 注册 / 忘记密码 / OTP / 二维码登录 / 验证码登录，5 个错误页；
 - 仪表盘、分析页、工作台、任务、应用、聊天、用户、个人设置、关于等示例页面；
 - 无障碍：跳转主内容、键盘导航、`aria-*` 标注、可见焦点环。
@@ -148,6 +150,8 @@ src/
 | `packages/@core/preferences`         | `src/components/config-drawer.tsx` + `src/stores/*-preference-store.ts` |
 | `@vben/stores`（Pinia）              | `src/stores`（Zustand + persist）                                       |
 | `@vben/access`（角色与路由守卫）     | `src/lib/access.ts` + `src/routes/_authenticated/route.tsx`             |
+| `@vben-core/shared/color`（色阶）    | `src/lib/color-palette.ts`                                              |
+| 路由 `meta`（菜单 / 页签 / 面包屑）  | `src/lib/nav-meta.ts` + `src/components/layout/types.ts`                |
 | `@vben/router`（vue-router）         | `src/routes`（TanStack Router 文件路由）                                |
 | `@vben/locales`（vue-i18n）          | `src/locales`（i18next）                                                |
 | `@vben-core/shadcn-ui`               | `src/components/ui`（shadcn/ui + Base UI）                              |
@@ -162,10 +166,11 @@ src/
 - 示例数据为本地 mock（用户、任务、应用、聊天等），未接入真实后端；
 - 角色来自登录邮箱前缀（`super` / `admin` / 其他），vben 由后端返回；会话（token 与用户角色）存入 cookie，刷新后仍保留；
 - `accessMode` 未实现 vben 的 `backend`（菜单由接口下发，需要真实服务）；权限码由角色映射模拟 `/auth/codes`；
-- 登录过期由本地 `exp` 计时触发，vben 由接口 401 触发；`loginExpiredMode` 默认值与 vben 一致为 `page`；
+- 登录过期由本地 `exp` 计时触发，vben 由接口 401 触发；`loginExpiredMode` 默认值与 vben 一致为 `page`；`enableRefreshToken` 用本地记住的账号模拟刷新令牌，没有真实接口；
 - 未移植 vben 的表单设计器、工作流等扩展应用；
 - 组件层基于 shadcn/ui，DOM 结构与 class 命名和 vben 不同，视觉与交互以对齐为准；
-- 主题变量使用 shadcn 的 token 命名，未复用 vben 的 CSS 变量生成器。
+- 主题色已由主色生成 50–950 色阶（`--primary-50 … --primary-950`），但基础 token 仍沿用 shadcn 命名（`--primary` / `--ring`）；
+- `maxNumOfOpenTab` 按菜单 url 分组（vben 按路由 name），`zIndex` 只作用于悬浮设置按钮等浮层（vben 中该偏好主要交给 UI 库）。
 
 ## 致谢
 

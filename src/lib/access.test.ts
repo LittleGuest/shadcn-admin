@@ -285,3 +285,46 @@ describe('resolveGuardRedirect', () => {
     ).toBeUndefined()
   })
 })
+
+describe('menu meta', () => {
+  it('drops entries marked hideInMenu', () => {
+    expect(itemUrls(['super'])).not.toContain('/profile')
+  })
+
+  it('flattens hideChildrenInMenu into a link to the first child', () => {
+    const clerk = filterNavGroups(groups, ['user'])
+      .flatMap((group) => group.items)
+      .find((item) => item.title === 'nav.items.securedByClerk')
+
+    expect(clerk).toMatchObject({ url: '/clerk/sign-in' })
+    expect(clerk?.items).toBeUndefined()
+  })
+
+  it('sorts items by meta.order', () => {
+    const demos = filterNavGroups(groups, ['super']).find(
+      (group) => group.title === 'nav.groups.demos'
+    )
+    expect(demos?.items.map((item) => item.title)[0]).toBe(
+      'nav.items.vbenProject'
+    )
+  })
+
+  it('lets ignoreAccess bypass the inherited roles for the route', () => {
+    // Account settings sit inside the super-only group but declare ignoreAccess.
+    expect(canAccessPath(groups, '/settings/account', ['user'])).toBe(true)
+    expect(canAccessPath(groups, '/settings', ['user'])).toBe(false)
+    expect(
+      requiredAccessForPath(groups, '/settings/account').ignoreAccess
+    ).toBe(true)
+  })
+
+  it('still hides the ignoring entry when its group is filtered out', () => {
+    expect(itemUrls(['user'])).not.toContain('/settings/account')
+  })
+
+  it('keeps the ignoreAccess flag on the matched route only', () => {
+    expect(
+      requiredAccessForPath(groups, '/settings/display').ignoreAccess
+    ).toBe(false)
+  })
+})

@@ -1,8 +1,12 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import {
+  buildPrimaryColorVariables,
+  hslToHex,
+  PRIMARY_PALETTE_VARIABLES,
+} from '@/lib/color-palette'
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 import {
   getContrastForeground,
-  hexToHsl,
   isFontSize,
   isRadiusOption,
   isThemeColorType,
@@ -30,13 +34,7 @@ const FONT_SIZE_COOKIE_NAME = 'vite-ui-font-size'
 const GRAY_MODE_COOKIE_NAME = 'vite-ui-gray-mode'
 const WEAK_MODE_COOKIE_NAME = 'vite-ui-weak-mode'
 
-const PRIMARY_COLOR_VARIABLES = [
-  '--primary',
-  '--primary-foreground',
-  '--sidebar-primary',
-  '--sidebar-primary-foreground',
-  '--ring',
-]
+const PRIMARY_COLOR_VARIABLES = PRIMARY_PALETTE_VARIABLES
 
 type ThemeProviderProps = {
   children: React.ReactNode
@@ -182,11 +180,13 @@ export function ThemeProvider({
     let foreground: string
 
     if (preset.type === 'custom') {
-      color = hexToHsl(customPrimaryColor)
+      color = customPrimaryColor
       foreground = getContrastForeground(customPrimaryColor)
     } else {
       const dark = resolvedTheme === 'dark'
-      color = dark ? preset.dark : preset.light
+      // Presets are stored as `hsl()` values; expand them through the same
+      // palette generator as a custom colour.
+      color = hslToHex(dark ? preset.dark : preset.light)
       foreground = dark ? preset.darkForeground : preset.lightForeground
     }
 
@@ -195,11 +195,16 @@ export function ThemeProvider({
       return
     }
 
-    root.style.setProperty('--primary', color)
-    root.style.setProperty('--primary-foreground', foreground)
-    root.style.setProperty('--sidebar-primary', color)
-    root.style.setProperty('--sidebar-primary-foreground', foreground)
-    root.style.setProperty('--ring', color)
+    // vben's `generatorColorVariables`: one 50–950 scale per primary colour,
+    // with `--primary-500` aliased to the base token.
+    const variables = buildPrimaryColorVariables(color, { foreground })
+    if (Object.keys(variables).length === 0) {
+      clear()
+      return
+    }
+    for (const [name, value] of Object.entries(variables)) {
+      root.style.setProperty(name, value)
+    }
   }, [primaryColor, customPrimaryColor, resolvedTheme])
 
   // Apply the selected corner radius.

@@ -48,6 +48,27 @@ type BaseNavItem = {
    * in-app route, and the tabbar keeps one iframe alive per open tab.
    */
   iframeSrc?: string
+  /** vben's `meta.hideInMenu`: routable, but missing from the menu. */
+  hideInMenu?: boolean
+  /**
+   * vben's `meta.hideChildrenInMenu`: children stay routable while the menu
+   * renders a single link to the first visible child.
+   */
+  hideChildrenInMenu?: boolean
+  /** vben's `meta.hideInTab`: opening this route does not add a tab. */
+  hideInTab?: boolean
+  /** vben's `meta.hideInBreadcrumb`: skip this level in the breadcrumb. */
+  hideInBreadcrumb?: boolean
+  /** vben's `meta.affixTab`: the tab is pinned and cannot be closed. */
+  affixTab?: boolean
+  /** vben's `meta.activeIcon`: icon shown while the entry is active. */
+  activeIcon?: React.ElementType
+  /** vben's `meta.order`: menu sort order, ascending (default 0). */
+  order?: number
+  /** vben's `meta.maxNumOfOpenTab`: how many tabs of this route may stay open. */
+  maxNumOfOpenTab?: number
+  /** vben's `meta.ignoreAccess`: bypass the role / code checks for this entry. */
+  ignoreAccess?: boolean
 }
 
 type NavLink = BaseNavItem & {
@@ -70,6 +91,8 @@ type NavGroup = {
   roles?: Role[]
   /** Permission code required in `mixed` access mode. */
   code?: string
+  /** vben's `meta.order`: group sort order, ascending (default 0). */
+  order?: number
   items: NavItem[]
 }
 

@@ -8,6 +8,7 @@ import {
   BookOpenText,
   FolderGit2,
   ListTodo,
+  ListChecks,
   FileX,
   Lock,
   Bell,
@@ -69,6 +70,8 @@ export const sidebarData: SidebarData = {
           title: 'nav.items.analytics',
           url: '/analytics',
           icon: ChartArea,
+          // vben's Analytics route is pinned with `meta.affixTab`.
+          affixTab: true,
         },
         {
           title: 'nav.items.workspace',
@@ -79,6 +82,8 @@ export const sidebarData: SidebarData = {
           title: 'nav.items.tasks',
           url: '/tasks',
           icon: ListTodo,
+          // vben's `meta.activeIcon`: the icon swaps while the route is active.
+          activeIcon: ListChecks,
         },
         {
           title: 'nav.items.apps',
@@ -100,6 +105,9 @@ export const sidebarData: SidebarData = {
         {
           title: 'nav.items.securedByClerk',
           icon: ClerkLogo,
+          // vben's `meta.hideChildrenInMenu`: the menu shows one link to the
+          // first child, while every child route stays reachable.
+          hideChildrenInMenu: true,
           items: [
             {
               title: 'nav.items.signIn',
@@ -197,6 +205,18 @@ export const sidebarData: SidebarData = {
           // Only reachable with this code in `mixed` access mode; `frontend`
           // mode ignores codes and shows it to every signed-in role.
           code: 'AC_100100',
+          // vben's `meta.maxNumOfOpenTab`: at most three tabs of this route.
+          maxNumOfOpenTab: 3,
+        },
+        {
+          title: 'nav.items.profile',
+          url: '/profile',
+          icon: UserCog,
+          // vben's Profile route: routable from the user menu, absent from the
+          // menu itself (`meta.hideInMenu`).
+          hideInMenu: true,
+          // ...and it does not take a tab either (`meta.hideInTab`).
+          hideInTab: true,
         },
         {
           title: 'nav.items.settings',
@@ -212,6 +232,10 @@ export const sidebarData: SidebarData = {
               title: 'nav.items.account',
               url: '/settings/account',
               icon: Wrench,
+              // Account settings stay reachable for every signed-in role, even
+              // though the group above is reserved for `super`
+              // (`meta.ignoreAccess` on the route).
+              ignoreAccess: true,
             },
             {
               title: 'nav.items.appearance',
@@ -227,6 +251,8 @@ export const sidebarData: SidebarData = {
               title: 'nav.items.display',
               url: '/settings/display',
               icon: Monitor,
+              // vben's `meta.hideInBreadcrumb`: keep only the group crumb.
+              hideInBreadcrumb: true,
             },
           ],
         },
@@ -234,6 +260,8 @@ export const sidebarData: SidebarData = {
           title: 'nav.items.about',
           url: '/about',
           icon: Copyright,
+          // vben's `meta.hideInTab`: about renders without owning a tab.
+          hideInTab: true,
         },
       ],
     },
@@ -248,6 +276,7 @@ export const sidebarData: SidebarData = {
           title: 'nav.items.antDesign',
           url: '/demos/ant-design',
           icon: Blocks,
+          order: 1,
         },
         // vben's `VbenProject` route group: `Document` is an embedded page
         // (`meta.iframeSrc`), while `Github` is a plain external link.
@@ -255,6 +284,8 @@ export const sidebarData: SidebarData = {
           title: 'nav.items.vbenProject',
           badgeType: 'dot',
           icon: FolderGit2,
+          // vben's `meta.order`: negative values float to the top of the group.
+          order: -1,
           items: [
             {
               title: 'nav.items.vbenDocument',

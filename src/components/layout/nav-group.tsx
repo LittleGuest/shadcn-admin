@@ -89,7 +89,9 @@ export function NavGroup({
     setOpenKeys((previous) => {
       if (!open) return previous.filter((key) => key !== itemTitle)
       if (!accordion)
-        return previous.includes(itemTitle) ? previous : [...previous, itemTitle]
+        return previous.includes(itemTitle)
+          ? previous
+          : [...previous, itemTitle]
       return [itemTitle]
     })
   }
@@ -190,6 +192,12 @@ function hasNavBadge(item: NavItem) {
   return item.badgeType === 'dot' || !!item.badge
 }
 
+/** vben's `meta.activeIcon`: swapped in while the entry owns the route. */
+function NavIcon({ item, active }: { item: NavItem; active: boolean }) {
+  const Icon = active && item.activeIcon ? item.activeIcon : item.icon
+  return Icon ? <Icon aria-hidden='true' /> : null
+}
+
 /**
  * Anchor used by a menu item. Internal items navigate through the router,
  * while http(s) links and `newWindow` items open in a new browser tab,
@@ -221,15 +229,16 @@ function SidebarMenuLink({
 }) {
   const { setOpenMobile } = useSidebar()
   const { t } = useTranslation()
+  const active = checkIsActive(href, item)
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        isActive={checkIsActive(href, item)}
+        isActive={active}
         tooltip={t(item.title)}
         data-collapse-show-title={showCollapsedTitle ? 'true' : undefined}
         render={navItemAnchor(item, () => setOpenMobile(false))}
       >
-        {item.icon && <item.icon aria-hidden='true' />}
+        <NavIcon item={item} active={active} />
         <span>{t(item.title)}</span>
         <NavBadge item={item} className='ms-auto' />
       </SidebarMenuButton>
@@ -251,6 +260,7 @@ function SidebarMenuCollapsible({
   const { setOpenMobile } = useSidebar()
   const { t } = useTranslation()
   const badged = hasNavBadge(item)
+  const active = checkIsActive(href, item, true)
   return (
     <Collapsible
       className='group/collapsible'
@@ -261,7 +271,7 @@ function SidebarMenuCollapsible({
       <CollapsibleTrigger
         render={<SidebarMenuButton tooltip={t(item.title)} />}
       >
-        {item.icon && <item.icon aria-hidden='true' />}
+        <NavIcon item={item} active={active} />
         <span>{t(item.title)}</span>
         <NavBadge item={item} className='ms-auto' />
         <ChevronRight
@@ -279,7 +289,7 @@ function SidebarMenuCollapsible({
                 isActive={checkIsActive(href, subItem)}
                 render={navItemAnchor(subItem, () => setOpenMobile(false))}
               >
-                {subItem.icon && <subItem.icon aria-hidden='true' />}
+                <NavIcon item={subItem} active={checkIsActive(href, subItem)} />
                 <span>{t(subItem.title)}</span>
                 <NavBadge item={subItem} className='ms-auto' />
               </SidebarMenuSubButton>
@@ -313,7 +323,7 @@ function SidebarMenuCollapsedDropdown({
             />
           }
         >
-          {item.icon && <item.icon aria-hidden='true' />}
+          <NavIcon item={item} active={checkIsActive(href, item, true)} />
           <span>{t(item.title)}</span>
           <NavBadge item={item} className='ms-auto' />
           <ChevronRight
@@ -349,7 +359,9 @@ function SidebarMenuCollapsedDropdown({
                 )
               }
             >
-              {sub.icon && <sub.icon />}
+              {sub.icon && (
+                <NavIcon item={sub} active={checkIsActive(href, sub)} />
+              )}
               <span className='max-w-52 text-wrap'>{t(sub.title)}</span>
               <NavBadge item={sub} className='ms-auto' />
             </DropdownMenuItem>

@@ -57,6 +57,13 @@
         "title": "菜单随模式变化",
         "description": "本页在导航上带权限码 AC_100100。",
         "count": "当前可见菜单项：{{count}} 个。混合模式下，未持有 AC_100100 的账号看不到本页菜单，直接访问会落到 403。"
+      },
+      "meta": {
+        "title": "菜单 meta 演示",
+        "description": "下面的字段与 vben 的路由 meta 同名，行为与源码一致。",
+        "maxNumOfOpenTab": "本页声明 maxNumOfOpenTab: 3：同一路由最多保留 3 个页签，再打开会关掉最早的一个。",
+        "openTab": "打开第 {{detail}} 个页签",
+        "others": "另有 hideInMenu（个人资料不出现在菜单）、hideInTab（关于页不占页签）、hideInBreadcrumb（显示设置不进面包屑）、affixTab（分析页固定页签）、activeIcon（任务图标随激活切换）、order（演示分组排序）、ignoreAccess（账户设置可跨角色直接访问）。"
       }
     }
   }

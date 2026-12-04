@@ -344,7 +344,9 @@ describe('Tabbar', () => {
       .toBeInTheDocument()
 
     expect(
-      screen.getByRole('button', { name: /^scroll tabs (left|right)$/i }).query()
+      screen
+        .getByRole('button', { name: /^scroll tabs (left|right)$/i })
+        .query()
     ).toBeNull()
   })
 
@@ -396,7 +398,9 @@ describe('Tabbar', () => {
     ) as HTMLElement
     const before = tablist.scrollLeft
 
-    tablist.dispatchEvent(new WheelEvent('wheel', { deltaY: 40, bubbles: true }))
+    tablist.dispatchEvent(
+      new WheelEvent('wheel', { deltaY: 40, bubbles: true })
+    )
 
     expect(tablist.scrollLeft).toBe(before + 120)
   })
@@ -409,7 +413,9 @@ describe('Tabbar', () => {
       '[role="tablist"]'
     ) as HTMLElement
 
-    tablist.dispatchEvent(new WheelEvent('wheel', { deltaY: 40, bubbles: true }))
+    tablist.dispatchEvent(
+      new WheelEvent('wheel', { deltaY: 40, bubbles: true })
+    )
 
     expect(tablist.scrollLeft).toBe(0)
   })
@@ -444,7 +450,8 @@ describe('Tabbar', () => {
     // Active card tabs keep the primary tint on top of their own background.
     expect(activeItem.classList.contains('bg-primary/15')).toBe(true)
 
-    const inactiveItem = screen.getByRole('tab', { name: /^dashboard$/i })
+    const inactiveItem = screen
+      .getByRole('tab', { name: /^dashboard$/i })
       .element().parentElement as HTMLElement
     expect(inactiveItem.classList.contains('border-border')).toBe(true)
     expect(inactiveItem.classList.contains('hover:bg-accent')).toBe(true)
@@ -455,10 +462,12 @@ describe('Tabbar', () => {
 
     const screen = await render(<Tabbar />)
 
-    const firstItem = screen.getByRole('tab', { name: /^dashboard$/i }).element()
-      .parentElement as HTMLElement
-    const middleItem = screen.getByRole('tab', { name: /^analytics$/i }).element()
-      .parentElement as HTMLElement
+    const firstItem = screen
+      .getByRole('tab', { name: /^dashboard$/i })
+      .element().parentElement as HTMLElement
+    const middleItem = screen
+      .getByRole('tab', { name: /^analytics$/i })
+      .element().parentElement as HTMLElement
     const lastItem = screen.getByRole('tab', { name: /^tasks$/i }).element()
       .parentElement as HTMLElement
 
@@ -614,5 +623,28 @@ describe('Tabbar context menu', () => {
     // The affix Dashboard tab offers "Unpin tab" instead of "Pin tab".
     expect(state['Unpin tab']).toBe(false)
     expect(state['Close all tabs']).toBe(false)
+  })
+
+  it('skips the tab of a route marked hideInTab', async () => {
+    router.location = { href: '/about', pathname: '/about' }
+    await render(<Tabbar />)
+
+    await vi.waitFor(() => {
+      const keys = useTabbarStore.getState().tabs.map((tab) => tab.key)
+      expect(keys).toContain('/analytics')
+      expect(keys).not.toContain('/about')
+    })
+  })
+
+  it('pins a tab marked affixTab in the navigation tree', async () => {
+    router.location = { href: '/analytics', pathname: '/analytics' }
+    await render(<Tabbar />)
+
+    await vi.waitFor(() => {
+      const analytics = useTabbarStore
+        .getState()
+        .tabs.find((tab) => tab.key === '/analytics')
+      expect(analytics?.affix).toBe(true)
+    })
   })
 })

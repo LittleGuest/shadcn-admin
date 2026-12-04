@@ -31,12 +31,13 @@ import {
   useTabbarPreferenceStore,
 } from '@/stores/tabbar-preference-store'
 import { HOME_TAB, type TabItem, useTabbarStore } from '@/stores/tabbar-store'
+import { getIframeSrc } from '@/lib/iframe-routes'
+import { getNavMeta } from '@/lib/nav-meta'
 import {
   getFallbackTabTitle,
   getTabIcon,
   getTabTitleKey,
 } from '@/lib/tab-title'
-import { getIframeSrc } from '@/lib/iframe-routes'
 import { cn } from '@/lib/utils'
 import { useEffectiveLayoutType } from '@/context/layout-provider'
 import {
@@ -83,11 +84,7 @@ function getTabItemClasses(
     // `plain` and `brisk` are full-height segments divided by a border on the
     // left of every tab but the first, plus a closing border on the last tab.
     plain: {
-      item: cn(
-        'h-full border-border',
-        !first && 'border-s',
-        'last:border-e'
-      ),
+      item: cn('h-full border-border', !first && 'border-s', 'last:border-e'),
       active: 'bg-primary/15 dark:bg-accent',
       inactive: 'hover:bg-accent',
     },
@@ -211,11 +208,17 @@ export function Tabbar() {
   useEffect(() => {
     // vben initializes affix tabs from the route metadata before the first tab.
     initAffixTabs()
+    const meta = getNavMeta(pathname)
+    // vben's `meta.hideInTab`: the page still renders, it just owns no tab.
+    if (meta?.hideInTab) return
     addTab({
       key: href,
       path: pathname,
       titleKey: getTabTitleKey(pathname),
       iframeSrc: getIframeSrc(pathname),
+      affix: meta?.affixTab,
+      routeKey: meta?.url,
+      maxNumOfOpenTab: meta?.maxNumOfOpenTab,
     })
   }, [addTab, href, initAffixTabs, pathname])
 
@@ -335,29 +338,29 @@ export function Tabbar() {
     void invalidate()
   }, [invalidate, refresh])
 
-  const handleWheel = useCallback((event: React.WheelEvent<HTMLElement>) => {
-    const element = scrollRef.current
-    if (!element || !event.deltaY) return
-    // vben multiplies the wheel delta so a single notch moves a few tabs.
-    element.scrollLeft += event.deltaY * 3
-    updateScrollState()
-  }, [updateScrollState])
+  const handleWheel = useCallback(
+    (event: React.WheelEvent<HTMLElement>) => {
+      const element = scrollRef.current
+      if (!element || !event.deltaY) return
+      // vben multiplies the wheel delta so a single notch moves a few tabs.
+      element.scrollLeft += event.deltaY * 3
+      updateScrollState()
+    },
+    [updateScrollState]
+  )
 
   // Scrolls the strip by roughly one viewport, keeping a small overlap so the
   // neighbouring tab stays visible, matching vben's `scrollDirection`.
-  const scrollTabs = useCallback(
-    (direction: 'start' | 'end') => {
-      const element = scrollRef.current
-      if (!element) return
+  const scrollTabs = useCallback((direction: 'start' | 'end') => {
+    const element = scrollRef.current
+    if (!element) return
 
-      const distance = Math.max(element.clientWidth - 150, 150)
-      element.scrollBy({
-        behavior: 'smooth',
-        left: direction === 'start' ? -distance : distance,
-      })
-    },
-    []
-  )
+    const distance = Math.max(element.clientWidth - 150, 150)
+    element.scrollBy({
+      behavior: 'smooth',
+      left: direction === 'start' ? -distance : distance,
+    })
+  }, [])
 
   const handleDragStart = useCallback(
     (event: React.DragEvent<HTMLElement>, key: string) => {
@@ -713,7 +716,7 @@ export function Tabbar() {
                       // vben's non-chrome tabs share one inner container with
                       // 12px / 16px horizontal margins and 12px trailing
                       // padding, leaving room for the close / pin icon.
-                      'mx-3 mr-4 flex h-full min-w-0 flex-1 items-center overflow-hidden rounded-t-[5px] pr-3 text-start text-accent-foreground outline-none transition-all duration-300',
+                      'mx-3 mr-4 flex h-full min-w-0 flex-1 items-center overflow-hidden rounded-t-[5px] pr-3 text-start text-accent-foreground transition-all duration-300 outline-none',
                       active && 'text-primary dark:text-accent-foreground'
                     )}
                     onClick={() => !active && navigateTo(tab.key)}

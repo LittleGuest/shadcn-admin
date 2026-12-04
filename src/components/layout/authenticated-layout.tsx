@@ -70,11 +70,19 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
   const loginExpiredMode = useAppPreferenceStore(
     (state) => state.loginExpiredMode
   )
+  const enableRefreshToken = useAppPreferenceStore(
+    (state) => state.enableRefreshToken
+  )
+  const enablePreferences = useAppPreferenceStore(
+    (state) => state.enablePreferences
+  )
+  const appZIndex = useAppPreferenceStore((state) => state.zIndex)
   const sessionUserExp = useAuthStore((state) => state.auth.user?.exp)
   const sessionExpired = useAuthStore((state) => state.auth.sessionExpired)
   const markSessionExpired = useAuthStore(
     (state) => state.auth.markSessionExpired
   )
+  const refreshSession = useAuthStore((state) => state.auth.refreshSession)
   const resetAuth = useAuthStore((state) => state.auth.reset)
   const { t } = useTranslation()
   const headerEnabled = useHeaderPreferenceStore((state) => state.enabled)
@@ -167,13 +175,24 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
 
     const remaining = sessionUserExp - Date.now()
     if (remaining <= 0) {
+      // vben's `app.enableRefreshToken`: renew through the refresh token before
+      // the session is treated as expired (and only fall back when it fails).
+      if (enableRefreshToken && refreshSession()) return
       markSessionExpired()
       return
     }
 
     const timer = window.setTimeout(markSessionExpired, remaining)
     return () => window.clearTimeout(timer)
-  }, [sessionUserExp, markSessionExpired])
+  }, [sessionUserExp, enableRefreshToken, refreshSession, markSessionExpired])
+
+  // vben's `app.zIndex` feeds the floating overlays' stacking context.
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--app-z-index',
+      String(appZIndex)
+    )
+  }, [appZIndex])
 
   useEffect(() => {
     if (!sessionExpired || loginExpiredMode !== 'page') return
@@ -335,8 +354,8 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
         }
       />
       {enableCheckUpdates && <CheckUpdates />}
-      {floatingPreferences && (
-        <ConfigDrawer triggerClassName='fixed top-1/2 right-0 z-50 -translate-y-1/2 rounded-l-md rounded-r-none border bg-background shadow-md' />
+      {floatingPreferences && enablePreferences && (
+        <ConfigDrawer triggerClassName='fixed top-1/2 right-0 z-[var(--app-z-index,50)] -translate-y-1/2 rounded-l-md rounded-r-none border bg-background shadow-md' />
       )}
       <GlobalShortcuts />
       <BackTop />

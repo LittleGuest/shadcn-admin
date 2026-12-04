@@ -7,6 +7,7 @@ import { opensInNewWindow } from '@/lib/nav-link'
 import { cn } from '@/lib/utils'
 import { useLayout } from '@/context/layout-provider'
 import { useMixedNav } from '@/hooks/use-mixed-nav'
+import { useNavGroups } from '@/hooks/use-nav-groups'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -19,7 +20,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { sidebarData } from './data/sidebar-data'
 
 /**
  * Horizontal header menu used by vben's `header-nav` / `mixed-nav` presets.
@@ -40,6 +40,7 @@ export function HeaderNav({
   const { history } = useRouter()
   const { t } = useTranslation()
   const mixedNav = useMixedNav()
+  const navGroups = useNavGroups()
   // vben aligns the horizontal header menu via `header.menuAlign`.
   const menuAlign = useHeaderPreferenceStore((state) => state.menuAlign)
   // vben's `sidebar.autoActivateChild` opens a root menu's default child route
@@ -86,7 +87,7 @@ export function HeaderNav({
                 </Button>
               )
             })
-          : sidebarData.navGroups.map((group) => {
+          : navGroups.map((group) => {
               const active = isGroupActive(pathname, group)
               return (
                 <DropdownMenu key={group.title} modal={false}>

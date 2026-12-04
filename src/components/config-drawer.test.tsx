@@ -1772,4 +1772,63 @@ describe('ConfigDrawer vben block parity', () => {
     expect(radioNames.some((n) => /right to left/i.test(n))).toBe(false)
     expect(document.querySelector('[data-name="icon-dir-ltr"]')).toBeNull()
   })
+
+  it('renders the preferences entry, refresh token and z-index sections', async () => {
+    const screen = await renderConfigDrawer()
+    await openDrawer(screen)
+    await openTab(screen, 'General')
+
+    await expect
+      .element(screen.getByText(/^Preferences Entry$/i))
+      .toBeInTheDocument()
+    await expect
+      .element(screen.getByText(/^Refresh Token$/i))
+      .toBeInTheDocument()
+    await expect
+      .element(screen.getByText(/^Overlay z-index$/i))
+      .toBeInTheDocument()
+  })
+
+  it('turns the preferences entry off and clamps the base z-index', async () => {
+    const screen = await renderConfigDrawer()
+    await openDrawer(screen)
+    await openTab(screen, 'General')
+
+    const toggle = screen.getByRole('switch', {
+      name: /show the preferences entry/i,
+    })
+    await userEvent.click(toggle)
+    expect(useAppPreferenceStore.getState().enablePreferences).toBe(false)
+
+    const zIndexInput = screen.getByRole('spinbutton', {
+      name: /base z-index/i,
+    })
+    await userEvent.fill(zIndexInput, '250')
+    expect(useAppPreferenceStore.getState().zIndex).toBe(250)
+  })
+
+  it('renders the generated 50-950 palette for the active primary color', async () => {
+    const screen = await renderConfigDrawer()
+    await openDrawer(screen)
+
+    // Pick a built-in preset; the drawer expands it into the full scale.
+    const violet = screen.getByRole('button', {
+      name: /select violet color/i,
+    })
+    await userEvent.click(violet)
+
+    const palette = await vi.waitFor(() => {
+      const el = document.querySelector('[data-slot="primary-color-palette"]')
+      expect(el).not.toBeNull()
+      return el as HTMLElement
+    })
+
+    expect(palette.children).toHaveLength(11)
+    const styles = getComputedStyle(document.documentElement)
+    expect(styles.getPropertyValue('--primary-50')).toMatch(/^hsl\(/)
+    expect(styles.getPropertyValue('--primary-950')).toMatch(/^hsl\(/)
+    expect(styles.getPropertyValue('--primary')).toBe(
+      styles.getPropertyValue('--primary-500')
+    )
+  })
 })

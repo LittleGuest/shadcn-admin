@@ -3,11 +3,7 @@ import {
   DEFAULT_TABBAR_PREFERENCES,
   useTabbarPreferenceStore,
 } from './tabbar-preference-store'
-import {
-  ANALYTICS_TAB,
-  HOME_TAB,
-  useTabbarStore,
-} from './tabbar-store'
+import { ANALYTICS_TAB, HOME_TAB, useTabbarStore } from './tabbar-store'
 
 function resetStore() {
   localStorage.removeItem('tabbar-storage')
@@ -249,5 +245,49 @@ describe('useTabbarStore', () => {
       '/apps',
       '/chats',
     ])
+  })
+
+  it('keeps at most maxNumOfOpenTab tabs of the same route', () => {
+    const { addTab } = useTabbarStore.getState()
+
+    for (const detail of [1, 2, 3, 4]) {
+      addTab({
+        key: `/demos/access?detail=${detail}`,
+        path: '/demos/access',
+        routeKey: '/demos/access',
+        maxNumOfOpenTab: 3,
+      })
+    }
+
+    expect(useTabbarStore.getState().tabs.map((tab) => tab.key)).toEqual([
+      '/',
+      '/demos/access?detail=2',
+      '/demos/access?detail=3',
+      '/demos/access?detail=4',
+    ])
+  })
+
+  it('keeps affix tabs while enforcing maxNumOfOpenTab', () => {
+    const { addTab, initAffixTabs } = useTabbarStore.getState()
+    initAffixTabs()
+
+    addTab({
+      key: '/demos/access?detail=1',
+      path: '/demos/access',
+      routeKey: '/demos/access',
+      affix: true,
+      maxNumOfOpenTab: 1,
+    })
+    addTab({
+      key: '/demos/access?detail=2',
+      path: '/demos/access',
+      routeKey: '/demos/access',
+      maxNumOfOpenTab: 1,
+    })
+
+    const keys = useTabbarStore.getState().tabs.map((tab) => tab.key)
+    expect(keys).toContain('/analytics')
+    expect(keys).toContain('/demos/access?detail=1')
+    expect(keys).toContain('/demos/access?detail=2')
   })
 })

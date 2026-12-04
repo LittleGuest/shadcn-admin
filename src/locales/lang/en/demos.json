@@ -57,6 +57,13 @@
         "title": "Menus follow the mode",
         "description": "This page carries the permission code AC_100100 in the navigation.",
         "count": "Visible menu entries: {{count}}. In mixed mode an account without AC_100100 neither sees this entry nor can open the page (403)."
+      },
+      "meta": {
+        "title": "Menu meta",
+        "description": "These fields share their names and behaviour with vben's route meta.",
+        "maxNumOfOpenTab": "This page declares maxNumOfOpenTab: 3, so the route keeps at most three tabs; opening one more closes the oldest.",
+        "openTab": "Open tab {{detail}}",
+        "others": "Also in use: hideInMenu (profile stays out of the menu), hideInTab (about owns no tab), hideInBreadcrumb (display settings skip the crumb), affixTab (analytics is pinned), activeIcon (tasks swap icon while active), order (demo group sorting) and ignoreAccess (account settings open across roles)."
       }
     }
   }

@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAccess } from '@/hooks/use-access'
@@ -162,6 +163,35 @@ export function AccessDemo() {
                 {t('demos.access.roles.superOnly')}
               </p>
             </AccessControl>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('demos.access.meta.title')}</CardTitle>
+            <CardDescription>
+              {t('demos.access.meta.description')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className='space-y-3 text-sm'>
+            <p className='text-muted-foreground'>
+              {t('demos.access.meta.maxNumOfOpenTab')}
+            </p>
+            <div className='flex flex-wrap gap-2'>
+              {[1, 2, 3, 4, 5].map((detail) => (
+                <Button
+                  key={detail}
+                  variant='outline'
+                  size='sm'
+                  render={<Link to='/demos/access' search={{ detail }} />}
+                >
+                  {t('demos.access.meta.openTab', { detail })}
+                </Button>
+              ))}
+            </div>
+            <p className='text-muted-foreground'>
+              {t('demos.access.meta.others')}
+            </p>
           </CardContent>
         </Card>
 

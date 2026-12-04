@@ -22,6 +22,18 @@ export type AppPreferences = {
   /** Show the copy preferences button. Matches vben `app.enableCopyPreferences`. */
   enableCopyPreferences: boolean
   /**
+   * Render the preferences entry points (header / floating button). Matches
+   * vben `app.enablePreferences`; `Alt+P` still opens the drawer when off.
+   */
+  enablePreferences: boolean
+  /**
+   * Renew the session silently when it runs out, instead of asking for the
+   * password again. Matches vben `app.enableRefreshToken`.
+   */
+  enableRefreshToken: boolean
+  /** Base z-index handed to floating overlays. Matches vben `app.zIndex`. */
+  zIndex: number
+  /**
    * Keep the preferences drawer tab bar pinned while scrolling.
    * Matches vben `app.enableStickyPreferencesNavigationBar`.
    */
@@ -39,6 +51,9 @@ export const DEFAULT_APP_PREFERENCES: AppPreferences = {
   dynamicTitle: true,
   enableCheckUpdates: true,
   enableCopyPreferences: true,
+  enablePreferences: true,
+  enableRefreshToken: false,
+  zIndex: 200,
   enableStickyPreferencesNavigationBar: true,
   authPageLayout: 'panel-right',
   loginExpiredMode: 'page',
@@ -49,6 +64,9 @@ interface AppPreferenceState extends AppPreferences {
   setDynamicTitle: (dynamicTitle: boolean) => void
   setEnableCheckUpdates: (enableCheckUpdates: boolean) => void
   setEnableCopyPreferences: (enableCopyPreferences: boolean) => void
+  setEnablePreferences: (enablePreferences: boolean) => void
+  setEnableRefreshToken: (enableRefreshToken: boolean) => void
+  setZIndex: (zIndex: number) => void
   setEnableStickyPreferencesNavigationBar: (
     enableStickyPreferencesNavigationBar: boolean
   ) => void
@@ -67,6 +85,11 @@ export const useAppPreferenceStore = create<AppPreferenceState>()(
         set({ enableCheckUpdates }),
       setEnableCopyPreferences: (enableCopyPreferences) =>
         set({ enableCopyPreferences }),
+      setEnablePreferences: (enablePreferences) => set({ enablePreferences }),
+      setEnableRefreshToken: (enableRefreshToken) =>
+        set({ enableRefreshToken }),
+      setZIndex: (zIndex) =>
+        set({ zIndex: Math.min(3000, Math.max(0, Math.round(zIndex))) }),
       setEnableStickyPreferencesNavigationBar: (
         enableStickyPreferencesNavigationBar
       ) => set({ enableStickyPreferencesNavigationBar }),

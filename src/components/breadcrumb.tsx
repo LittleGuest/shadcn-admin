@@ -12,6 +12,10 @@ type BreadcrumbNode = {
   title: string
   url?: NavItem['url']
   icon?: NavItem['icon']
+  /** vben's `meta.hideInBreadcrumb`: drop the level from the trail. */
+  hideInBreadcrumb?: boolean
+  /** vben's `meta.hideChildrenInMenu`: the parent level is dropped too. */
+  hideChildrenInMenu?: boolean
 }
 
 function normalizePath(path: string) {
@@ -41,6 +45,8 @@ function collectTrails(
         title: item.title,
         url: item.url ?? firstNavigableUrl(item.items as NavItem[]),
         icon: item.icon,
+        hideInBreadcrumb: item.hideInBreadcrumb,
+        hideChildrenInMenu: item.hideChildrenInMenu,
       }
       trails.push(
         ...collectTrails(item.items as NavItem[], [...parentTrail, node])
@@ -48,7 +54,13 @@ function collectTrails(
     } else if (item.url) {
       trails.push([
         ...parentTrail,
-        { title: item.title, url: item.url, icon: item.icon },
+        {
+          title: item.title,
+          url: item.url,
+          icon: item.icon,
+          hideInBreadcrumb: item.hideInBreadcrumb,
+          hideChildrenInMenu: item.hideChildrenInMenu,
+        },
       ])
     }
   }
@@ -107,7 +119,11 @@ export function Breadcrumb() {
   if (headerShowsMenu && !isMobile) return null
   if (!enabled) return null
 
-  const trail = findBreadcrumbTrail(pathname)
+  // vben skips records marked `hideInBreadcrumb`, and a parent with
+  // `hideChildrenInMenu` is skipped as well while its children stay matched.
+  const trail = findBreadcrumbTrail(pathname).filter(
+    (node) => !node.hideInBreadcrumb && !node.hideChildrenInMenu
+  )
   if (trail.length === 0) return null
 
   const nodes: BreadcrumbNode[] = showHome

@@ -1,5 +1,6 @@
 import { LogOut } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useAppPreferenceStore } from '@/stores/app-preference-store'
 import type { WidgetKey } from '@/stores/widget-preference-store'
 import useDialogState from '@/hooks/use-dialog-state'
 import { Button } from '@/components/ui/button'
@@ -43,11 +44,17 @@ type WidgetRendererProps = {
  * Shared by the header widgets and the user dropdown (`user-dropdown` position).
  */
 export function WidgetRenderer({ widgetKey }: WidgetRendererProps) {
+  // `app.enablePreferences`: the drawer itself stays mounted (Alt+P opens it),
+  // only its trigger disappears.
+  const enablePreferences = useAppPreferenceStore(
+    (state) => state.enablePreferences
+  )
+
   switch (widgetKey) {
     case 'globalSearch':
       return <Search />
     case 'preferences':
-      return <ConfigDrawer />
+      return <ConfigDrawer showTrigger={enablePreferences} />
     case 'themeToggle':
       return <ThemeSwitch />
     case 'languageToggle':

@@ -100,6 +100,28 @@ function passesAccess(
   return true
 }
 
+/** vben's `meta.order`: ascending, stable for entries that do not set it. */
+function sortByOrder<T extends { order?: number }>(items: T[]): T[] {
+  return items
+    .map((item, index) => ({ item, index }))
+    .sort(
+      (a, b) => (a.item.order ?? 0) - (b.item.order ?? 0) || a.index - b.index
+    )
+    .map((entry) => entry.item)
+}
+
+/** First in-app URL of a visible branch, used to flatten hidden children. */
+function firstNavigableUrl(items: NavItem[]): string | undefined {
+  for (const item of items) {
+    if (item.url) return item.url
+    if (item.items?.length) {
+      const url = firstNavigableUrl(item.items as NavItem[])
+      if (url) return url
+    }
+  }
+  return undefined
+}
+
 function filterItems(
   items: NavItem[],
   granted: readonly string[],
@@ -108,21 +130,42 @@ function filterItems(
   const visible: NavItem[] = []
 
   for (const item of items) {
-    if (!passesAccess(item.roles, item.code, granted, context)) continue
+    // vben's `meta.hideInMenu`: the route keeps working, the menu skips it.
+    if (item.hideInMenu) continue
+    // vben's `meta.ignoreAccess`: neither the menu filter nor the router guard
+    // applies to this entry.
+    if (
+      !item.ignoreAccess &&
+      !passesAccess(item.roles, item.code, granted, context)
+    ) {
+      continue
+    }
 
     if ('items' in item && item.items?.length) {
       const children = filterItems(item.items as NavItem[], granted, context)
       // A parent without visible children disappears, like vben's access
       // filter dropping empty menu branches.
       if (!children.length) continue
-      visible.push({ ...item, items: children } as NavItem)
+
+      if (item.hideChildrenInMenu) {
+        // vben renders one link to the parent's redirect (first child here)
+        // while every child keeps its own route.
+        const url =
+          ('url' in item ? item.url : undefined) ?? firstNavigableUrl(children)
+        if (!url) continue
+        const { items: _children, ...rest } = item
+        visible.push({ ...rest, url } as NavItem)
+        continue
+      }
+
+      visible.push({ ...item, items: sortByOrder(children) } as NavItem)
       continue
     }
 
     visible.push(item)
   }
 
-  return visible
+  return sortByOrder(visible)
 }
 
 /** Drop the entries the signed-in account may not see (vben's `accessMenus`). */
@@ -140,7 +183,7 @@ export function filterNavGroups(
     visible.push({ ...group, items })
   }
 
-  return visible
+  return sortByOrder(visible)
 }
 
 type PathRequirement = {
@@ -148,6 +191,8 @@ type PathRequirement = {
   length: number
   roles: Role[] | undefined
   code: string | undefined
+  /** vben's `meta.ignoreAccess` on the matched (or an ancestor) entry. */
+  ignoreAccess?: boolean
 }
 
 function mergeRoles(
@@ -172,7 +217,8 @@ function findRequirement(
   items: NavItem[],
   pathname: string,
   inheritedRoles: Role[] | undefined,
-  inheritedCode: string | undefined
+  inheritedCode: string | undefined,
+  inheritedIgnoreAccess = false
 ): PathRequirement | undefined {
   let best: PathRequirement | undefined
 
@@ -180,13 +226,16 @@ function findRequirement(
     const roles = mergeRoles(inheritedRoles, item.roles)
     // A child inherits its parent's code when it does not declare its own.
     const code = item.code ?? inheritedCode
+    // `ignoreAccess` covers the whole branch, like vben's route-level flag.
+    const ignoreAccess = inheritedIgnoreAccess || !!item.ignoreAccess
 
     if ('items' in item && item.items?.length) {
       const nested = findRequirement(
         item.items as NavItem[],
         pathname,
         roles,
-        code
+        code,
+        ignoreAccess
       )
       if (nested && (!best || nested.length > best.length)) best = nested
       continue
@@ -195,7 +244,7 @@ function findRequirement(
     const url = 'url' in item ? item.url : undefined
     if (typeof url !== 'string' || !matchesPath(url, pathname)) continue
     if (!best || url.length > best.length) {
-      best = { length: url.length, roles, code }
+      best = { length: url.length, roles, code, ignoreAccess }
     }
   }
 
@@ -210,7 +259,7 @@ function findRequirement(
 export function requiredAccessForPath(
   groups: NavGroup[],
   pathname: string
-): { roles?: Role[]; code?: string } {
+): { roles?: Role[]; code?: string; ignoreAccess?: boolean } {
   let best: PathRequirement | undefined
 
   for (const group of groups) {
@@ -224,7 +273,11 @@ export function requiredAccessForPath(
     if (found && (!best || found.length > best.length)) best = found
   }
 
-  return { roles: best?.roles, code: best?.code }
+  return {
+    roles: best?.roles,
+    code: best?.code,
+    ignoreAccess: best?.ignoreAccess,
+  }
 }
 
 export function requiredRolesForPath(
@@ -241,6 +294,8 @@ export function canAccessPath(
   context: AccessContext = {}
 ): boolean {
   const required = requiredAccessForPath(groups, pathname)
+  // vben's `meta.ignoreAccess` skips the authority check for the whole branch.
+  if (required.ignoreAccess) return true
   return passesAccess(required.roles, required.code, granted, context)
 }
 
