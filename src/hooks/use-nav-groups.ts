@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
+import { useAppPreferenceStore } from '@/stores/app-preference-store'
 import { useAuthStore } from '@/stores/auth-store'
-import { filterNavGroups } from '@/lib/access'
+import { codesForRoles, filterNavGroups } from '@/lib/access'
 import { sidebarData } from '@/components/layout/data/sidebar-data'
 
 /**
@@ -10,12 +11,17 @@ import { sidebarData } from '@/components/layout/data/sidebar-data'
  */
 export function useNavGroups() {
   const roles = useAuthStore((state) => state.auth.user?.role)
+  const accessMode = useAppPreferenceStore((state) => state.accessMode)
+  const codes = useMemo(() => codesForRoles(roles ?? []), [roles])
 
   return useMemo(
     () =>
       roles?.length
-        ? filterNavGroups(sidebarData.navGroups, roles)
+        ? filterNavGroups(sidebarData.navGroups, roles, {
+            codes,
+            mode: accessMode,
+          })
         : sidebarData.navGroups,
-    [roles]
+    [roles, codes, accessMode]
   )
 }

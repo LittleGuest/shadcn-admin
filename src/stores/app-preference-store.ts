@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { type AccessMode } from '@/lib/access'
 
 const APP_PREFERENCE_STORAGE_KEY = 'app-preference-storage'
 
@@ -29,6 +30,8 @@ export type AppPreferences = {
   authPageLayout: AuthPageLayout
   /** Session expiry handling. Matches vben `app.loginExpiredMode`. */
   loginExpiredMode: LoginExpiredMode
+  /** How routes and menus are authorized. Matches vben `app.accessMode`. */
+  accessMode: AccessMode
 }
 
 // Defaults mirror vben's `app` preferences.
@@ -39,6 +42,7 @@ export const DEFAULT_APP_PREFERENCES: AppPreferences = {
   enableStickyPreferencesNavigationBar: true,
   authPageLayout: 'panel-right',
   loginExpiredMode: 'page',
+  accessMode: 'frontend',
 }
 
 interface AppPreferenceState extends AppPreferences {
@@ -50,6 +54,7 @@ interface AppPreferenceState extends AppPreferences {
   ) => void
   setAuthPageLayout: (authPageLayout: AuthPageLayout) => void
   setLoginExpiredMode: (loginExpiredMode: LoginExpiredMode) => void
+  setAccessMode: (accessMode: AccessMode) => void
   reset: () => void
 }
 
@@ -67,6 +72,7 @@ export const useAppPreferenceStore = create<AppPreferenceState>()(
       ) => set({ enableStickyPreferencesNavigationBar }),
       setAuthPageLayout: (authPageLayout) => set({ authPageLayout }),
       setLoginExpiredMode: (loginExpiredMode) => set({ loginExpiredMode }),
+      setAccessMode: (accessMode) => set({ accessMode }),
       reset: () => set({ ...DEFAULT_APP_PREFERENCES }),
     }),
     { name: APP_PREFERENCE_STORAGE_KEY }

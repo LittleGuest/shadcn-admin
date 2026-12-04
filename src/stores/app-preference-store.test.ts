@@ -20,6 +20,14 @@ describe('useAppPreferenceStore', () => {
       useAppPreferenceStore.getState().enableStickyPreferencesNavigationBar
     ).toBe(true)
     expect(useAppPreferenceStore.getState().authPageLayout).toBe('panel-right')
+    expect(useAppPreferenceStore.getState().loginExpiredMode).toBe('page')
+    expect(useAppPreferenceStore.getState().accessMode).toBe('frontend')
+  })
+
+  it('updates the access mode preference', () => {
+    useAppPreferenceStore.getState().setAccessMode('mixed')
+
+    expect(useAppPreferenceStore.getState().accessMode).toBe('mixed')
   })
 
   it('updates the dynamic title preference', () => {
@@ -41,9 +49,9 @@ describe('useAppPreferenceStore', () => {
   })
 
   it('updates the sticky preferences navigation bar preference', () => {
-    useAppPreferenceStore.getState().setEnableStickyPreferencesNavigationBar(
-      false
-    )
+    useAppPreferenceStore
+      .getState()
+      .setEnableStickyPreferencesNavigationBar(false)
 
     expect(
       useAppPreferenceStore.getState().enableStickyPreferencesNavigationBar
@@ -54,9 +62,9 @@ describe('useAppPreferenceStore', () => {
     useAppPreferenceStore.getState().setDynamicTitle(false)
     useAppPreferenceStore.getState().setEnableCheckUpdates(false)
     useAppPreferenceStore.getState().setEnableCopyPreferences(false)
-    useAppPreferenceStore.getState().setEnableStickyPreferencesNavigationBar(
-      false
-    )
+    useAppPreferenceStore
+      .getState()
+      .setEnableStickyPreferencesNavigationBar(false)
     useAppPreferenceStore.getState().setAuthPageLayout('panel-center')
 
     useAppPreferenceStore.getState().reset()

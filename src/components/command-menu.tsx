@@ -294,8 +294,12 @@ export function CommandMenu() {
                       active && 'bg-primary text-primary-foreground'
                     )}
                     onClick={() => selectEntry(entry)}
-                    onMouseEnter={() => {
+                    // Follow the pointer only when it really moves: a layout
+                    // shift under a resting cursor must not steal the keyboard
+                    // selection.
+                    onMouseMove={() => {
                       if (keyboardNavigating.current) return
+                      if (activeIndex === index) return
                       setActiveIndex(index)
                     }}
                   >

@@ -979,6 +979,31 @@ describe('ConfigDrawer (integration)', () => {
     })
   })
 
+  describe('access mode preference', () => {
+    it('switches between frontend and mixed and resets to the default', async () => {
+      const screen = await renderConfigDrawer()
+      await openDrawer(screen)
+      await openTab(screen, 'General')
+
+      // vben defaults `app.accessMode` to `frontend`.
+      expect(useAppPreferenceStore.getState().accessMode).toBe('frontend')
+
+      await userEvent.click(screen.getByRole('button', { name: /^mixed$/i }))
+      await vi.waitFor(() =>
+        expect(useAppPreferenceStore.getState().accessMode).toBe('mixed')
+      )
+
+      await userEvent.click(
+        screen.getByRole('button', {
+          name: /reset access control mode to default/i,
+        })
+      )
+      await vi.waitFor(() =>
+        expect(useAppPreferenceStore.getState().accessMode).toBe('frontend')
+      )
+    })
+  })
+
   describe('login expired mode preference', () => {
     it('switches between page and modal and resets to the default', async () => {
       const screen = await renderConfigDrawer()

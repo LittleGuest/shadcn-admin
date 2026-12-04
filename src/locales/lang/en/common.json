@@ -315,6 +315,15 @@
         "radioAria": "Select the login expiry mode",
         "resetAria": "Reset login expiry mode to default"
       },
+      "accessMode": {
+        "title": "Access Control",
+        "description": "Frontend mode filters menus and routes by role only; mixed mode also checks the account's permission codes.",
+        "label": "Access control mode",
+        "frontend": "Frontend",
+        "mixed": "Mixed",
+        "radioAria": "Select the access control mode",
+        "resetAria": "Reset access control mode to default"
+      },
       "footer": {
         "title": "Footer",
         "description": "Show a footer below the page content.",

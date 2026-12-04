@@ -39,6 +39,11 @@ type BaseNavItem = {
    */
   roles?: Role[]
   /**
+   * Permission code required in `mixed` access mode. The code comes from the
+   * backend in vben; here it is derived from the signed-in roles.
+   */
+  code?: string
+  /**
    * vben's `meta.iframeSrc`: the menu renders an embedded page instead of an
    * in-app route, and the tabbar keeps one iframe alive per open tab.
    */
@@ -63,6 +68,8 @@ type NavGroup = {
   title: string
   /** Roles allowed to see the whole group. Omitted means every role. */
   roles?: Role[]
+  /** Permission code required in `mixed` access mode. */
+  code?: string
   items: NavItem[]
 }
 

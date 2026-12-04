@@ -453,6 +453,7 @@ export function ConfigDrawer({
                 <WatermarkConfig />
                 <CheckUpdatesConfig />
                 <CopyPreferencesConfig />
+                <AccessModeConfig />
                 <LoginExpiredConfig />
                 <AnimationConfig />
               </TabsContent>
@@ -2673,6 +2674,56 @@ function CopyPreferencesConfig() {
       </div>
       <div id='copy-preferences-description' className='sr-only'>
         {t('common.settings.copyPreferencesToggle.description')}
+      </div>
+    </div>
+  )
+}
+
+function AccessModeConfig() {
+  const accessMode = useAppPreferenceStore((state) => state.accessMode)
+  const setAccessMode = useAppPreferenceStore((state) => state.setAccessMode)
+  const { t } = useTranslation()
+
+  const modes = [
+    {
+      value: 'frontend',
+      label: t('common.settings.accessMode.frontend'),
+    },
+    {
+      value: 'mixed',
+      label: t('common.settings.accessMode.mixed'),
+    },
+  ] as const
+
+  return (
+    <div>
+      <SectionTitle
+        title={t('common.settings.accessMode.title')}
+        showReset={accessMode !== DEFAULT_APP_PREFERENCES.accessMode}
+        onReset={() => setAccessMode(DEFAULT_APP_PREFERENCES.accessMode)}
+        resetAriaLabel={t('common.settings.accessMode.resetAria')}
+      />
+      <div
+        role='group'
+        aria-label={t('common.settings.accessMode.title')}
+        aria-describedby='access-mode-description'
+        className='flex w-full max-w-md flex-col'
+      >
+        <ToggleRow label={t('common.settings.accessMode.label')}>
+          {modes.map((option) => (
+            <ToggleButton
+              key={option.value}
+              active={accessMode === option.value}
+              onClick={() => setAccessMode(option.value)}
+              ariaLabel={option.label}
+            >
+              {option.label}
+            </ToggleButton>
+          ))}
+        </ToggleRow>
+      </div>
+      <div id='access-mode-description' className='sr-only'>
+        {t('common.settings.accessMode.description')}
       </div>
     </div>
   )

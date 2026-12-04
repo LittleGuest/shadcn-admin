@@ -9,6 +9,26 @@ export const ROLES = ['super', 'admin', 'user'] as const
 
 export type Role = (typeof ROLES)[number]
 
+/**
+ * vben's `app.accessMode`. `frontend` decides everything from the local route
+ * table and the signed-in roles; `mixed` additionally requires the permission
+ * codes the backend would hand out. (`backend`, where the API owns the menu,
+ * needs a real server and is out of scope for this demo.)
+ */
+export type AccessMode = 'frontend' | 'mixed'
+
+/**
+ * Demo permission codes. The values mirror vben's
+ * `apps/backend-mock/utils/mock-data.ts` (`MOCK_CODES`), where `super` and
+ * `admin` deliberately receive different code sets — the point of fine-grained
+ * control is that roles and codes are not the same thing.
+ */
+export const ACCESS_CODES_BY_ROLE: Record<Role, readonly string[]> = {
+  super: ['AC_100100', 'AC_100110', 'AC_100120', 'AC_100010'],
+  admin: ['AC_100010', 'AC_100020', 'AC_100030'],
+  user: ['AC_1000001', 'AC_1000002'],
+}
+
 export function isRole(value: string): value is Role {
   return (ROLES as readonly string[]).includes(value)
 }
@@ -26,6 +46,30 @@ export function hasRole(
 }
 
 /**
+ * vben's `hasAccessByCodes`: the user needs at least one of the required codes.
+ * An empty requirement means the resource is public.
+ */
+export function hasCode(
+  required: string | readonly string[] | undefined,
+  granted: readonly string[]
+): boolean {
+  if (!required) return true
+  const list = typeof required === 'string' ? [required] : required
+  if (!list.length) return true
+  return list.some((code) => granted.includes(code))
+}
+
+/** Permission codes handed to an account, derived from its roles (mock API). */
+export function codesForRoles(roles: readonly string[]): string[] {
+  const codes = new Set<string>()
+  for (const role of roles) {
+    if (!isRole(role)) continue
+    for (const code of ACCESS_CODES_BY_ROLE[role]) codes.add(code)
+  }
+  return [...codes]
+}
+
+/**
  * Demo credential mapping: the mailbox prefix decides the role so the access
  * control can be exercised without a backend.
  */
@@ -36,14 +80,38 @@ export function rolesForAccount(email: string): Role[] {
   return ['user']
 }
 
-function filterItems(items: NavItem[], granted: readonly string[]): NavItem[] {
+export type AccessContext = {
+  /** Permission codes granted to the signed-in account. */
+  codes?: readonly string[]
+  /** When `mixed`, entries with a `code` also need that code. */
+  mode?: AccessMode
+}
+
+function passesAccess(
+  roles: readonly Role[] | undefined,
+  code: string | undefined,
+  granted: readonly string[],
+  context: AccessContext
+): boolean {
+  if (!hasRole(roles, granted)) return false
+  if (context.mode === 'mixed' && !hasCode(code, context.codes ?? [])) {
+    return false
+  }
+  return true
+}
+
+function filterItems(
+  items: NavItem[],
+  granted: readonly string[],
+  context: AccessContext
+): NavItem[] {
   const visible: NavItem[] = []
 
   for (const item of items) {
-    if (!hasRole(item.roles, granted)) continue
+    if (!passesAccess(item.roles, item.code, granted, context)) continue
 
     if ('items' in item && item.items?.length) {
-      const children = filterItems(item.items as NavItem[], granted)
+      const children = filterItems(item.items as NavItem[], granted, context)
       // A parent without visible children disappears, like vben's access
       // filter dropping empty menu branches.
       if (!children.length) continue
@@ -57,16 +125,17 @@ function filterItems(items: NavItem[], granted: readonly string[]): NavItem[] {
   return visible
 }
 
-/** Drop the entries the signed-in roles may not see (vben's `accessMenus`). */
+/** Drop the entries the signed-in account may not see (vben's `accessMenus`). */
 export function filterNavGroups(
   groups: NavGroup[],
-  granted: readonly string[]
+  granted: readonly string[],
+  context: AccessContext = {}
 ): NavGroup[] {
   const visible: NavGroup[] = []
 
   for (const group of groups) {
-    if (!hasRole(group.roles, granted)) continue
-    const items = filterItems(group.items, granted)
+    if (!passesAccess(group.roles, group.code, granted, context)) continue
+    const items = filterItems(group.items, granted, context)
     if (!items.length) continue
     visible.push({ ...group, items })
   }
@@ -78,6 +147,7 @@ type PathRequirement = {
   /** Length of the matched url, used to keep the most specific entry. */
   length: number
   roles: Role[] | undefined
+  code: string | undefined
 }
 
 function mergeRoles(
@@ -101,15 +171,23 @@ function matchesPath(url: string, pathname: string): boolean {
 function findRequirement(
   items: NavItem[],
   pathname: string,
-  inherited: Role[] | undefined
+  inheritedRoles: Role[] | undefined,
+  inheritedCode: string | undefined
 ): PathRequirement | undefined {
   let best: PathRequirement | undefined
 
   for (const item of items) {
-    const roles = mergeRoles(inherited, item.roles)
+    const roles = mergeRoles(inheritedRoles, item.roles)
+    // A child inherits its parent's code when it does not declare its own.
+    const code = item.code ?? inheritedCode
 
     if ('items' in item && item.items?.length) {
-      const nested = findRequirement(item.items as NavItem[], pathname, roles)
+      const nested = findRequirement(
+        item.items as NavItem[],
+        pathname,
+        roles,
+        code
+      )
       if (nested && (!best || nested.length > best.length)) best = nested
       continue
     }
@@ -117,7 +195,7 @@ function findRequirement(
     const url = 'url' in item ? item.url : undefined
     if (typeof url !== 'string' || !matchesPath(url, pathname)) continue
     if (!best || url.length > best.length) {
-      best = { length: url.length, roles }
+      best = { length: url.length, roles, code }
     }
   }
 
@@ -125,31 +203,45 @@ function findRequirement(
 }
 
 /**
- * Roles required to open `pathname`, resolved from the navigation tree the same
- * way vben resolves `meta.authority` for the matched route. Pages outside the
- * menu (profile, embedded docs, auth flows) are open to every signed-in user.
+ * Access required by `pathname`, resolved from the navigation tree the same way
+ * vben resolves `meta.authority` for the matched route. Pages outside the menu
+ * (profile, embedded docs, auth flows) are open to every signed-in user.
  */
-export function requiredRolesForPath(
+export function requiredAccessForPath(
   groups: NavGroup[],
   pathname: string
-): Role[] | undefined {
+): { roles?: Role[]; code?: string } {
   let best: PathRequirement | undefined
 
   for (const group of groups) {
     const roles = mergeRoles(undefined, group.roles)
-    const found = findRequirement(group.items, pathname, roles)
+    const found = findRequirement(
+      group.items,
+      pathname,
+      roles,
+      group.code ?? undefined
+    )
     if (found && (!best || found.length > best.length)) best = found
   }
 
-  return best?.roles
+  return { roles: best?.roles, code: best?.code }
+}
+
+export function requiredRolesForPath(
+  groups: NavGroup[],
+  pathname: string
+): Role[] | undefined {
+  return requiredAccessForPath(groups, pathname).roles
 }
 
 export function canAccessPath(
   groups: NavGroup[],
   pathname: string,
-  granted: readonly string[]
+  granted: readonly string[],
+  context: AccessContext = {}
 ): boolean {
-  return hasRole(requiredRolesForPath(groups, pathname), granted)
+  const required = requiredAccessForPath(groups, pathname)
+  return passesAccess(required.roles, required.code, granted, context)
 }
 
 export type GuardRedirect =
@@ -163,12 +255,16 @@ export type GuardRedirect =
 export function resolveGuardRedirect({
   accessToken,
   roles,
+  codes,
+  accessMode,
   pathname,
   href,
   groups,
 }: {
   accessToken: string
   roles: readonly string[] | undefined
+  codes?: readonly string[]
+  accessMode?: AccessMode
   pathname: string
   href: string
   groups?: NavGroup[]
@@ -177,7 +273,12 @@ export function resolveGuardRedirect({
     return { to: '/sign-in', search: { redirect: href } }
   }
 
-  if (!canAccessPath(groups ?? [], pathname, roles)) {
+  if (
+    !canAccessPath(groups ?? [], pathname, roles, {
+      codes,
+      mode: accessMode,
+    })
+  ) {
     return { to: '/403' }
   }
 

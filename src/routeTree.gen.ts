@@ -46,6 +46,7 @@ import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_a
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
 import { Route as AuthenticatedDemosAntDesignRouteImport } from './routes/_authenticated/demos/ant-design'
+import { Route as AuthenticatedDemosAccessRouteImport } from './routes/_authenticated/demos/access'
 
 const ClerkRouteRoute = ClerkRouteRouteImport.update({
   id: '/clerk',
@@ -239,6 +240,12 @@ const AuthenticatedDemosAntDesignRoute =
     path: '/demos/ant-design',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDemosAccessRoute =
+  AuthenticatedDemosAccessRouteImport.update({
+    id: '/demos/access',
+    path: '/demos/access',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -260,6 +267,7 @@ export interface FileRoutesByFullPath {
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/workspace': typeof AuthenticatedWorkspaceRoute
+  '/demos/access': typeof AuthenticatedDemosAccessRoute
   '/demos/ant-design': typeof AuthenticatedDemosAntDesignRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
@@ -295,6 +303,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/workspace': typeof AuthenticatedWorkspaceRoute
   '/': typeof AuthenticatedIndexRoute
+  '/demos/access': typeof AuthenticatedDemosAccessRoute
   '/demos/ant-design': typeof AuthenticatedDemosAntDesignRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
@@ -335,6 +344,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/workspace': typeof AuthenticatedWorkspaceRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/demos/access': typeof AuthenticatedDemosAccessRoute
   '/_authenticated/demos/ant-design': typeof AuthenticatedDemosAntDesignRoute
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
@@ -373,6 +383,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/profile'
     | '/workspace'
+    | '/demos/access'
     | '/demos/ant-design'
     | '/errors/$error'
     | '/settings/account'
@@ -408,6 +419,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/workspace'
     | '/'
+    | '/demos/access'
     | '/demos/ant-design'
     | '/errors/$error'
     | '/settings/account'
@@ -447,6 +459,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/workspace'
     | '/_authenticated/'
+    | '/_authenticated/demos/access'
     | '/_authenticated/demos/ant-design'
     | '/_authenticated/errors/$error'
     | '/_authenticated/settings/account'
@@ -742,6 +755,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDemosAntDesignRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/demos/access': {
+      id: '/_authenticated/demos/access'
+      path: '/demos/access'
+      fullPath: '/demos/access'
+      preLoaderRoute: typeof AuthenticatedDemosAccessRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -775,6 +795,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedWorkspaceRoute: typeof AuthenticatedWorkspaceRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedDemosAccessRoute: typeof AuthenticatedDemosAccessRoute
   AuthenticatedDemosAntDesignRoute: typeof AuthenticatedDemosAntDesignRoute
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
   AuthenticatedVbenAdminDocumentRoute: typeof AuthenticatedVbenAdminDocumentRoute
@@ -791,6 +812,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedWorkspaceRoute: AuthenticatedWorkspaceRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedDemosAccessRoute: AuthenticatedDemosAccessRoute,
   AuthenticatedDemosAntDesignRoute: AuthenticatedDemosAntDesignRoute,
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,
   AuthenticatedVbenAdminDocumentRoute: AuthenticatedVbenAdminDocumentRoute,

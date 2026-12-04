@@ -191,6 +191,14 @@ export const sidebarData: SidebarData = {
       title: 'nav.groups.other',
       items: [
         {
+          title: 'nav.items.accessDemo',
+          url: '/demos/access',
+          icon: ShieldCheck,
+          // Only reachable with this code in `mixed` access mode; `frontend`
+          // mode ignores codes and shows it to every signed-in role.
+          code: 'AC_100100',
+        },
+        {
           title: 'nav.items.settings',
           icon: Settings,
           roles: ['super'],

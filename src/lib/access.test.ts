@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { sidebarData } from '@/components/layout/data/sidebar-data'
 import type { NavGroup } from '@/components/layout/types'
 import {
+  ACCESS_CODES_BY_ROLE,
   canAccessPath,
+  codesForRoles,
   filterNavGroups,
+  hasCode,
   hasRole,
+  requiredAccessForPath,
   requiredRolesForPath,
   resolveGuardRedirect,
   rolesForAccount,
@@ -42,6 +46,26 @@ describe('hasRole', () => {
   it('needs at least one of the listed roles', () => {
     expect(hasRole(['admin', 'super'], ['admin'])).toBe(true)
     expect(hasRole(['admin', 'super'], ['user'])).toBe(false)
+  })
+})
+
+describe('permission codes', () => {
+  it('derives the mock codes from the roles', () => {
+    expect(codesForRoles(['super'])).toEqual(ACCESS_CODES_BY_ROLE.super)
+    expect(codesForRoles(['admin'])).toEqual(ACCESS_CODES_BY_ROLE.admin)
+    // Unknown roles contribute nothing, duplicates are dropped.
+    expect(codesForRoles(['user', 'guest', 'user'])).toEqual(
+      ACCESS_CODES_BY_ROLE.user
+    )
+  })
+
+  it('checks codes like vben hasAccessByCodes', () => {
+    expect(hasCode('AC_100010', ACCESS_CODES_BY_ROLE.admin)).toBe(true)
+    expect(hasCode('AC_100100', ACCESS_CODES_BY_ROLE.admin)).toBe(false)
+    expect(hasCode(['AC_9', 'AC_100020'], ACCESS_CODES_BY_ROLE.admin)).toBe(
+      true
+    )
+    expect(hasCode(undefined, [])).toBe(true)
   })
 })
 
@@ -131,6 +155,59 @@ describe('canAccessPath', () => {
   })
 })
 
+describe('mixed access mode', () => {
+  const tree: NavGroup[] = [
+    {
+      title: 'root',
+      items: [
+        { title: 'plain', url: '/plain' },
+        { title: 'coded', url: '/coded', code: 'AC_100100' },
+      ],
+    },
+  ]
+
+  const visibleUrls = (role: string[], mode: 'frontend' | 'mixed') =>
+    filterNavGroups(tree, role, {
+      codes: codesForRoles(role),
+      mode,
+    }).flatMap((group) =>
+      group.items.map((item) => ('url' in item ? item.url : ''))
+    )
+
+  it('ignores codes in frontend mode', () => {
+    expect(visibleUrls(['admin'], 'frontend')).toContain('/coded')
+  })
+
+  it('drops coded entries the account has no code for in mixed mode', () => {
+    // `super` holds AC_100100, `admin` does not.
+    expect(visibleUrls(['super'], 'mixed')).toContain('/coded')
+    expect(visibleUrls(['admin'], 'mixed')).not.toContain('/coded')
+    expect(visibleUrls(['admin'], 'mixed')).toContain('/plain')
+  })
+
+  it('requires the code on the matched route in mixed mode', () => {
+    expect(
+      canAccessPath(tree, '/coded', ['admin'], {
+        mode: 'mixed',
+        codes: codesForRoles(['admin']),
+      })
+    ).toBe(false)
+    expect(
+      canAccessPath(tree, '/coded', ['super'], {
+        mode: 'mixed',
+        codes: codesForRoles(['super']),
+      })
+    ).toBe(true)
+    expect(canAccessPath(tree, '/coded', ['admin'])).toBe(true)
+  })
+
+  it('exposes the code of the access demo menu entry', () => {
+    expect(requiredAccessForPath(groups, '/demos/access').code).toBe(
+      'AC_100100'
+    )
+  })
+})
+
 describe('resolveGuardRedirect', () => {
   const base = {
     pathname: '/dashboard',
@@ -180,5 +257,31 @@ describe('resolveGuardRedirect', () => {
         roles: ['user'],
       })
     ).toEqual({ to: '/403' })
+  })
+
+  it('redirects to 403 when mixed mode lacks the route code', () => {
+    expect(
+      resolveGuardRedirect({
+        ...base,
+        pathname: '/demos/access',
+        href: 'http://localhost:5173/demos/access',
+        accessToken: 'token',
+        roles: ['admin'],
+        codes: codesForRoles(['admin']),
+        accessMode: 'mixed',
+      })
+    ).toEqual({ to: '/403' })
+
+    expect(
+      resolveGuardRedirect({
+        ...base,
+        pathname: '/demos/access',
+        href: 'http://localhost:5173/demos/access',
+        accessToken: 'token',
+        roles: ['super'],
+        codes: codesForRoles(['super']),
+        accessMode: 'mixed',
+      })
+    ).toBeUndefined()
   })
 })

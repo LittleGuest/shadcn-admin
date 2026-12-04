@@ -25,6 +25,39 @@
       "warning": "How many roads must a man walk down",
       "success": "Cause you walked hand in hand With another man in my place"
     },
-    "notification": "Say something"
+    "notification": "Say something",
+    "access": {
+      "title": "Access Control",
+      "description": "Roles gate menus and routes; permission codes gate finer-grained actions such as buttons.",
+      "identity": {
+        "title": "Current identity",
+        "description": "The roles of the signed-in account and the codes those roles carry.",
+        "roles": "Roles",
+        "codes": "Codes",
+        "mode": "Access control mode",
+        "toggle": "Switch to {{mode}}"
+      },
+      "buttons": {
+        "title": "Button permissions (codes)",
+        "description": "These buttons are gated by vben's AccessControl on permission codes; a missing code renders a disabled state.",
+        "invite": "Invite user",
+        "add": "Add user",
+        "export": "Export users",
+        "denied": "{{label}} (no {{code}})"
+      },
+      "roles": {
+        "title": "Role permissions",
+        "description": "AccessControl with type=\"role\" checks the signed-in roles directly.",
+        "allowed": "Visible to super / admin",
+        "denied": "Hidden for the current role",
+        "superOnly": "Visible to super only",
+        "superDenied": "Accounts without super do not see this row"
+      },
+      "menu": {
+        "title": "Menus follow the mode",
+        "description": "This page carries the permission code AC_100100 in the navigation.",
+        "count": "Visible menu entries: {{count}}. In mixed mode an account without AC_100100 neither sees this entry nor can open the page (403)."
+      }
+    }
   }
 }
