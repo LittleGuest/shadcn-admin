@@ -70,10 +70,6 @@ import {
   useWidgetPreferenceStore,
 } from '@/stores/widget-preference-store'
 import {
-  buildPreferencesSnapshot,
-  type PreferenceContextValues,
-} from '@/lib/preferences-snapshot'
-import {
   hasAutoActivateChildLayout,
   hasBreadcrumbLayout,
   hasSidebarLayout,
@@ -83,6 +79,10 @@ import {
   isHeaderNavLayout,
   isMixedNavLayout,
 } from '@/lib/layout-presets'
+import {
+  buildPreferencesSnapshot,
+  type PreferenceContextValues,
+} from '@/lib/preferences-snapshot'
 import {
   DEFAULT_CUSTOM_COLOR,
   DEFAULT_FONT_SIZE,
@@ -453,6 +453,7 @@ export function ConfigDrawer({
                 <WatermarkConfig />
                 <CheckUpdatesConfig />
                 <CopyPreferencesConfig />
+                <LoginExpiredConfig />
                 <AnimationConfig />
               </TabsContent>
             </div>
@@ -2677,6 +2678,64 @@ function CopyPreferencesConfig() {
   )
 }
 
+function LoginExpiredConfig() {
+  const loginExpiredMode = useAppPreferenceStore(
+    (state) => state.loginExpiredMode
+  )
+  const setLoginExpiredMode = useAppPreferenceStore(
+    (state) => state.setLoginExpiredMode
+  )
+  const { t } = useTranslation()
+
+  const modes = [
+    {
+      value: 'page',
+      label: t('common.settings.loginExpiredMode.page'),
+    },
+    {
+      value: 'modal',
+      label: t('common.settings.loginExpiredMode.modal'),
+    },
+  ] as const
+
+  return (
+    <div>
+      <SectionTitle
+        title={t('common.settings.loginExpiredMode.title')}
+        showReset={
+          loginExpiredMode !== DEFAULT_APP_PREFERENCES.loginExpiredMode
+        }
+        onReset={() =>
+          setLoginExpiredMode(DEFAULT_APP_PREFERENCES.loginExpiredMode)
+        }
+        resetAriaLabel={t('common.settings.loginExpiredMode.resetAria')}
+      />
+      <div
+        role='group'
+        aria-label={t('common.settings.loginExpiredMode.title')}
+        aria-describedby='login-expired-mode-description'
+        className='flex w-full max-w-md flex-col'
+      >
+        <ToggleRow label={t('common.settings.loginExpiredMode.label')}>
+          {modes.map((option) => (
+            <ToggleButton
+              key={option.value}
+              active={loginExpiredMode === option.value}
+              onClick={() => setLoginExpiredMode(option.value)}
+              ariaLabel={option.label}
+            >
+              {option.label}
+            </ToggleButton>
+          ))}
+        </ToggleRow>
+      </div>
+      <div id='login-expired-mode-description' className='sr-only'>
+        {t('common.settings.loginExpiredMode.description')}
+      </div>
+    </div>
+  )
+}
+
 function FooterConfig() {
   const {
     defaultFooterEnabled,
@@ -3023,7 +3082,7 @@ function WidgetConfig() {
                   onPointerCancel={() => setDragEnabledKey(null)}
                 />
                 <div className='my-1 flex w-full min-w-0 items-center justify-between gap-2 rounded-md px-2 py-1'>
-                  <span className='min-w-0 text-sm truncate'>{label}</span>
+                  <span className='min-w-0 truncate text-sm'>{label}</span>
                   <WidgetPositionSelect
                     name={label}
                     value={position[key]}
@@ -3043,9 +3102,13 @@ function WidgetConfig() {
             {hiddenKeys.map((key) => {
               const label = t(WIDGET_LABELS[key])
               return (
-                <div key={key} data-key={key} className='flex items-center rounded-md'>
+                <div
+                  key={key}
+                  data-key={key}
+                  className='flex items-center rounded-md'
+                >
                   <div className='my-1 flex w-full min-w-0 items-center justify-between gap-2 rounded-md px-2 py-1'>
-                    <span className='min-w-0 text-sm truncate text-muted-foreground line-through decoration-dotted'>
+                    <span className='min-w-0 truncate text-sm text-muted-foreground line-through decoration-dotted'>
                       {label}
                     </span>
                     <WidgetPositionSelect

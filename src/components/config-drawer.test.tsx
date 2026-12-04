@@ -443,7 +443,9 @@ describe('ConfigDrawer (integration)', () => {
         document.querySelector('[role="radio"][aria-label^="Select floating"]')
       ).toBeNull()
       expect(
-        document.querySelector('[role="radio"][aria-label^="Select full layout"]')
+        document.querySelector(
+          '[role="radio"][aria-label^="Select full layout"]'
+        )
       ).toBeNull()
     })
   })
@@ -887,7 +889,6 @@ describe('ConfigDrawer (integration)', () => {
       )
       await vi.waitFor(() => expect(getCookie('vite-ui-theme')).toBe('system'))
     })
-
   })
 
   describe('breadcrumb preference', () => {
@@ -974,6 +975,31 @@ describe('ConfigDrawer (integration)', () => {
       )
       await vi.waitFor(() =>
         expect(useAppPreferenceStore.getState().enableCheckUpdates).toBe(true)
+      )
+    })
+  })
+
+  describe('login expired mode preference', () => {
+    it('switches between page and modal and resets to the default', async () => {
+      const screen = await renderConfigDrawer()
+      await openDrawer(screen)
+      await openTab(screen, 'General')
+
+      // vben defaults `app.loginExpiredMode` to `page`.
+      expect(useAppPreferenceStore.getState().loginExpiredMode).toBe('page')
+
+      await userEvent.click(screen.getByRole('button', { name: /^modal$/i }))
+      await vi.waitFor(() =>
+        expect(useAppPreferenceStore.getState().loginExpiredMode).toBe('modal')
+      )
+
+      await userEvent.click(
+        screen.getByRole('button', {
+          name: /reset login expiry mode to default/i,
+        })
+      )
+      await vi.waitFor(() =>
+        expect(useAppPreferenceStore.getState().loginExpiredMode).toBe('page')
       )
     })
   })
@@ -1578,7 +1604,9 @@ describe('ConfigDrawer widget preference', () => {
       .element(screen.getByRole('combobox', { name: /^search$/i }))
       .toBeInTheDocument()
     // Hidden group is not rendered while every widget is visible.
-    expect(document.querySelector('[data-slot="widget-hidden-list"]')).toBeNull()
+    expect(
+      document.querySelector('[data-slot="widget-hidden-list"]')
+    ).toBeNull()
   })
 
   it('moves a widget into the hidden group and appends it to the order', async () => {
@@ -1650,8 +1678,8 @@ describe('ConfigDrawer vben block parity', () => {
     // the preset SVGs instead of inheriting the current colour.
     const art = document.querySelector('[data-name="icon-layout-header-nav"]')
     expect(art).not.toBeNull()
-    const fills = Array.from(art?.querySelectorAll('[fill]') ?? []).map(
-      (el) => el.getAttribute('fill')
+    const fills = Array.from(art?.querySelectorAll('[fill]') ?? []).map((el) =>
+      el.getAttribute('fill')
     )
     expect(fills).toContain('#e5e5e5')
     expect(fills).toContain('var(--primary)')
@@ -1716,9 +1744,7 @@ describe('ConfigDrawer vben block parity', () => {
     const radioNames = Array.from(
       document.querySelectorAll('[role="radio"]')
     ).map((el) => el.getAttribute('aria-label') ?? el.textContent ?? '')
-    expect(
-      radioNames.some((n) => /right to left/i.test(n))
-    ).toBe(false)
+    expect(radioNames.some((n) => /right to left/i.test(n))).toBe(false)
     expect(document.querySelector('[data-name="icon-dir-ltr"]')).toBeNull()
   })
 })

@@ -306,6 +306,15 @@
         "contentPlaceholder": "Enter watermark content",
         "resetAria": "Reset watermark to default"
       },
+      "loginExpiredMode": {
+        "title": "Login Expiry",
+        "description": "Choose whether an expired session opens the login page or asks to log in again in a dialog.",
+        "label": "Login expiry mode",
+        "page": "Page",
+        "modal": "Modal",
+        "radioAria": "Select the login expiry mode",
+        "resetAria": "Reset login expiry mode to default"
+      },
       "footer": {
         "title": "Footer",
         "description": "Show a footer below the page content.",
@@ -430,6 +439,15 @@
       "setTimezone": "Set Timezone",
       "setSuccess": "Timezone set successfully",
       "confirm": "Confirm"
+    },
+    "loginExpired": {
+      "title": "Please Log In Again",
+      "subtitle": "Your login session has expired. Please log in again to continue.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Log in",
+      "backToLogin": "Sign out",
+      "success": "Session refreshed"
     },
     "lockScreen": {
       "title": "Lock screen",

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useLocation } from '@tanstack/react-router'
 import { useMixedNavStore } from '@/stores/mixed-nav-store'
 import { getGroupDefaultUrl, isGroupActive } from '@/lib/nav-active'
-import { sidebarData } from '@/components/layout/data/sidebar-data'
+import { useNavGroups } from './use-nav-groups'
 
 /**
  * Root menu selection for the `mixed-nav` layout: the header renders the
@@ -10,6 +10,7 @@ import { sidebarData } from '@/components/layout/data/sidebar-data'
  */
 export function useMixedNav() {
   const pathname = useLocation({ select: (location) => location.pathname })
+  const groups = useNavGroups()
   const selectedGroupTitle = useMixedNavStore(
     (state) => state.selectedGroupTitle
   )
@@ -20,9 +21,7 @@ export function useMixedNav() {
   )
   const rememberGroupPath = useMixedNavStore((state) => state.rememberGroupPath)
 
-  const pathGroup = sidebarData.navGroups.find((group) =>
-    isGroupActive(pathname, group)
-  )
+  const pathGroup = groups.find((group) => isGroupActive(pathname, group))
 
   // Remember the last route visited under each root group so that
   // `sidebar.autoActivateChild` can restore it, mirroring vben's `defaultSubMap`.
@@ -38,24 +37,22 @@ export function useMixedNav() {
       : pathGroup?.title
 
   const activeGroup =
-    sidebarData.navGroups.find((group) => group.title === activeTitle) ??
+    groups.find((group) => group.title === activeTitle) ??
     pathGroup ??
-    sidebarData.navGroups[0]
+    groups[0]
 
   /**
    * Route to open when a root menu is selected with `autoActivateChild`:
    * the last visited route of that group, otherwise its first link.
    */
   const resolveGroupTarget = (groupTitle: string) => {
-    const group = sidebarData.navGroups.find(
-      (item) => item.title === groupTitle
-    )
+    const group = groups.find((item) => item.title === groupTitle)
     if (!group) return undefined
     return lastVisitedByGroup[groupTitle] ?? getGroupDefaultUrl(group)
   }
 
   return {
-    groups: sidebarData.navGroups,
+    groups,
     activeGroup,
     selectGroup: (groupTitle: string) => selectGroup(groupTitle, pathname),
     resolveGroupTarget,

@@ -9,9 +9,10 @@ import {
   useEffectiveLayoutType,
   useLayout,
 } from '@/context/layout-provider'
+import { NavMenuProvider } from '@/context/nav-menu-provider'
 import { useHeaderMixedNav } from '@/hooks/use-header-mixed-nav'
 import { useMixedNav } from '@/hooks/use-mixed-nav'
-import { NavMenuProvider } from '@/context/nav-menu-provider'
+import { useNavGroups } from '@/hooks/use-nav-groups'
 import { Button } from '@/components/ui/button'
 import {
   Sidebar,
@@ -31,7 +32,13 @@ import { type Team } from './types'
  * a square brand icon plus a single-line bold title, icon-only while
  * collapsed (`gap-2 px-3` / collapsed `w-full p-0 justify-center`).
  */
-function SidebarLogo({ team, collapsed = false }: { collapsed?: boolean; team?: Team }) {
+function SidebarLogo({
+  team,
+  collapsed = false,
+}: {
+  collapsed?: boolean
+  team?: Team
+}) {
   const BrandLogo = team?.logo
 
   return (
@@ -42,7 +49,9 @@ function SidebarLogo({ team, collapsed = false }: { collapsed?: boolean; team?: 
         collapsed ? 'w-full justify-center' : 'justify-start gap-2 px-3'
       )}
     >
-      {BrandLogo && <BrandLogo className='size-8 shrink-0' aria-hidden='true' />}
+      {BrandLogo && (
+        <BrandLogo className='size-8 shrink-0' aria-hidden='true' />
+      )}
       {!collapsed && (
         <span className='truncate text-lg font-semibold text-nowrap text-foreground'>
           {team?.name}
@@ -294,6 +303,7 @@ export function AppSidebar({
   const layoutType = useEffectiveLayoutType()
   const mixedNav = useMixedNav()
   const headerMixedNav = useHeaderMixedNav()
+  const visibleGroups = useNavGroups()
   const { history } = useRouter()
   const { state, isMobile } = useSidebar()
   const semiDarkSidebar = useThemePreferenceStore(
@@ -328,7 +338,7 @@ export function AppSidebar({
             },
           ]
         : []
-      : sidebarData.navGroups
+      : visibleGroups
   const railEntries = isHeaderMixed
     ? headerMixedNav.railItems.map((item) => ({
         key: item.title,
@@ -336,7 +346,7 @@ export function AppSidebar({
         icon: item.icon ?? item.items?.find((sub) => sub.icon)?.icon,
         active: item.title === headerMixedNav.activeItem?.title,
       }))
-    : sidebarData.navGroups.map((group) => ({
+    : visibleGroups.map((group) => ({
         key: group.title,
         label: group.title,
         icon: group.items.find((item) => item.icon)?.icon,

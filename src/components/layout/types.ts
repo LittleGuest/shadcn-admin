@@ -1,4 +1,5 @@
 import { type LinkProps } from '@tanstack/react-router'
+import { type Role } from '@/lib/access'
 
 type User = {
   name: string
@@ -33,6 +34,11 @@ type BaseNavItem = {
   badgeVariants?: NavBadgeVariant
   icon?: React.ElementType
   /**
+   * Roles allowed to see this entry, mirroring vben's `meta.authority`.
+   * Omitted means every signed-in role can see it.
+   */
+  roles?: Role[]
+  /**
    * vben's `meta.iframeSrc`: the menu renders an embedded page instead of an
    * in-app route, and the tabbar keeps one iframe alive per open tab.
    */
@@ -55,6 +61,8 @@ type NavItem = NavCollapsible | NavLink
 
 type NavGroup = {
   title: string
+  /** Roles allowed to see the whole group. Omitted means every role. */
+  roles?: Role[]
   items: NavItem[]
 }
 

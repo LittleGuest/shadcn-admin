@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
 import { useAuthStore } from '@/stores/auth-store'
+import { rolesForAccount } from '@/lib/access'
 import { sleep, cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -67,11 +68,13 @@ export function UserAuthForm({
       success: () => {
         setIsLoading(false)
 
-        // Mock successful authentication with expiry computed at success time
+        // Mock successful authentication with expiry computed at success time.
+        // The mailbox prefix decides the demo role, so the access control can be
+        // exercised without a backend (super@… / admin@… / anything else).
         const mockUser = {
           accountNo: 'ACC001',
           email: data.email,
-          role: ['user'],
+          role: rolesForAccount(data.email),
           exp: Date.now() + 24 * 60 * 60 * 1000, // 24 hours from now
         }
 

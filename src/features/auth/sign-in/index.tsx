@@ -34,6 +34,9 @@ export function SignIn() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <p className='mb-3 text-xs leading-relaxed text-muted-foreground'>
+            {t('auth.signIn.demoAccounts')}
+          </p>
           <UserAuthForm redirectTo={redirect} />
         </CardContent>
         <CardFooter>

@@ -95,6 +95,7 @@ export const sidebarData: SidebarData = {
           title: 'nav.items.users',
           url: '/users',
           icon: Users,
+          roles: ['admin', 'super'],
         },
         {
           title: 'nav.items.securedByClerk',
@@ -192,6 +193,7 @@ export const sidebarData: SidebarData = {
         {
           title: 'nav.items.settings',
           icon: Settings,
+          roles: ['super'],
           items: [
             {
               title: 'nav.items.profile',
@@ -229,6 +231,10 @@ export const sidebarData: SidebarData = {
     },
     {
       title: 'nav.groups.demos',
+      // The demo area is reserved for the `super` role in this project's
+      // access-control example; vben resolves the same idea from
+      // `meta.authority` on each route.
+      roles: ['super'],
       items: [
         {
           title: 'nav.items.antDesign',

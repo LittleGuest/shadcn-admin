@@ -1,5 +1,7 @@
 import { clearCookies } from '@/test-utils/cookies'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getCookie } from '@/lib/cookies'
+import { decodeAuthUser } from './auth-store'
 
 async function importAuthStore() {
   const { useAuthStore } = await import('./auth-store')
@@ -10,7 +12,7 @@ const sampleUser = {
   accountNo: 'ACC-1',
   email: 'user@example.com',
   role: ['user'],
-  exp: 1_700_000_000,
+  exp: Date.now() + 60 * 60 * 1000,
 }
 
 describe('useAuthStore', () => {
@@ -55,6 +57,37 @@ describe('useAuthStore', () => {
     useAuthStore.getState().auth.setUser({ ...sampleUser })
 
     expect(useAuthStore.getState().auth.user).toEqual(sampleUser)
+  })
+
+  it('persists the signed-in user (and its roles) across a reload', async () => {
+    const useAuthStore = await importAuthStore()
+    useAuthStore.getState().auth.setUser({ ...sampleUser })
+
+    // The store is re-created from this cookie on the next page load, which is
+    // what keeps the roles after a refresh.
+    expect(decodeAuthUser(getCookie('auth_user'))).toEqual(sampleUser)
+  })
+
+  it('does not restore a user whose session already expired', async () => {
+    const raw = encodeURIComponent(
+      JSON.stringify({ ...sampleUser, exp: Date.now() - 1000 })
+    )
+
+    expect(decodeAuthUser(raw)).toBeNull()
+  })
+
+  it('ignores a malformed user cookie', () => {
+    expect(decodeAuthUser('not-json')).toBeNull()
+  })
+
+  it('tracks the session-expired flag', async () => {
+    const useAuthStore = await importAuthStore()
+
+    useAuthStore.getState().auth.markSessionExpired()
+    expect(useAuthStore.getState().auth.sessionExpired).toBe(true)
+
+    useAuthStore.getState().auth.resolveSessionExpired()
+    expect(useAuthStore.getState().auth.sessionExpired).toBe(false)
   })
 
   it('reset clears user and access token and drops persistence', async () => {

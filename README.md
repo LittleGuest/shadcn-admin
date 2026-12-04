@@ -50,6 +50,8 @@ vue-vben-admin 是一个成熟的 Vue 中后台框架，但 React 生态里缺�
 - 中英文双语（i18next），语言持久化并同步 `<html lang>`；
 - 全局搜索面板（搜索历史、上下键选择、回车跳转）、快捷键设置、通知、全屏、刷新、面包屑、用户下拉、锁屏与解锁；
 - 全局快捷键：`Alt + L` 锁屏、`Alt + Q` 退出登录，可在偏好设置中逐项开关；
+- 访问控制示例：`super` / `admin` / `user` 三种角色决定菜单可见项，路由守卫拦截未登录访问并记住目标地址，越权访问落到 403；
+- 登录过期处理：`app.loginExpiredMode` 支持 `page`（跳转登录页）与 `modal`（当前页弹出重新登录窗口），可在「通用」分区切换；
 - 登录 / 注册 / 忘记密码 / OTP / 二维码登录 / 验证码登录，5 个错误页；
 - 仪表盘、分析页、工作台、任务、应用、聊天、用户、个人设置、关于等示例页面；
 - 无障碍：跳转主内容、键盘导航、`aria-*` 标注、可见焦点环。
@@ -113,6 +115,8 @@ pnpm preview
 pnpm test:browser:install
 ```
 
+演示账号：密码任意 7 位以上即可登录，邮箱前缀决定角色 —— `super@…` 为超级管理员（全部菜单）、`admin@…` 为管理员（可见用户管理，不含「设置」与「示例」分组）、其他邮箱为普通用户。
+
 环境变量（可选）：复制 `.env.example` 为 `.env`，填入 `VITE_CLERK_PUBLISHABLE_KEY` 后可体验 Clerk 登录示例；不配置时其余页面不受影响。
 
 ## 目录结构
@@ -142,6 +146,7 @@ src/
 | `packages/effects/layouts/src/basic` | `src/components/layout/authenticated-layout.tsx`                        |
 | `packages/@core/preferences`         | `src/components/config-drawer.tsx` + `src/stores/*-preference-store.ts` |
 | `@vben/stores`（Pinia）              | `src/stores`（Zustand + persist）                                       |
+| `@vben/access`（角色与路由守卫）     | `src/lib/access.ts` + `src/routes/_authenticated/route.tsx`             |
 | `@vben/router`（vue-router）         | `src/routes`（TanStack Router 文件路由）                                |
 | `@vben/locales`（vue-i18n）          | `src/locales`（i18next）                                                |
 | `@vben-core/shadcn-ui`               | `src/components/ui`（shadcn/ui + Base UI）                              |
@@ -149,12 +154,13 @@ src/
 
 ## 当前进度与已知差异
 
-已对齐：布局预设与尺寸、偏好设置抽屉、多页签与 keepAlive、头部部件（面包屑、搜索、通知、全屏、语言、主题、锁屏、用户菜单）、主题变量、锁屏弹窗、错误页与认证页。
+已对齐：布局预设与尺寸、偏好设置抽屉、多页签与 keepAlive、头部部件（面包屑、搜索、通知、全屏、语言、主题、锁屏、用户菜单）、主题变量、锁屏弹窗、错误页与认证页、角色菜单过滤与路由守卫、登录过期弹窗。
 
 仍在推进或有意的差异：
 
 - 示例数据为本地 mock（用户、任务、应用、聊天等），未接入真实后端；
-- 访问控制仅区分已登录 / 未登录，未实现 vben 的角色权限体系；
+- 角色来自登录邮箱前缀（`super` / `admin` / 其他），vben 由后端返回；会话（token 与用户角色）存入 cookie，刷新后仍保留；
+- 登录过期由本地 `exp` 计时触发，vben 由接口 401 触发；`loginExpiredMode` 默认值与 vben 一致为 `page`；
 - 未移植 vben 的表单设计器、工作流等扩展应用；
 - 组件层基于 shadcn/ui，DOM 结构与 class 命名和 vben 不同，视觉与交互以对齐为准；
 - 主题变量使用 shadcn 的 token 命名，未复用 vben 的 CSS 变量生成器。

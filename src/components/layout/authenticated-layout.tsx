@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState, Fragment } from 'react'
 import { Outlet, useLocation, useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { useAppPreferenceStore } from '@/stores/app-preference-store'
+import { useAuthStore } from '@/stores/auth-store'
 import { useHeaderPreferenceStore } from '@/stores/header-preference-store'
 import { useTabbarStore } from '@/stores/tabbar-store'
 import {
@@ -8,6 +11,7 @@ import {
   useWidgetPreferenceStore,
 } from '@/stores/widget-preference-store'
 import { LAYOUT_HEADER_HEIGHT } from '@/lib/layout-metrics'
+import { TAB_KEEP_ALIVE_ENABLED } from '@/lib/tab-pages'
 import { cn } from '@/lib/utils'
 import {
   LayoutProvider,
@@ -32,13 +36,13 @@ import { AppSidebar } from '@/components/layout/app-sidebar'
 import { Footer } from '@/components/layout/footer'
 import { Header } from '@/components/layout/header'
 import { HeaderWidgets } from '@/components/layout/header-widgets'
-import { Tabbar } from '@/components/layout/tabbar'
 import { TabKeepAliveView } from '@/components/layout/tab-keep-alive'
+import { Tabbar } from '@/components/layout/tabbar'
 import { LockScreen } from '@/components/lock-screen'
+import { LoginExpiredModal } from '@/components/login-expired-modal'
 import { SkipToMain } from '@/components/skip-to-main'
 import { Watermark } from '@/components/watermark'
 import { IframeRouterView } from '@/features/iframe'
-import { TAB_KEEP_ALIVE_ENABLED } from '@/lib/tab-pages'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
@@ -63,6 +67,16 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
   const enableCheckUpdates = useAppPreferenceStore(
     (state) => state.enableCheckUpdates
   )
+  const loginExpiredMode = useAppPreferenceStore(
+    (state) => state.loginExpiredMode
+  )
+  const sessionUserExp = useAuthStore((state) => state.auth.user?.exp)
+  const sessionExpired = useAuthStore((state) => state.auth.sessionExpired)
+  const markSessionExpired = useAuthStore(
+    (state) => state.auth.markSessionExpired
+  )
+  const resetAuth = useAuthStore((state) => state.auth.reset)
+  const { t } = useTranslation()
   const headerEnabled = useHeaderPreferenceStore((state) => state.enabled)
   const headerHidden = useHeaderPreferenceStore((state) => state.hidden)
   const preferencesPosition = useWidgetPreferenceStore(
@@ -141,6 +155,37 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
     lastRefreshToken.current = refreshToken
     window.scrollTo({ top: 0 })
   }, [refreshToken])
+
+  /*
+   * vben learns about an expired session from a failed request. The demo has no
+   * backend, so the `exp` of the signed-in user drives it instead: once it
+   * passes, `modal` mode asks for the password again in place and `page` mode
+   * signs out to the sign-in page.
+   */
+  useEffect(() => {
+    if (!sessionUserExp) return
+
+    const remaining = sessionUserExp - Date.now()
+    if (remaining <= 0) {
+      markSessionExpired()
+      return
+    }
+
+    const timer = window.setTimeout(markSessionExpired, remaining)
+    return () => window.clearTimeout(timer)
+  }, [sessionUserExp, markSessionExpired])
+
+  useEffect(() => {
+    if (!sessionExpired || loginExpiredMode !== 'page') return
+
+    resetAuth()
+    toast.error(t('common.toast.sessionExpired'))
+    navigate({
+      to: '/sign-in',
+      search: { redirect: location.href },
+      replace: true,
+    })
+  }, [sessionExpired, loginExpiredMode, resetAuth, navigate, location.href, t])
 
   const handleSidebarHoverChange = useCallback(
     (hovered: boolean) => {
@@ -280,6 +325,15 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
         }
       />
       <Watermark />
+      <LoginExpiredModal
+        onBackToLogin={() =>
+          navigate({
+            to: '/sign-in',
+            search: { redirect: location.href },
+            replace: true,
+          })
+        }
+      />
       {enableCheckUpdates && <CheckUpdates />}
       {floatingPreferences && (
         <ConfigDrawer triggerClassName='fixed top-1/2 right-0 z-50 -translate-y-1/2 rounded-l-md rounded-r-none border bg-background shadow-md' />

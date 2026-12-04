@@ -10,13 +10,14 @@ import {
   X,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useSearch } from '@/context/search-provider'
 import {
   buildSearchEntries,
   createFuzzyRegExp,
   type SearchEntry,
 } from '@/lib/nav-search'
 import { cn } from '@/lib/utils'
+import { useSearch } from '@/context/search-provider'
+import { useNavGroups } from '@/hooks/use-nav-groups'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 
 /** vben stores the recent search list per host in `localStorage`. */
@@ -83,7 +84,8 @@ export function CommandMenu() {
   const { open, setOpen } = useSearch()
   const { t } = useTranslation()
 
-  const entries = useMemo(() => buildSearchEntries(), [])
+  const groups = useNavGroups()
+  const entries = useMemo(() => buildSearchEntries(groups), [groups])
   const entryByUrl = useMemo(
     () => new Map(entries.map((entry) => [String(entry.url), entry])),
     [entries]

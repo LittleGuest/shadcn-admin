@@ -6,6 +6,13 @@ const APP_PREFERENCE_STORAGE_KEY = 'app-preference-storage'
 /** Authentication page panel position. Matches vben `app.authPageLayout`. */
 export type AuthPageLayout = 'panel-left' | 'panel-center' | 'panel-right'
 
+/**
+ * What happens when the session expires: vben's `app.loginExpiredMode`.
+ * `page` swaps the app for the expired page, `modal` keeps the current page and
+ * asks for the password again in a dialog.
+ */
+export type LoginExpiredMode = 'modal' | 'page'
+
 export type AppPreferences = {
   /** Update the document title from the active route. Matches vben `app.dynamicTitle`. */
   dynamicTitle: boolean
@@ -20,6 +27,8 @@ export type AppPreferences = {
   enableStickyPreferencesNavigationBar: boolean
   /** Login / register panel position. Matches vben `app.authPageLayout`. */
   authPageLayout: AuthPageLayout
+  /** Session expiry handling. Matches vben `app.loginExpiredMode`. */
+  loginExpiredMode: LoginExpiredMode
 }
 
 // Defaults mirror vben's `app` preferences.
@@ -29,6 +38,7 @@ export const DEFAULT_APP_PREFERENCES: AppPreferences = {
   enableCopyPreferences: true,
   enableStickyPreferencesNavigationBar: true,
   authPageLayout: 'panel-right',
+  loginExpiredMode: 'page',
 }
 
 interface AppPreferenceState extends AppPreferences {
@@ -39,6 +49,7 @@ interface AppPreferenceState extends AppPreferences {
     enableStickyPreferencesNavigationBar: boolean
   ) => void
   setAuthPageLayout: (authPageLayout: AuthPageLayout) => void
+  setLoginExpiredMode: (loginExpiredMode: LoginExpiredMode) => void
   reset: () => void
 }
 
@@ -55,6 +66,7 @@ export const useAppPreferenceStore = create<AppPreferenceState>()(
         enableStickyPreferencesNavigationBar
       ) => set({ enableStickyPreferencesNavigationBar }),
       setAuthPageLayout: (authPageLayout) => set({ authPageLayout }),
+      setLoginExpiredMode: (loginExpiredMode) => set({ loginExpiredMode }),
       reset: () => set({ ...DEFAULT_APP_PREFERENCES }),
     }),
     { name: APP_PREFERENCE_STORAGE_KEY }
