@@ -319,9 +319,10 @@
       },
       "accessMode": {
         "title": "Access Control",
-        "description": "Frontend mode filters menus and routes by role only; mixed mode also checks the account's permission codes.",
+        "description": "Frontend mode filters menus and routes by role only; backend mode renders the menu returned by /menu/all and makes every other route unreachable; mixed mode also checks the account's permission codes.",
         "label": "Access control mode",
         "frontend": "Frontend",
+        "backend": "Backend",
         "mixed": "Mixed",
         "radioAria": "Select the access control mode",
         "resetAria": "Reset access control mode to default"

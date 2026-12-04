@@ -98,7 +98,7 @@ export function NavGroup({
 
   return (
     <SidebarGroup data-navigation-style={navigationStyle}>
-      {!hideLabel && <SidebarGroupLabel>{t(title)}</SidebarGroupLabel>}
+      {!hideLabel && title && <SidebarGroupLabel>{t(title)}</SidebarGroupLabel>}
       <SidebarMenu>
         {items.map((item) => {
           const key = `${item.title}-${item.url}`

@@ -11,6 +11,7 @@ import {
   requiredAccessForPath,
   requiredRolesForPath,
   resolveGuardRedirect,
+  resolveMenuAccess,
   rolesForAccount,
 } from './access'
 
@@ -290,7 +291,6 @@ describe('menu meta', () => {
   it('drops entries marked hideInMenu', () => {
     expect(itemUrls(['super'])).not.toContain('/profile')
   })
-
   it('flattens hideChildrenInMenu into a link to the first child', () => {
     const clerk = filterNavGroups(groups, ['user'])
       .flatMap((group) => group.items)
@@ -326,5 +326,98 @@ describe('menu meta', () => {
     expect(
       requiredAccessForPath(groups, '/settings/display').ignoreAccess
     ).toBe(false)
+  })
+})
+
+describe('backend access mode', () => {
+  // What `/menu/all` might return for a regular account: a partial tree, one
+  // branch that is visible but forbidden, and a role hint the client ignores.
+  const backendTree: NavGroup[] = [
+    {
+      title: 'nav.groups.general',
+      items: [
+        { title: 'nav.items.dashboard', url: '/' },
+        { title: 'nav.items.workspace', url: '/workspace' },
+        {
+          title: 'nav.items.users',
+          url: '/users',
+          roles: ['super'],
+        },
+      ],
+    },
+    {
+      title: 'nav.items.settings',
+      items: [
+        {
+          title: 'nav.items.settings',
+          url: '/settings',
+          menuVisibleWithForbidden: true,
+        },
+      ],
+    },
+  ]
+
+  it('resolves a path that is part of the returned menu', () => {
+    expect(resolveMenuAccess(backendTree, '/workspace')).toEqual({
+      status: 'ok',
+      url: '/workspace',
+    })
+    expect(
+      canAccessPath(backendTree, '/workspace', ['user'], { mode: 'backend' })
+    ).toBe(true)
+  })
+
+  it('treats a path outside the menu as missing', () => {
+    expect(resolveMenuAccess(backendTree, '/apps').status).toBe('missing')
+    expect(
+      canAccessPath(backendTree, '/apps', ['super'], { mode: 'backend' })
+    ).toBe(false)
+  })
+
+  it('keeps a menuVisibleWithForbidden branch visible but 403', () => {
+    expect(resolveMenuAccess(backendTree, '/settings').status).toBe('forbidden')
+    expect(
+      resolveGuardRedirect({
+        accessToken: 'token',
+        roles: ['admin'],
+        accessMode: 'backend',
+        pathname: '/settings',
+        href: 'http://localhost:5173/settings',
+        groups: backendTree,
+      })
+    ).toEqual({ to: '/403' })
+  })
+
+  it('does not re-filter roles: the server already decided', () => {
+    // The `/users` entry still carries `roles: ['super']`, but backend mode
+    // renders and allows whatever the menu contains.
+    expect(
+      resolveGuardRedirect({
+        accessToken: 'token',
+        roles: ['user'],
+        accessMode: 'backend',
+        pathname: '/users',
+        href: 'http://localhost:5173/users',
+        groups: backendTree,
+      })
+    ).toBeUndefined()
+    expect(
+      filterNavGroups(backendTree, ['user'], { mode: 'backend' }).flatMap(
+        (group) => group.items.map((item) => item.title)
+      )
+    ).toContain('nav.items.users')
+  })
+
+  it('reports a missing route as not-found instead of 403', () => {
+    expect(
+      resolveGuardRedirect({
+        accessToken: 'token',
+        roles: ['user'],
+        accessMode: 'backend',
+        pathname: '/demos/ant-design',
+        href: 'http://localhost:5173/demos/ant-design',
+        groups: backendTree,
+      })
+    ).toEqual({ to: 'not-found' })
   })
 })

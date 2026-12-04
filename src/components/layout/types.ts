@@ -69,6 +69,11 @@ type BaseNavItem = {
   maxNumOfOpenTab?: number
   /** vben's `meta.ignoreAccess`: bypass the role / code checks for this entry. */
   ignoreAccess?: boolean
+  /**
+   * vben's `meta.menuVisibleWithForbidden`: the menu keeps the entry visible
+   * (so the user can ask for the permission) while the page itself answers 403.
+   */
+  menuVisibleWithForbidden?: boolean
 }
 
 type NavLink = BaseNavItem & {

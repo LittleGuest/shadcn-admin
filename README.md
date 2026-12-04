@@ -52,7 +52,7 @@ vue-vben-admin 是一个成熟的 Vue 中后台框架，但 React 生态里缺�
 - 全局快捷键：`Alt + L` 锁屏、`Alt + Q` 退出登录、`Alt + P` 打开偏好设置，可在偏好设置中逐项开关；
 - 访问控制：`super` / `admin` / `user` 三种角色决定菜单可见项，路由守卫拦截未登录访问并记住目标地址，越权访问落到 403；`AccessControl` 按角色或权限码控制按钮级渲染；
 - 菜单 meta 与 vben 同名同义：`hideInMenu`、`hideChildrenInMenu`、`hideInTab`、`hideInBreadcrumb`、`affixTab`、`activeIcon`、`order`、`maxNumOfOpenTab`、`ignoreAccess` 均作用于菜单、页签、面包屑与路由守卫；
-- `app.accessMode` 支持 `frontend` / `mixed`：混合模式在角色之外再校验账号的权限码（菜单与路由同时生效），可在「通用」分区切换，另有「权限演示」页展示当前角色与权限码；
+- `app.accessMode` 支持 `frontend` / `backend` / `mixed`：`backend` 由 `/menu/all` 决定菜单与可路由范围（返回值以外的路径一律 404，`menuVisibleWithForbidden` 的入口保留在菜单但访问落 403）；`mixed` 在角色之外再校验账号的权限码（菜单与路由同时生效）。三种模式均可在「通用」分区切换，另有「权限演示」页展示当前角色与权限码；
 - 登录过期处理：`app.loginExpiredMode` 支持 `page`（跳转登录页）与 `modal`（当前页弹出重新登录窗口），可在「通用」分区切换；开启 `app.enableRefreshToken` 时先静默续期，失败再走上述模式；
 - 偏好设置：对齐 vben 的 `app.enablePreferences`（关闭后隐藏设置入口，`Alt + P` 仍可打开）、`app.zIndex`（浮层基准层级）、`colorGrayMode` / `colorWeakMode`；主题色由主色生成 50–950 色阶并写入 `--primary-50 … --primary-950`；
 - 登录 / 注册 / 忘记密码 / OTP / 二维码登录 / 验证码登录，5 个错误页；
@@ -120,6 +120,8 @@ pnpm test:browser:install
 
 演示账号：密码任意 7 位以上即可登录，邮箱前缀决定角色 —— `super@…` 为超级管理员（全部菜单）、`admin@…` 为管理员（可见用户管理，不含「设置」与「示例」分组）、其他邮箱为普通用户。
 
+把访问模式切到「后端」后，菜单会实时请求 `/api/menu/all`；该接口由仓库内的 mock 提供，无需额外启动服务。
+
 环境变量（可选）：复制 `.env.example` 为 `.env`，填入 `VITE_CLERK_PUBLISHABLE_KEY` 后可体验 Clerk 登录示例；不配置时其余页面不受影响。
 
 ## 目录结构
@@ -155,17 +157,48 @@ src/
 | `@vben/router`（vue-router）         | `src/routes`（TanStack Router 文件路由）                                |
 | `@vben/locales`（vue-i18n）          | `src/locales`（i18next）                                                |
 | `@vben-core/shadcn-ui`               | `src/components/ui`（shadcn/ui + Base UI）                              |
+| `generateRoutesByBackend`            | `src/lib/menu-adapter.ts`                                               |
+| `fetchMenuListAsync`（`/menu/all`）  | `src/lib/menu-api.ts` + `src/stores/menu-store.ts`                      |
+| `apps/backend-mock`                  | `mock/menu-server.mjs`（dev / preview 挂载）                            |
 | `preferences.ts` 默认值              | `src/context/layout-provider.tsx`、`src/lib/layout-presets.ts`          |
+
+## 后端菜单接口（`app.accessMode = backend`）
+
+这种模式下菜单、标题、图标、排序与 `meta` 全部由服务端下发，客户端不再按角色过滤，只做「树 → 导航模型」的转换，对应 vben 的 `generateRoutesByBackend`。
+
+```http
+GET {VITE_API_BASE_URL}/menu/all
+Authorization: Bearer <token>
+```
+
+响应沿用 vben 的 envelope：`{ "code": 0, "data": [ ... ], "message": "ok" }`。节点字段与 vben 的 `RouteRecordStringComponent` 一致：
+
+| 字段        | 说明                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| `name`      | 路由名，相同名字表示同一条路由                                                             |
+| `path`      | 根节点用绝对路径，子节点可相对父级（`analytics` → `/dashboard/analytics`）                 |
+| `component` | 组件路径声明；React 侧按本地路由表解析，未知路径由路由自身的 404 兜底                      |
+| `meta`      | `title` / `icon` / `activeIcon` / `order` / `affixTab` / `hideInMenu` 等，与 vben 同名同义 |
+| `children`  | 子节点；根级 catalog 渲染为侧栏分组                                                        |
+
+行为差异值得一提：
+
+- 菜单树之外的路径直接 404（`notFound()`），不再落到 403——服务端没有下发的路由等于不存在；
+- `meta.menuVisibleWithForbidden` 的入口保留在菜单里，点进去是 403，用于「我看到了但需要申请权限」；
+- 菜单请求 401 会清空会话并跳登录页，其它失败交给路由错误页，不会退化成空菜单；
+- 切换账号或退出登录会清空菜单缓存，避免沿用上一个账号的树。
+
+本地调试不需要另起服务：`mock/menu-data.mjs` 是菜单树，`mock/menu-server.mjs` 按 `auth_user` 会话过滤并返回，`mock/vite-plugin.mjs` 把它挂到 `pnpm dev` 和 `pnpm preview` 上。用 `super@…` / `admin@…` / 其他邮箱登录后切到「后端」模式即可对比：`admin` 能看到「设置」但打开是 403，`user` 看不到「用户」且 `/users` 直接 404。
 
 ## 当前进度与已知差异
 
-已对齐：布局预设与尺寸、偏好设置抽屉、多页签与 keepAlive、头部部件（面包屑、搜索、通知、全屏、语言、主题、锁屏、用户菜单）、主题变量、锁屏弹窗、错误页与认证页、角色菜单过滤与路由守卫、登录过期弹窗。
+已对齐：布局预设与尺寸、偏好设置抽屉、多页签与 keepAlive、头部部件（面包屑、搜索、通知、全屏、语言、主题、锁屏、用户菜单）、主题变量、锁屏弹窗、错误页与认证页、角色菜单过滤与路由守卫、三种访问模式（后端下发的菜单与对应的 404 / 403 语义）、登录过期弹窗。
 
 仍在推进或有意的差异：
 
 - 示例数据为本地 mock（用户、任务、应用、聊天等），未接入真实后端；
 - 角色来自登录邮箱前缀（`super` / `admin` / 其他），vben 由后端返回；会话（token 与用户角色）存入 cookie，刷新后仍保留；
-- `accessMode` 未实现 vben 的 `backend`（菜单由接口下发，需要真实服务）；权限码由角色映射模拟 `/auth/codes`；
+- `backend` 访问模式已实现，但菜单服务是随仓库提供的本地 mock（`mock/menu-server.mjs`，dev 与 preview 均挂载 `/api/menu/all`）；接入真实服务时设置 `VITE_API_BASE_URL` 即可，接口形状见下文「后端菜单接口」；
 - 登录过期由本地 `exp` 计时触发，vben 由接口 401 触发；`loginExpiredMode` 默认值与 vben 一致为 `page`；`enableRefreshToken` 用本地记住的账号模拟刷新令牌，没有真实接口；
 - 未移植 vben 的表单设计器、工作流等扩展应用；
 - 组件层基于 shadcn/ui，DOM 结构与 class 命名和 vben 不同，视觉与交互以对齐为准；

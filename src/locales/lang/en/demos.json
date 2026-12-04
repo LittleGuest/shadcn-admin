@@ -56,7 +56,7 @@
       "menu": {
         "title": "Menus follow the mode",
         "description": "This page carries the permission code AC_100100 in the navigation.",
-        "count": "Visible menu entries: {{count}}. In mixed mode an account without AC_100100 neither sees this entry nor can open the page (403)."
+        "count": "Visible menu entries: {{count}}. In mixed mode an account without AC_100100 neither sees this entry nor can open the page (403). In backend mode the count is whatever /menu/all returns: routes outside that tree answer 404."
       },
       "meta": {
         "title": "Menu meta",

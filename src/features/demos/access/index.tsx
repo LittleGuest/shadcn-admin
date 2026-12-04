@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useAccess } from '@/hooks/use-access'
+import { type AccessMode } from '@/lib/access'
+import { nextAccessMode, useAccess } from '@/hooks/use-access'
 import { useNavGroups } from '@/hooks/use-nav-groups'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -41,7 +42,9 @@ export function AccessDemo() {
     0
   )
 
-  const nextMode = accessMode === 'frontend' ? 'mixed' : 'frontend'
+  const nextMode = nextAccessMode(accessMode)
+  const modeLabel = (mode: AccessMode) =>
+    t(`common.settings.accessMode.${mode}`)
 
   return (
     <Page
@@ -83,17 +86,12 @@ export function AccessDemo() {
                   {t('demos.access.identity.mode')}
                 </div>
                 <div className='text-muted-foreground'>
-                  {accessMode === 'frontend'
-                    ? t('common.settings.accessMode.frontend')
-                    : t('common.settings.accessMode.mixed')}
+                  {modeLabel(accessMode)}
                 </div>
               </div>
               <Button variant='outline' onClick={toggleAccessMode}>
                 {t('demos.access.identity.toggle', {
-                  mode:
-                    nextMode === 'frontend'
-                      ? t('common.settings.accessMode.frontend')
-                      : t('common.settings.accessMode.mixed'),
+                  mode: modeLabel(nextMode),
                 })}
               </Button>
             </div>

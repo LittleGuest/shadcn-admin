@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import { playwright } from '@vitest/browser-playwright'
 import { readFileSync } from 'node:fs'
+import { mockApiPlugin } from './mock/vite-plugin.mjs'
 
 type PackageMetadata = {
   version: string
@@ -30,6 +31,8 @@ export default defineConfig({
     }),
   },
   plugins: [
+    // Serves `/api/menu/all` for the `backend` access mode in dev and preview.
+    mockApiPlugin(),
     tanstackRouter({
       target: 'react',
       autoCodeSplitting: true,

@@ -5,6 +5,7 @@ import { useBreadcrumbStore } from '@/stores/breadcrumb-store'
 import { cn } from '@/lib/utils'
 import { useLayoutType } from '@/context/layout-provider'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useNavGroups } from '@/hooks/use-nav-groups'
 import { sidebarData } from '@/components/layout/data/sidebar-data'
 import { type NavGroup, type NavItem } from '@/components/layout/types'
 
@@ -101,6 +102,7 @@ function findBreadcrumbTrail(
 export function Breadcrumb() {
   const { pathname } = useLocation()
   const { t } = useTranslation()
+  const groups = useNavGroups()
   const { enabled, showIcon, showHome, hideOnlyOne, styleType } =
     useBreadcrumbStore()
   // vben hides the breadcrumb on desktop when the header renders the menu,
@@ -121,7 +123,7 @@ export function Breadcrumb() {
 
   // vben skips records marked `hideInBreadcrumb`, and a parent with
   // `hideChildrenInMenu` is skipped as well while its children stay matched.
-  const trail = findBreadcrumbTrail(pathname).filter(
+  const trail = findBreadcrumbTrail(pathname, groups).filter(
     (node) => !node.hideInBreadcrumb && !node.hideChildrenInMenu
   )
   if (trail.length === 0) return null

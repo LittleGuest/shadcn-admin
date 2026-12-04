@@ -10,12 +10,15 @@ export const ROLES = ['super', 'admin', 'user'] as const
 export type Role = (typeof ROLES)[number]
 
 /**
- * vben's `app.accessMode`. `frontend` decides everything from the local route
- * table and the signed-in roles; `mixed` additionally requires the permission
- * codes the backend would hand out. (`backend`, where the API owns the menu,
- * needs a real server and is out of scope for this demo.)
+ * vben's `app.accessMode`.
+ *
+ * - `frontend`: the local route table is filtered with the signed-in roles.
+ * - `mixed`: the roles are checked, and entries carrying a permission code also
+ *   need that code.
+ * - `backend`: the menu (and therefore the routable surface) is whatever
+ *   `/menu/all` returns; the client neither adds nor filters entries.
  */
-export type AccessMode = 'frontend' | 'mixed'
+export type AccessMode = 'frontend' | 'backend' | 'mixed'
 
 /**
  * Demo permission codes. The values mirror vben's
@@ -93,6 +96,9 @@ function passesAccess(
   granted: readonly string[],
   context: AccessContext
 ): boolean {
+  // In `backend` mode the server already decided which entries exist, so the
+  // client must not filter them again (vben only registers the returned routes).
+  if (context.mode === 'backend') return true
   if (!hasRole(roles, granted)) return false
   if (context.mode === 'mixed' && !hasCode(code, context.codes ?? [])) {
     return false
@@ -287,12 +293,66 @@ export function requiredRolesForPath(
   return requiredAccessForPath(groups, pathname).roles
 }
 
+type MenuAccessStatus = 'ok' | 'forbidden' | 'missing'
+
+type MenuAccess = {
+  /** `missing` means the path is absent from the menu the server handed out. */
+  status: MenuAccessStatus
+  /** The matched menu url, absent when nothing matched. */
+  url?: string
+}
+
+/**
+ * vben's `backend` mode resolves access from the routes the API registered, not
+ * from `meta.authority`: a path that is not in the returned tree does not exist
+ * for this account (404), and a branch flagged `menuVisibleWithForbidden` stays
+ * visible but answers 403.
+ */
+export function resolveMenuAccess(
+  groups: NavGroup[],
+  pathname: string
+): MenuAccess {
+  let best: { length: number; forbidden: boolean; url: string } | undefined
+
+  const visit = (items: NavItem[], inheritedForbidden: boolean) => {
+    for (const item of items) {
+      const forbidden = inheritedForbidden || !!item.menuVisibleWithForbidden
+
+      if ('items' in item && item.items?.length) {
+        visit(item.items as NavItem[], forbidden)
+        continue
+      }
+
+      const url = 'url' in item ? item.url : undefined
+      if (typeof url !== 'string' || /^(https?:)?\/\//.test(url)) continue
+      const path = url.split('?')[0]
+      if (!matchesPath(path, pathname)) continue
+      if (!best || path.length > best.length) {
+        best = { length: path.length, forbidden, url: path }
+      }
+    }
+  }
+
+  for (const group of groups) visit(group.items, false)
+
+  if (!best) return { status: 'missing' }
+  return {
+    status: best.forbidden ? 'forbidden' : 'ok',
+    url: best.url,
+  }
+}
+
 export function canAccessPath(
   groups: NavGroup[],
   pathname: string,
   granted: readonly string[],
   context: AccessContext = {}
 ): boolean {
+  // `backend` routes are the ones the menu returned: anything else is unknown.
+  if (context.mode === 'backend') {
+    return resolveMenuAccess(groups, pathname).status === 'ok'
+  }
+
   const required = requiredAccessForPath(groups, pathname)
   // vben's `meta.ignoreAccess` skips the authority check for the whole branch.
   if (required.ignoreAccess) return true
@@ -302,6 +362,8 @@ export function canAccessPath(
 export type GuardRedirect =
   | { to: '/sign-in'; search: { redirect: string } }
   | { to: '/403' }
+  /** `backend` mode: the path is not part of the menu, so it does not exist. */
+  | { to: 'not-found' }
 
 /**
  * vben's `router.beforeEach` equivalent: decide where a protected navigation
@@ -326,6 +388,13 @@ export function resolveGuardRedirect({
 }): GuardRedirect | undefined {
   if (!accessToken || !roles?.length) {
     return { to: '/sign-in', search: { redirect: href } }
+  }
+
+  if (accessMode === 'backend') {
+    const access = resolveMenuAccess(groups ?? [], pathname)
+    if (access.status === 'missing') return { to: 'not-found' }
+    if (access.status === 'forbidden') return { to: '/403' }
+    return undefined
   }
 
   if (

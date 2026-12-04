@@ -1,9 +1,17 @@
 import { useCallback, useMemo } from 'react'
 import { useAppPreferenceStore } from '@/stores/app-preference-store'
 import { useAuthStore } from '@/stores/auth-store'
-import { codesForRoles } from '@/lib/access'
+import { type AccessMode, codesForRoles } from '@/lib/access'
 
 const NO_ROLES: string[] = []
+
+/** Cycle used by the access demo, in the order vben's own demo walks it. */
+const ACCESS_MODE_ORDER: AccessMode[] = ['frontend', 'backend', 'mixed']
+
+export function nextAccessMode(mode: AccessMode): AccessMode {
+  const index = ACCESS_MODE_ORDER.indexOf(mode)
+  return ACCESS_MODE_ORDER[(index + 1) % ACCESS_MODE_ORDER.length]
+}
 
 /**
  * vben's `useAccess`: role and permission-code checks for the signed-in user,
@@ -29,7 +37,7 @@ export function useAccess() {
   )
 
   const toggleAccessMode = useCallback(
-    () => setAccessMode(accessMode === 'frontend' ? 'mixed' : 'frontend'),
+    () => setAccessMode(nextAccessMode(accessMode)),
     [accessMode, setAccessMode]
   )
 

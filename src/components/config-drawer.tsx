@@ -2753,6 +2753,10 @@ function AccessModeConfig() {
       label: t('common.settings.accessMode.frontend'),
     },
     {
+      value: 'backend',
+      label: t('common.settings.accessMode.backend'),
+    },
+    {
       value: 'mixed',
       label: t('common.settings.accessMode.mixed'),
     },
