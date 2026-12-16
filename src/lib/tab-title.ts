@@ -32,10 +32,6 @@ sidebarData.navGroups.forEach((group) => {
   collectIcons(group.items, iconMap)
 })
 
-/**
- * Find the exact match for a pathname, or the deepest matching prefix
- * (e.g. `/users/42` -> `/users`).
- */
 function findClosest<T>(pathname: string, map: Map<string, T>): T | undefined {
   const path = normalizePath(pathname)
   const exact = map.get(path)
@@ -58,23 +54,14 @@ function findClosest<T>(pathname: string, map: Map<string, T>): T | undefined {
   return best
 }
 
-/**
- * Resolve the i18n title key for a pathname from the sidebar navigation tree.
- */
 export function getTabTitleKey(pathname: string): string | undefined {
   return findClosest(pathname, titleMap)
 }
 
-/**
- * Resolve the icon for a pathname from the sidebar navigation tree.
- */
 export function getTabIcon(pathname: string): ElementType | undefined {
   return findClosest(pathname, iconMap)
 }
 
-/**
- * Prettify an unknown pathname so every tab still has a readable title.
- */
 export function getFallbackTabTitle(pathname: string) {
   const segment = normalizePath(pathname).split('/').filter(Boolean).pop()
   if (!segment) return ''

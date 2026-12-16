@@ -15,11 +15,6 @@ import {
   type PreferenceStoreSources,
 } from '@/lib/preferences-snapshot'
 
-/**
- * Whether any preference currently differs from its default.
- * Subscribes to every preference store so the preferences drawer can render
- * vben's diff indicator and disable the reset / copy actions when unchanged.
- */
 export function usePreferencesDiff(
   context: PreferenceContextValues,
   defaultContext: PreferenceContextValues

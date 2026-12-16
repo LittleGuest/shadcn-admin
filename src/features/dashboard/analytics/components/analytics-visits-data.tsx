@@ -23,19 +23,21 @@ const INDICATORS = [
 const VISITS = [90, 50, 86, 40, 50, 20]
 const TRENDS = [70, 75, 70, 76, 20, 85]
 
-/** Visits radar chart, mirroring vben's `AnalyticsVisitsData`. */
-export function AnalyticsVisitsData() {
+export function AnalyticsVisitsData({
+  radar,
+}: {
+  radar?: { indicators: string[]; visits: number[]; trends: number[] }
+}) {
   const { t } = useTranslation()
 
-  const data = useMemo(
-    () =>
-      INDICATORS.map((indicator, index) => ({
-        subject: t(`dashboard.analyticsPage.radar.${indicator}`),
-        trend: TRENDS[index],
-        visit: VISITS[index],
-      })),
-    [t]
-  )
+  const data = useMemo(() => {
+    const indicators = radar?.indicators ?? INDICATORS
+    return indicators.map((indicator, index) => ({
+      subject: t(`dashboard.analyticsPage.radar.${indicator}`),
+      trend: (radar?.trends ?? TRENDS)[index],
+      visit: (radar?.visits ?? VISITS)[index],
+    }))
+  }, [radar, t])
 
   return (
     <ResponsiveContainer width='100%' height={300}>

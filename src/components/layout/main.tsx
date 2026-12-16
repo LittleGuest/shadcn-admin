@@ -8,11 +8,6 @@ type MainProps = React.HTMLAttributes<HTMLElement> & {
   ref?: React.Ref<HTMLElement>
 }
 
-/**
- * Layout-level content wrapper, mirroring vben's `layout-content.vue`: it owns
- * the compact content width and the page transition preset. Pages that render a
- * title bar use `Page`, which brings this padding itself.
- */
 export function Main({ fixed, className, fluid, style, ...props }: MainProps) {
   const { compact, style: widthStyle } = useContentWidth(fluid)
   const transition = usePageTransition()
@@ -24,14 +19,10 @@ export function Main({ fixed, className, fluid, style, ...props }: MainProps) {
       data-content-compact={compact ? 'compact' : 'wide'}
       style={widthStyle ? { ...widthStyle, ...style } : style}
       className={cn(
-        // vben's headless pages (`views/dashboard/analytics`, `workspace`, ...)
-        // carry `p-5` themselves; `Page` brings its own padding.
         'p-5',
 
-        // Apply the selected page transition preset (matches vben).
         transition.className,
 
-        // If layout is fixed, make the main container flex and grow
         fixed && 'flex grow flex-col overflow-hidden',
 
         className

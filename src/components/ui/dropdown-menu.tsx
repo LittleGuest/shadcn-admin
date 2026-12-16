@@ -142,8 +142,6 @@ function DropdownMenuLabel({
 }: MenuPrimitive.GroupLabel.Props & {
   inset?: boolean
 }) {
-  // Base UI's GroupLabel requires a group context; provide one so a bare
-  // label directly inside the popup content keeps working (vben parity).
   return (
     <MenuPrimitive.Group>
       <MenuPrimitive.GroupLabel

@@ -3,6 +3,10 @@
 import { useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { usersApi } from '@/lib/api/users'
+import { ApiError } from '@/lib/api/client'
+import { queryClient } from '@/lib/query-client'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Input } from '@/components/ui/input'
@@ -29,6 +33,14 @@ export function UsersDeleteDialog({
 
     onOpenChange(false)
     showSubmittedData(currentRow, t('users.delete.deleted'))
+    void usersApi
+      .remove(currentRow.id)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['users'] }))
+      .catch((error) =>
+        toast.error(
+          error instanceof ApiError ? error.message : t('common.toast.error')
+        )
+      )
   }
 
   return (

@@ -6,11 +6,6 @@ import { useLayout } from '@/context/layout-provider'
 import type { NavItem } from '@/components/layout/types'
 import { useMixedNav } from './use-mixed-nav'
 
-/**
- * State for vben's `header-mixed-nav` preset: the header renders the root
- * menus, the sidebar rail renders the selected root's menus and the submenu
- * column renders the selected menu's children.
- */
 export function useHeaderMixedNav() {
   const pathname = useLocation({ select: (location) => location.pathname })
   const { history } = useRouter()
@@ -25,13 +20,10 @@ export function useHeaderMixedNav() {
   const pathItem = activeGroup?.items.find((item) =>
     isItemActive(pathname, item)
   )
-  // A rail selection only applies while the route stays on the same path.
   const storedItem =
     selectedItemTitle && selectedAtPath === pathname
       ? activeGroup?.items.find((item) => item.title === selectedItemTitle)
       : undefined
-  // Fall back to the menu that owns the route, then to the first menu with a
-  // submenu so the two-column sidebar has something to show.
   const activeItem =
     storedItem ??
     pathItem ??
@@ -41,8 +33,6 @@ export function useHeaderMixedNav() {
   const panelItems: NavItem[] = activeItem?.items ?? []
   const panelVisible = panelItems.length > 0
 
-  // Remember the last route visited under each menu so that
-  // `sidebar.autoActivateChild` can restore it.
   const pathItemTitle = pathItem?.title
   useEffect(() => {
     if (pathItemTitle) rememberMenuPath(pathItemTitle, pathname)

@@ -4,6 +4,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { tasksApi } from '@/lib/api/tasks'
+import { ApiError } from '@/lib/api/client'
+import { queryClient } from '@/lib/query-client'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Button } from '@/components/ui/button'
 import {
@@ -64,10 +68,21 @@ export function TasksMutateDrawer({
   })
 
   const onSubmit = (data: TaskForm) => {
-    // do something with the form data
     onOpenChange(false)
     form.reset()
     showSubmittedData(data)
+
+    const request =
+      isUpdate && currentRow
+        ? tasksApi.update(currentRow.id, data)
+        : tasksApi.create(data)
+    void request
+      .then(() => queryClient.invalidateQueries({ queryKey: ['tasks'] }))
+      .catch((error) =>
+        toast.error(
+          error instanceof ApiError ? error.message : t('common.toast.error')
+        )
+      )
   }
 
   return (

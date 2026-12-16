@@ -10,25 +10,30 @@ import {
 
 const COLORS = ['#5ab1ef', '#b6a2de', '#67e0e3', '#2ec7c9']
 
-/** Visits sales rose chart, mirroring vben's `AnalyticsVisitsSales`. */
-export function AnalyticsVisitsSales() {
+export function AnalyticsVisitsSales({
+  items,
+}: {
+  items?: Array<{ key: string; value: number }>
+}) {
   const { t } = useTranslation()
 
   const data = useMemo(
     () =>
-      [
-        {
-          name: t('dashboard.analyticsPage.sales.outsourcing'),
-          value: 500,
-        },
-        { name: t('dashboard.analyticsPage.sales.custom'), value: 310 },
-        {
-          name: t('dashboard.analyticsPage.sales.techSupport'),
-          value: 274,
-        },
-        { name: t('dashboard.analyticsPage.sales.remote'), value: 400 },
-      ].sort((a, b) => a.value - b.value),
-    [t]
+      (items && items.length > 0
+        ? items
+        : [
+            { key: 'outsourcing', value: 500 },
+            { key: 'custom', value: 310 },
+            { key: 'techSupport', value: 274 },
+            { key: 'remote', value: 400 },
+          ]
+      )
+        .map((item) => ({
+          name: t(`dashboard.analyticsPage.sales.${item.key}`),
+          value: item.value,
+        }))
+        .sort((a, b) => a.value - b.value),
+    [items, t]
   )
 
   return (

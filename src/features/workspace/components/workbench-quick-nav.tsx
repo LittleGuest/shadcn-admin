@@ -9,9 +9,6 @@ type WorkbenchQuickNavProps = {
   className?: string
 }
 
-/**
- * Quick navigation grid, mirroring vben's `WorkbenchQuickNav`.
- */
 export function WorkbenchQuickNav({
   title,
   items,

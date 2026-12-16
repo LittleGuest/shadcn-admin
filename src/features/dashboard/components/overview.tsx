@@ -17,7 +17,6 @@ const monthKeys = [
   'dec',
 ] as const
 
-// Generated once at module load so the chart values stay stable across renders.
 const monthlyTotals = monthKeys.map(
   () => Math.floor(Math.random() * 5000) + 1000
 )

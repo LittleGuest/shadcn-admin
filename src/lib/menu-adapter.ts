@@ -3,18 +3,7 @@ import { type BackendMenuItem, type BackendMenuMeta } from '@/lib/menu-api'
 import { resolveMenuIcon } from '@/lib/menu-icons'
 import type { NavGroup, NavItem } from '@/components/layout/types'
 
-/**
- * Convert the tree returned by `/menu/all` into the navigation model the layout
- * renders.
- *
- * This is the React counterpart of vben's `generateRoutesByBackend` +
- * `generateMenus`: the server owns names, paths and `meta`, the client only
- * maps `meta.icon` onto a component and turns `children` into menu branches.
- * Top-level catalogs become sidebar groups, which is this project's grouping
- * (vben renders the same catalogs as collapsible menu branches).
- */
 
-/** Join a child path onto its parent, keeping absolute paths untouched. */
 export function resolveMenuPath(parent: string, path: string): string {
   if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path
   if (!parent || parent === '/') return `/${path}`
@@ -83,9 +72,6 @@ function toGroup(node: BackendMenuItem, path: string): NavGroup | undefined {
   const meta = node.meta ?? {}
 
   if (node.children?.length) {
-    // vben's `hideChildrenInMenu` on a catalog still needs one navigable link,
-    // so the branch keeps its children in the tree and the menu renders the
-    // first of them (`firstNavigableUrl` handles that downstream).
     const items = node.children.map((child) =>
       toNavItem(child, resolveMenuPath(path, child.path))
     )
@@ -98,8 +84,6 @@ function toGroup(node: BackendMenuItem, path: string): NavGroup | undefined {
     }
   }
 
-  // A root without children is a single page; it gets an untitled group so it
-  // still appears in the sidebar without an invented section heading.
   return {
     title: '',
     roles: rolesOf(meta),
@@ -108,11 +92,6 @@ function toGroup(node: BackendMenuItem, path: string): NavGroup | undefined {
   }
 }
 
-/**
- * Build the sidebar tree from a backend menu response. Root catalogs become
- * groups (`meta.hideInMenu` drops the whole branch), and every branch is sorted
- * with `meta.order` exactly like the frontend tree.
- */
 export function convertBackendMenus(nodes: BackendMenuItem[]): NavGroup[] {
   const groups: NavGroup[] = []
 

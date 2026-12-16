@@ -420,8 +420,6 @@ describe('LayoutProvider sidebar variant preference', () => {
       </LayoutProvider>
     )
 
-    // vben keeps the content region flush with the sidebar and the header, so
-    // the inset (8px margin) variant must not be the default.
     await expect
       .element(screen.getByTestId('variant'))
       .toHaveTextContent('sidebar')

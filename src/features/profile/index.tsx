@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { profileApi } from '@/lib/api/profile'
+import { useAuthStore } from '@/stores/auth-store'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Card } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
@@ -15,14 +18,18 @@ type ProfileTab = 'basic' | 'security' | 'password' | 'notice'
 
 const tabs: ProfileTab[] = ['basic', 'security', 'password', 'notice']
 
-/**
- * User profile page, mirroring vben's `views/_core/profile`:
- * a user card with a vertical tab list on the left and the active panel on
- * the right.
- */
 export function Profile() {
   const { t } = useTranslation()
-  const user = sidebarData.user
+  const sessionUser = useAuthStore((state) => state.auth.user)
+  const { data: profile } = useQuery({
+    queryKey: ['profile'],
+    queryFn: profileApi.get,
+  })
+  const user = {
+    name: profile?.realName || sessionUser?.realName || sidebarData.user.name,
+    email: profile?.email || sessionUser?.email || sidebarData.user.email,
+    avatar: profile?.avatar || sessionUser?.avatar || sidebarData.user.avatar,
+  }
   const [activeTab, setActiveTab] = useState<ProfileTab>('basic')
 
   return (
@@ -60,16 +67,16 @@ export function Profile() {
           </Card>
           <Card className='w-full flex-auto px-8 py-8 lg:ml-4 lg:w-5/6'>
             <TabsContent value='basic'>
-              <BaseSetting />
+              <BaseSetting key={profile?.id ?? 'anonymous'} profile={profile} />
             </TabsContent>
             <TabsContent value='security'>
-              <SecuritySetting />
+              <SecuritySetting key={profile?.id ?? 'anonymous'} profile={profile} />
             </TabsContent>
             <TabsContent value='password'>
               <PasswordSetting />
             </TabsContent>
             <TabsContent value='notice'>
-              <NotificationSetting />
+              <NotificationSetting key={profile?.id ?? 'anonymous'} profile={profile} />
             </TabsContent>
           </Card>
         </Tabs>

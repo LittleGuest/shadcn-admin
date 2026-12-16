@@ -1,13 +1,6 @@
 :root {
-  /* Mirrors vben's `--radius: 0.5rem` design token (`@core/base/design`), which
-   * yields 6px md / 8px lg / 12px xl — matching the antd radii of web-antd. */
   --radius: 0.5rem;
   --background: oklch(1 0 0);
-  /*
-   * Main content surface, mirroring vben's `--background-deep`
-   * (hsl(216 20.11% 95.47%)). The layout scroll region paints it so cards and
-   * panels read as elevated instead of merging into the page background.
-   */
   --background-deep: oklch(0.963 0.005 258.3);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
@@ -44,7 +37,6 @@
 
 .dark {
   --background: oklch(0.129 0.042 264.695);
-  /* One step below `--background`, matching vben's dark `--background-deep`. */
   --background-deep: oklch(0.11 0.038 265);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.14 0.04 259.21);
@@ -69,11 +61,6 @@
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
 
-  /*
-   * Re-declare the sidebar tokens on `.dark` so a nested `.dark` element
-   * (semi-dark sidebar / header) resolves them against its own dark palette
-   * instead of inheriting the light values from `:root`.
-   */
   --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);

@@ -9,9 +9,6 @@ type WorkbenchTrendsProps = {
   className?: string
 }
 
-/**
- * Activity feed, mirroring vben's `WorkbenchTrends`.
- */
 export function WorkbenchTrends({
   title,
   items,

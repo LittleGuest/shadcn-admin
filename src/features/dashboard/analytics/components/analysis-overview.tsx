@@ -16,40 +16,51 @@ type OverviewItem = {
   value: number
 }
 
-// Mirrors vben's `AnalysisOverview` items on the analytics dashboard.
-const overviewItems: OverviewItem[] = [
-  {
+const overviewMeta: Record<string, Omit<OverviewItem, 'totalValue' | 'value'>> = {
+  users: {
     icon: CreditCard,
     titleKey: 'dashboard.analyticsPage.overview.users',
     totalTitleKey: 'dashboard.analyticsPage.overview.totalUsers',
-    totalValue: 120_000,
-    value: 2000,
   },
-  {
+  visits: {
     icon: Cake,
     titleKey: 'dashboard.analyticsPage.overview.visits',
     totalTitleKey: 'dashboard.analyticsPage.overview.totalVisits',
-    totalValue: 500_000,
-    value: 20_000,
   },
-  {
+  downloads: {
     icon: Download,
     titleKey: 'dashboard.analyticsPage.overview.downloads',
     totalTitleKey: 'dashboard.analyticsPage.overview.totalDownloads',
-    totalValue: 120_000,
-    value: 8000,
   },
-  {
+  usage: {
     icon: Bell,
     titleKey: 'dashboard.analyticsPage.overview.usage',
     totalTitleKey: 'dashboard.analyticsPage.overview.totalUsage',
-    totalValue: 50_000,
-    value: 5000,
   },
+}
+
+const defaultOverview = [
+  { key: 'users', total: 120_000, value: 2000 },
+  { key: 'visits', total: 500_000, value: 20_000 },
+  { key: 'downloads', total: 120_000, value: 8000 },
+  { key: 'usage', total: 50_000, value: 5000 },
 ]
 
-export function AnalysisOverview() {
+export function AnalysisOverview({
+  items,
+}: {
+  items?: Array<{ key: string; total: number; value: number }>
+}) {
   const { t } = useTranslation()
+  const source = items && items.length > 0 ? items : defaultOverview
+  const overviewItems: OverviewItem[] = source.map((item) => {
+    const meta = overviewMeta[item.key] ?? overviewMeta.users
+    return {
+      ...meta,
+      totalValue: item.total,
+      value: item.value,
+    }
+  })
 
   return (
     <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>

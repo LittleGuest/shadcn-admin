@@ -3,11 +3,6 @@ import { Page } from '@/components/layout/page'
 import { AboutContent } from './components/about-content'
 import { ABOUT_METADATA } from './metadata'
 
-/**
- * About page, mirroring vben's `views/_core/about`: the project title and the
- * repository blurb live in the page header (`Page` title + description slots),
- * followed by the basic information and dependency lists.
- */
 export function About() {
   const { t } = useTranslation()
 

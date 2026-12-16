@@ -1,9 +1,5 @@
 import { type SVGProps } from 'react'
 
-/**
- * Exact copy of vben's `content-compact.vue` preferences icon: the artwork hard-codes
- * `var(--primary)` and `#e5e5e5` fills instead of inheriting color.
- */
 export function IconContentCompact(props: SVGProps<SVGSVGElement>) {
   return (
     <svg

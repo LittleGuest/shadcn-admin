@@ -34,7 +34,6 @@ describe('Page', () => {
     expect(header?.className).toContain('bg-card')
     expect(header?.className).toContain('px-6')
     expect(header?.className).toContain('py-4')
-    // Actions are bottom-aligned next to the title block.
     expect(header?.className).toContain('items-end')
 
     const titleBlock = header?.firstElementChild as HTMLElement
@@ -96,7 +95,6 @@ describe('Page', () => {
 
     const root = screen.container.firstElementChild as HTMLElement
     expect(root.dataset.layout).toBe('fixed')
-    // `data-layout=fixed` is what gives the sidebar inset the viewport height.
     expect(root.className).toContain('h-full')
 
     const content = query(

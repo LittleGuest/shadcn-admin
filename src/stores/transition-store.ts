@@ -6,17 +6,12 @@ const TRANSITION_STORAGE_KEY = 'transition-preference-storage'
 export type TransitionName = 'fade' | 'fade-slide' | 'fade-up' | 'fade-down'
 
 export type TransitionPreferences = {
-  /** Animate the page content when the route changes. Matches vben `transition.enable`. */
   enabled: boolean
-  /** Show the content loading spinner while navigating. Matches vben `transition.loading`. */
   loading: boolean
-  /** Show the top progress bar while navigating. Matches vben `transition.progress`. */
   progress: boolean
-  /** Page transition preset. Matches vben `transition.name`. */
   name: TransitionName
 }
 
-// Defaults mirror vben's `transition` preferences.
 export const DEFAULT_TRANSITION_PREFERENCES: TransitionPreferences = {
   enabled: true,
   loading: true,

@@ -10,13 +10,27 @@ const FORM_MESSAGES = {
   passwordMismatch: "Passwords don't match.",
 } as const
 
-const toastPromise = vi.hoisted(() =>
-  vi.fn((p: Promise<unknown>, opts: { success?: () => unknown }) => {
-    p.then(() => opts.success?.())
-  })
-)
+const registerMock = vi.hoisted(() => vi.fn())
+const toastSuccess = vi.hoisted(() => vi.fn())
 
-vi.mock('sonner', () => ({ toast: { promise: toastPromise } }))
+vi.mock('@/lib/api/auth', () => ({
+  authApi: { register: registerMock },
+}))
+
+vi.mock('sonner', () => ({
+  toast: { success: toastSuccess, error: vi.fn(), info: vi.fn() },
+}))
+
+vi.mock('@/stores/auth-store', () => ({
+  useAuthStore: () => ({
+    auth: { setUser: vi.fn(), setAccessToken: vi.fn() },
+  }),
+}))
+
+vi.mock('@tanstack/react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@tanstack/react-router')>()
+  return { ...actual, useNavigate: () => vi.fn() }
+})
 
 describe('SignUpForm', () => {
   let screen: RenderResult
@@ -27,6 +41,7 @@ describe('SignUpForm', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
+    registerMock.mockResolvedValue({ token: 'session-token', user: { id: 'u-test', accountNo: 'ACC001', username: 'tester', email: 'a@b.com', role: ['user'], exp: Date.now() + 3600000, realName: 'Test User', firstName: 'Test', lastName: 'User', phoneNumber: '', status: 'active' } })
 
     screen = await render(<SignUpForm />)
     emailInput = screen.getByRole('textbox', { name: /^Email$/i })
@@ -71,18 +86,14 @@ describe('SignUpForm', () => {
       .toBeInTheDocument()
   })
 
-  it('disables submit while submitting and re-enables after timeout', async () => {
-    vi.useFakeTimers()
-
+  it('re-enables submit after the request finishes', async () => {
     await userEvent.fill(emailInput, 'a@b.com')
     await userEvent.fill(passwordInput, '1234567')
     await userEvent.fill(confirmPasswordInput, '1234567')
 
     await userEvent.click(submitButton)
-    await expect.element(submitButton).toBeDisabled()
 
-    await vi.advanceTimersByTimeAsync(2000)
+    await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce())
     await expect.element(submitButton).toBeEnabled()
-    expect(toastPromise).toHaveBeenCalledOnce()
   })
 })

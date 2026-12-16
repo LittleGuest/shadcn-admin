@@ -9,11 +9,6 @@ type FormRowProps = {
   className?: string
 }
 
-/**
- * Horizontal form row used by the profile panels, mirroring vben's
- * `layout: 'horizontal'` form: a fixed label column on the left and the
- * control on the right.
- */
 export function FormRow({ label, htmlFor, children, className }: FormRowProps) {
   return (
     <div
@@ -45,10 +40,6 @@ type SettingSwitchListProps = {
   onChange: (fieldName: string, value: boolean) => void
 }
 
-/**
- * Bordered switch list shared by the security and notification panels,
- * mirroring vben's `ProfileSecuritySetting` / `ProfileNotificationSetting`.
- */
 export function SettingSwitchList({ items, onChange }: SettingSwitchListProps) {
   return (
     <form className='space-y-8'>

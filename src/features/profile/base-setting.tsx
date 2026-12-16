@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { profileApi, type ProfileData } from '@/lib/api/profile'
+import { ApiError } from '@/lib/api/client'
+import { queryClient } from '@/lib/query-client'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -17,14 +21,20 @@ import { FormRow } from './components/setting-form'
 
 type RoleValue = 'super' | 'user' | 'test'
 
-export function BaseSetting() {
+export function BaseSetting({ profile }: { profile?: ProfileData }) {
   const { t } = useTranslation()
   const user = sidebarData.user
-  const [realName, setRealName] = useState(user.name)
-  const [username, setUsername] = useState(user.name)
-  const [roles, setRoles] = useState<RoleValue[]>(['super'])
+  const [realName, setRealName] = useState(profile?.realName ?? user.name)
+  const [username, setUsername] = useState(profile?.username ?? user.name)
+  const [roles, setRoles] = useState<RoleValue[]>(() =>
+    profile
+      ? profile.roles.filter((role): role is RoleValue =>
+          ['super', 'user', 'test'].includes(role)
+        )
+      : ['super']
+  )
   const [introduction, setIntroduction] = useState(
-    'I own a computer, and I enjoy building things.'
+    profile?.introduction ?? 'I own a computer, and I enjoy building things.'
   )
 
   const roleOptions: Array<{ value: RoleValue; label: string }> = [
@@ -47,6 +57,17 @@ export function BaseSetting() {
       onSubmit={(event) => {
         event.preventDefault()
         showSubmittedData({ realName, username, roles, introduction })
+        void profileApi
+          .update({ realName, username, introduction })
+          .then(() => {
+            toast.success(t('profile.base.update'))
+            return queryClient.invalidateQueries({ queryKey: ['profile'] })
+          })
+          .catch((error) =>
+            toast.error(
+              error instanceof ApiError ? error.message : t('common.toast.error')
+            )
+          )
       }}
     >
       <FormRow label={t('profile.base.name')} htmlFor='profile-name'>

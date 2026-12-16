@@ -23,7 +23,6 @@ import {
 import { LanguageSwitch } from '@/components/language-switch'
 import { ThemeSwitch } from '@/components/theme-switch'
 
-/** vben only shows the first 7 built-in presets in the auth toolbar. */
 const AUTH_COLOR_PRESETS = THEME_COLOR_PRESETS.slice(0, 7)
 
 const AUTH_LAYOUTS: Array<{
@@ -36,10 +35,6 @@ const AUTH_LAYOUTS: Array<{
   { value: 'panel-right', label: 'alignRight', icon: PanelRight },
 ]
 
-/**
- * Authentication page toolbar, ported from vben's `AuthenticationToolbar`:
- * color presets, panel position, language and theme switches.
- */
 export function AuthToolbar() {
   const { t } = useTranslation()
   const { primaryColor, setPrimaryColor } = useTheme()

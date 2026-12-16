@@ -45,7 +45,6 @@ function DialogContent({
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
-  /** Extra classes for the built-in close button (position, size). */
   closeClassName?: string
 }) {
   return (

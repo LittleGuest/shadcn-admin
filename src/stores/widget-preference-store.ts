@@ -3,7 +3,6 @@ import { persist } from 'zustand/middleware'
 
 const WIDGET_PREFERENCE_STORAGE_KEY = 'widget-preference-storage'
 
-/** Header widgets that can be shown, hidden or reordered. */
 export type WidgetKey =
   | 'globalSearch'
   | 'preferences'
@@ -16,15 +15,6 @@ export type WidgetKey =
   | 'lockScreenBtn'
   | 'logoutBtn'
 
-/**
- * Where a widget is rendered. Mirrors vben's `widget.*ButtonPosition`:
- * - `auto`: only for the preferences button, falls back to `fixed` or `header`
- *   depending on the current layout (vben's `preferencesButtonPosition`).
- * - `fixed`: floating on the right edge of the viewport (preferences only).
- * - `header`: inline in the layout header.
- * - `user-dropdown`: inside the user dropdown menu.
- * - `none`: hidden.
- */
 export type WidgetPosition =
   | 'auto'
   | 'fixed'
@@ -33,11 +23,8 @@ export type WidgetPosition =
   | 'user-dropdown'
 
 export type WidgetPreferences = {
-  /** Header widget order. Matches vben `widget.order`. */
   order: WidgetKey[]
-  /** Where each widget is rendered. Matches vben's `widget.*ButtonPosition`. */
   position: Record<WidgetKey, WidgetPosition>
-  /** Whether each widget is rendered. Kept in sync with `position`. */
   visibility: Record<WidgetKey, boolean>
 }
 
@@ -54,8 +41,6 @@ const DEFAULT_WIDGET_ORDER: WidgetKey[] = [
   'logoutBtn',
 ]
 
-// vben renders every widget in the header by default. The preferences button
-// uses `auto`, which keeps it in the header while the header is available.
 const DEFAULT_WIDGET_POSITIONS: Record<WidgetKey, WidgetPosition> =
   Object.fromEntries(
     DEFAULT_WIDGET_ORDER.map((key) => [
@@ -64,7 +49,6 @@ const DEFAULT_WIDGET_POSITIONS: Record<WidgetKey, WidgetPosition> =
     ])
   ) as Record<WidgetKey, WidgetPosition>
 
-// Defaults mirror vben's `widget.order` / button positions.
 export const DEFAULT_WIDGET_PREFERENCES: WidgetPreferences = {
   order: DEFAULT_WIDGET_ORDER,
   position: DEFAULT_WIDGET_POSITIONS,
@@ -77,7 +61,6 @@ interface WidgetPreferenceState extends WidgetPreferences {
   setPosition: (key: WidgetKey, position: WidgetPosition) => void
   setVisible: (key: WidgetKey, visible: boolean) => void
   setOrder: (order: WidgetKey[]) => void
-  /** Move a widget before another one, used by drag & drop reordering. */
   reorderWidgets: (fromKey: WidgetKey, toKey: WidgetKey) => void
   reset: () => void
 }
@@ -132,7 +115,6 @@ export const useWidgetPreferenceStore = create<WidgetPreferenceState>()(
         visibility,
         position,
       }),
-      // Older persisted state has no `position`; keep defaults for those keys.
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<WidgetPreferences>
         return {
@@ -147,22 +129,12 @@ export const useWidgetPreferenceStore = create<WidgetPreferenceState>()(
 )
 
 export type WidgetPositionContext = {
-  /** Whether the layout header is visible. */
   headerEnabled: boolean
-  /** Whether the tabbar is in content-maximize mode. */
   contentMaximized: boolean
   isMobile: boolean
-  /** Whether the current layout hides the header region entirely. */
   isFullContent?: boolean
 }
 
-/**
- * Resolve a widget position, mirroring vben's `preferencesButtonPosition`
- * `auto` fallback: the button is rendered in the header, and only floats on
- * the right edge when there is no header to host it (vben's
- * `isShowHeaderNav` is simply `header.enable`), when the layout is
- * `full-content`, on mobile, or while the content area is maximized.
- */
 export function resolveWidgetPosition(
   key: WidgetKey,
   position: WidgetPosition,

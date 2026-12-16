@@ -118,9 +118,15 @@ pnpm preview
 pnpm test:browser:install
 ```
 
-演示账号：密码任意 7 位以上即可登录，邮箱前缀决定角色 —— `super@…` 为超级管理员（全部菜单）、`admin@…` 为管理员（可见用户管理，不含「设置」与「示例」分组）、其他邮箱为普通用户。
+演示账号（由 `shadcn-admin-api` 种子数据提供，密码均为 `12345678`）：
 
-把访问模式切到「后端」后，菜单会实时请求 `/api/menu/all`；该接口由仓库内的 mock 提供，无需额外启动服务。
+| 账号              | 角色              | 可见范围                                       |
+| ----------------- | ----------------- | ---------------------------------------------- |
+| super@example.com | `super`           | 全部菜单，包含「示例」与 vben 项目入口         |
+| admin@example.com | `admin`           | 用户管理；「设置」保留入口但访问落 403         |
+| user@example.com  | `user` / `manager`| 日常页面，看不到用户管理与「设置」             |
+
+后端默认开启，菜单与业务数据全部来自 `../shadcn-admin-api`（Axum + sea-orm + sa-token）。启动方式见下方「真实后端」。
 
 环境变量（可选）：复制 `.env.example` 为 `.env`，填入 `VITE_CLERK_PUBLISHABLE_KEY` 后可体验 Clerk 登录示例；不配置时其余页面不受影响。
 
@@ -159,7 +165,7 @@ src/
 | `@vben-core/shadcn-ui`               | `src/components/ui`（shadcn/ui + Base UI）                              |
 | `generateRoutesByBackend`            | `src/lib/menu-adapter.ts`                                               |
 | `fetchMenuListAsync`（`/menu/all`）  | `src/lib/menu-api.ts` + `src/stores/menu-store.ts`                      |
-| `apps/backend-mock`                  | `mock/menu-server.mjs`（dev / preview 挂载）                            |
+| `apps/backend-mock`                  | `../shadcn-admin-api`（Axum + sea-orm，真实菜单与业务数据）             |
 | `preferences.ts` 默认值              | `src/context/layout-provider.tsx`、`src/lib/layout-presets.ts`          |
 
 ## 后端菜单接口（`app.accessMode = backend`）
@@ -188,7 +194,31 @@ Authorization: Bearer <token>
 - 菜单请求 401 会清空会话并跳登录页，其它失败交给路由错误页，不会退化成空菜单；
 - 切换账号或退出登录会清空菜单缓存，避免沿用上一个账号的树。
 
-本地调试不需要另起服务：`mock/menu-data.mjs` 是菜单树，`mock/menu-server.mjs` 按 `auth_user` 会话过滤并返回，`mock/vite-plugin.mjs` 把它挂到 `pnpm dev` 和 `pnpm preview` 上。用 `super@…` / `admin@…` / 其他邮箱登录后切到「后端」模式即可对比：`admin` 能看到「设置」但打开是 403，`user` 看不到「用户」且 `/users` 直接 404。
+### 真实后端
+
+菜单与业务接口由 `../shadcn-admin-api` 提供，`pnpm dev` / `pnpm preview` 通过 Vite 代理把 `/api` 转发到 `http://127.0.0.1:8080`。
+
+```bash
+cd ../shadcn-admin-api
+cargo run            # 默认 sqlite://shadcn-admin.db，首次启动自动建表并写入种子数据
+```
+
+常用环境变量（后端）：
+
+| 变量               | 默认值                                             | 说明                                         |
+| ------------------ | -------------------------------------------------- | -------------------------------------------- |
+| `DATABASE_URL`     | `sqlite://shadcn-admin.db?mode=rwc`                 | 生产可换成 `postgres://user:pass@host/db`    |
+| `SERVER_ADDR`      | `127.0.0.1:8080`                                    | 监听地址                                     |
+| `CORS_ORIGINS`     | 本地 5173 / 4173                                    | 逗号分隔的浏览器来源                         |
+| `SA_TOKEN_TIMEOUT` | `86400`                                             | 会话秒数，读取请求时自动续期                 |
+| `EXPOSE_DEV_CODES` | `true`                                              | 开发环境在响应里返回 OTP / 短信验证码        |
+| `SEED_DATA`        | `true`                                              | 空库时写入演示数据                           |
+
+前端默认使用 `backend` 访问模式，菜单树来自 `menus` / `role_menus`，按账号角色过滤；`admin` 能看到「设置」但打开是 403，`user` 看不到「用户」且 `/users` 直接 404。
+
+已接入的真实数据：登录 / 注册 / 忘记密码 / OTP / 短信验证码 / 扫码登录、动态菜单、用户 CRUD、任务 CRUD 与 CSV 导入、应用连接状态、聊天会话与发送消息、通知已读 / 删除 / 清空、分析页与工作台数据、个人资料与设置、权限码。
+
+> 演示环境下 OTP 与短信验证码会通过 `devCode` 字段直接返回；生产部署时设置 `EXPOSE_DEV_CODES=false` 并接入邮件 / 短信服务。
 
 ## 当前进度与已知差异
 
@@ -196,10 +226,10 @@ Authorization: Bearer <token>
 
 仍在推进或有意的差异：
 
-- 示例数据为本地 mock（用户、任务、应用、聊天等），未接入真实后端；
-- 角色来自登录邮箱前缀（`super` / `admin` / 其他），vben 由后端返回；会话（token 与用户角色）存入 cookie，刷新后仍保留；
-- `backend` 访问模式已实现，但菜单服务是随仓库提供的本地 mock（`mock/menu-server.mjs`，dev 与 preview 均挂载 `/api/menu/all`）；接入真实服务时设置 `VITE_API_BASE_URL` 即可，接口形状见下文「后端菜单接口」；
-- 登录过期由本地 `exp` 计时触发，vben 由接口 401 触发；`loginExpiredMode` 默认值与 vben 一致为 `page`；`enableRefreshToken` 用本地记住的账号模拟刷新令牌，没有真实接口；
+- 角色、菜单与业务数据均来自 `shadcn-admin-api`；会话 token 由 sa-token 下发并存入 cookie，刷新后仍保留；
+- sa-token 默认使用内存存储，重启后端会要求重新登录；多实例部署需切换到 Redis 或数据库存储；
+- 登录过期先调用 `/auth/refresh` 续期，失败后按 `loginExpiredMode` 展示 `page` / `modal`；本地 `exp` 计时仍保留，用于提前触发；
+- OTP / 短信登录没有接邮件与短信网关，演示环境通过 `devCode` 返回验证码；扫码登录需要已登录会话在同一个 API 上确认，页面提供「使用当前账号确认」按钮便于本地验证；
 - 未移植 vben 的表单设计器、工作流等扩展应用；
 - 组件层基于 shadcn/ui，DOM 结构与 class 命名和 vben 不同，视觉与交互以对齐为准；
 - 主题色已由主色生成 50–950 色阶（`--primary-50 … --primary-950`），但基础 token 仍沿用 shadcn 命名（`--primary` / `--ring`）；

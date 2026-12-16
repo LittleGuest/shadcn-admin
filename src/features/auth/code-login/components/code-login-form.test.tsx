@@ -6,6 +6,16 @@ import { CodeLoginForm } from './code-login-form'
 const navigate = vi.fn()
 const setUserMock = vi.fn()
 const setAccessTokenMock = vi.fn()
+const sendCodeMock = vi.hoisted(() => vi.fn())
+const codeLoginMock = vi.hoisted(() => vi.fn())
+
+vi.mock('@/lib/api/auth', () => ({
+  authApi: { sendSmsCode: sendCodeMock, codeLogin: codeLoginMock },
+}))
+
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+}))
 
 vi.mock('@/stores/auth-store', () => ({
   useAuthStore: () => ({
@@ -38,6 +48,11 @@ describe('CodeLoginForm', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
+    sendCodeMock.mockResolvedValue({
+      target: '13800138000',
+      expiresIn: 60,
+    })
+    codeLoginMock.mockResolvedValue({ token: 'session-token', user: { id: 'u-test', accountNo: 'ACC001', username: 'tester', email: 'a@b.com', role: ['user'], exp: Date.now() + 3600000, realName: 'Test User', firstName: 'Test', lastName: 'User', phoneNumber: '', status: 'active' } })
 
     screen = await render(<CodeLoginForm />)
     mobileInput = screen.getByRole('textbox', { name: /^Mobile$/i })
@@ -96,13 +111,13 @@ describe('CodeLoginForm', () => {
     await vi.waitFor(() => expect(setUserMock).toHaveBeenCalledOnce())
     expect(setUserMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        email: '13800138000@phone.local',
-        accountNo: expect.any(String),
-        role: expect.any(Array),
+        email: 'a@b.com',
+        accountNo: 'ACC001',
+        role: ['user'],
         exp: expect.any(Number),
       })
     )
-    expect(setAccessTokenMock).toHaveBeenCalledWith('mock-access-token')
+    expect(setAccessTokenMock).toHaveBeenCalledWith('session-token')
 
     await vi.waitFor(() =>
       expect(navigate).toHaveBeenCalledWith({ to: '/', replace: true })

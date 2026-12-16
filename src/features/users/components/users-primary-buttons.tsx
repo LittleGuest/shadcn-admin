@@ -4,11 +4,6 @@ import { Button } from '@/components/ui/button'
 import { AccessControl } from '@/components/access-control'
 import { useUsers } from './users-provider'
 
-/**
- * Toolbar of the users page. The buttons are gated by permission codes
- * (vben's `AccessControl`) instead of roles: both `super` and `admin` may open
- * the page, but the mock code sets differ, so the toolbar differs too.
- */
 export function UsersPrimaryButtons() {
   const { setOpen } = useUsers()
   const { t } = useTranslation()

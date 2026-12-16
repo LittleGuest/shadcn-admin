@@ -4,16 +4,10 @@ import { getVersionTag } from '@/lib/check-updates'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 
 type CheckUpdatesProps = {
-  /** Polling interval in minutes, mirroring vben's `checkUpdatesInterval`. */
   checkUpdatesInterval?: number
-  /** URL used to read the deployed version tag (`etag` / `last-modified`). */
   checkUpdateUrl?: string
 }
 
-/**
- * Periodically checks whether a new deployment is available and prompts the
- * user to refresh. Mirrors vben's `CheckUpdates` widget.
- */
 export function CheckUpdates({
   checkUpdatesInterval = 1,
   checkUpdateUrl = import.meta.env.BASE_URL || '/',
@@ -37,7 +31,6 @@ export function CheckUpdates({
       const versionTag = await getVersionTag(checkUpdateUrl)
       if (!versionTag) return
 
-      // The first successful check only records the baseline version.
       if (!lastVersionTagRef.current) {
         lastVersionTagRef.current = versionTag
         return
@@ -59,7 +52,6 @@ export function CheckUpdates({
       )
     }
 
-    // Re-check immediately when the tab becomes visible again, like vben.
     const handleVisibilityChange = () => {
       if (document.hidden) {
         stop()

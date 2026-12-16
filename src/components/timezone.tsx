@@ -17,11 +17,6 @@ import {
 } from '@/components/ui/dialog'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
-/**
- * Controlled timezone dialog. vben's `TimezoneButton` exposes `open()` so the
- * user-dropdown menu item can trigger it with the button hidden; here the
- * dialog itself is simply controlled from the outside.
- */
 export function TimezoneDialog({
   open,
   onOpenChange,

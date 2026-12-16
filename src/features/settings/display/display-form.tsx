@@ -53,7 +53,6 @@ const createDisplayFormSchema = (t: TFunction) =>
 
 type DisplayFormValues = z.infer<ReturnType<typeof createDisplayFormSchema>>
 
-// This can come from your database or API.
 const defaultValues: Partial<DisplayFormValues> = {
   items: ['recents', 'home'],
 }

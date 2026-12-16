@@ -3,7 +3,6 @@ import { persist } from 'zustand/middleware'
 
 const COPYRIGHT_STORAGE_KEY = 'copyright-storage'
 
-// Defaults follow vben's `copyright` preferences.
 export const DEFAULT_COPYRIGHT = {
   enabled: true,
   companyName: 'Vben',

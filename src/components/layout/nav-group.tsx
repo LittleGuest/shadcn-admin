@@ -37,7 +37,6 @@ import {
   type NavGroup as NavGroupProps,
 } from './types'
 
-/** Tailwind classes for vben's `badgeVariants` map (`menu-badge.vue`). */
 const BADGE_VARIANTS: Record<NonNullable<NavItem['badgeVariants']>, string> = {
   default: 'bg-gray-500',
   destructive: 'bg-destructive',
@@ -56,14 +55,9 @@ export function NavGroup({
   const { t } = useTranslation()
   const href = useLocation({ select: (location) => location.href })
 
-  // vben's `sidebar.collapsedShowTitle` keeps the menu title visible below the
-  // icon while the sidebar is collapsed to icons.
   const showCollapsedTitle =
     state === 'collapsed' && !isMobile && sidebarCollapsedShowTitle
 
-  // Accordion mode keeps at most one submenu expanded across the whole sidebar,
-  // matching vben's `navigation.accordion` behaviour (one `Menu` instance for
-  // every group). The active group is expanded initially.
   const navMenu = useNavMenu()
   const activeItemTitle = items.find(
     (item) => !!item.items && checkIsActive(href, item, true)
@@ -74,14 +68,12 @@ export function NavGroup({
   const openKeys = navMenu ? navMenu.openKeys : localOpenKeys
   const setOpenKeys = navMenu ? navMenu.setOpenKeys : setLocalOpenKeys
 
-  // Expand the active submenu on mount, like vben's `initMenu`.
   useEffect(() => {
     if (!activeItemTitle) return
     setOpenKeys((previous) => {
       if (previous.includes(activeItemTitle)) return previous
       return accordion ? [activeItemTitle] : [...previous, activeItemTitle]
     })
-    // Mount-only: later expansions follow the user's clicks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -145,7 +137,6 @@ function NavBadge({
   item: Pick<NavItem, 'badge' | 'badgeType' | 'badgeVariants'>
   className?: string
 }) {
-  // vben's `badgeVariants` map (`menu-badge.vue`).
   const variantClass = BADGE_VARIANTS[item.badgeVariants ?? 'default']
 
   if (item.badgeType === 'dot') {
@@ -187,22 +178,15 @@ function NavBadge({
   )
 }
 
-/** A badge is rendered for a dot badge or any textual badge. */
 function hasNavBadge(item: NavItem) {
   return item.badgeType === 'dot' || !!item.badge
 }
 
-/** vben's `meta.activeIcon`: swapped in while the entry owns the route. */
 function NavIcon({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = active && item.activeIcon ? item.activeIcon : item.icon
   return Icon ? <Icon aria-hidden='true' /> : null
 }
 
-/**
- * Anchor used by a menu item. Internal items navigate through the router,
- * while http(s) links and `newWindow` items open in a new browser tab,
- * matching vben's `useNavigation`.
- */
 function navItemAnchor(item: NavLink, onNavigate: () => void) {
   if (opensInNewWindow(item)) {
     return (
@@ -373,13 +357,12 @@ function SidebarMenuCollapsedDropdown({
 }
 
 function checkIsActive(href: string, item: NavItem, mainNav = false) {
-  // External links never match the current route.
   if (opensInNewWindow(item)) return false
 
   return (
-    href === item.url || // /endpint?search=param
-    href.split('?')[0] === item.url || // endpoint
-    !!item?.items?.filter((i) => i.url === href).length || // if child nav is active
+    href === item.url ||
+    href.split('?')[0] === item.url ||
+    !!item?.items?.filter((i) => i.url === href).length ||
     (mainNav &&
       href.split('/')[1] !== '' &&
       href.split('/')[1] === item?.url?.split('/')[1])

@@ -10,10 +10,6 @@ type WorkbenchTodoProps = {
   className?: string
 }
 
-/**
- * Todo list, mirroring vben's `WorkbenchTodo`. Checking an item strikes it
- * through and dims it.
- */
 export function WorkbenchTodo({ title, items, className }: WorkbenchTodoProps) {
   const [todos, setTodos] = useState(items)
 

@@ -20,10 +20,8 @@ import { useSearch } from '@/context/search-provider'
 import { useNavGroups } from '@/hooks/use-nav-groups'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 
-/** vben stores the recent search list per host in `localStorage`. */
 const SEARCH_HISTORY_STORAGE_PREFIX = '__search-history-'
 
-/** How many recent entries the empty-keyword list shows. */
 const MAX_HISTORY = 10
 
 type HistoryEntry = {
@@ -35,7 +33,6 @@ function getSearchHistoryStorageKey() {
   return `${SEARCH_HISTORY_STORAGE_PREFIX}${window.location.hostname}__`
 }
 
-/** Read the stored search history, ignoring corrupted payloads. */
 function readSearchHistory(): HistoryEntry[] {
   try {
     const raw = localStorage.getItem(getSearchHistoryStorageKey())
@@ -59,11 +56,9 @@ function writeSearchHistory(history: HistoryEntry[]) {
   try {
     localStorage.setItem(getSearchHistoryStorageKey(), JSON.stringify(history))
   } catch {
-    // Storage may be unavailable (private mode); history is best effort.
   }
 }
 
-/** Remove duplicates by url, keeping the first occurrence. */
 function uniqueByUrl(entries: SearchEntry[]) {
   const seen = new Set<string>()
   return entries.filter((entry) => {
@@ -74,11 +69,6 @@ function uniqueByUrl(entries: SearchEntry[]) {
   })
 }
 
-/**
- * Global search palette, mirroring vben's `GlobalSearch` / `SearchPanel`:
- * fuzzy menu search, per-host search history, `↑` / `↓` / `Enter` navigation
- * and a per-row remove action.
- */
 export function CommandMenu() {
   const navigate = useNavigate()
   const { open, setOpen } = useSearch()
@@ -94,17 +84,12 @@ export function CommandMenu() {
   const [keyword, setKeyword] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const [history, setHistory] = useState<HistoryEntry[]>(readSearchHistory)
-  // Entries dismissed while searching (vben splices its local result list).
   const [dismissed, setDismissed] = useState<string[]>([])
   const [wasOpen, setWasOpen] = useState(open)
 
   const listRef = useRef<HTMLDivElement>(null)
-  // Hovering must not fight the keyboard selection, matching vben's
-  // `isNavigating` flag that is reset on the next mouse move.
   const keyboardNavigating = useRef(false)
 
-  // Every open starts from a clean palette with the stored history loaded,
-  // mirroring vben's `onOpenChange` reset.
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) {
@@ -146,7 +131,6 @@ export function CommandMenu() {
     )
   }, [dismissed, entries, entryByUrl, history, keyword, t])
 
-  // Keep the selected row in view when the keyboard moves the selection.
   useEffect(() => {
     if (!open) return
     const element = listRef.current?.querySelector<HTMLElement>(
@@ -222,14 +206,12 @@ export function CommandMenu() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
-        // vben's modal sits 10vh below the top edge, without a border.
         closeClassName='top-3'
         className='top-[10vh] max-h-[80%] w-full translate-y-0 gap-0 overflow-hidden rounded-lg border-0 p-0 shadow-2xl sm:max-w-[37.5rem]'
       >
         <DialogTitle className='sr-only'>
           {t('common.globalSearch.title')}
         </DialogTitle>
-        {/* vben's modal header: `px-5 py-2` with a bottom border. */}
         <div className='flex items-center border-b px-5 py-2'>
           <SearchIcon
             className='me-2 size-4 shrink-0 text-muted-foreground'
@@ -294,9 +276,6 @@ export function CommandMenu() {
                       active && 'bg-primary text-primary-foreground'
                     )}
                     onClick={() => selectEntry(entry)}
-                    // Follow the pointer only when it really moves: a layout
-                    // shift under a resting cursor must not steal the keyboard
-                    // selection.
                     onMouseMove={() => {
                       if (keyboardNavigating.current) return
                       if (activeIndex === index) return
@@ -305,7 +284,6 @@ export function CommandMenu() {
                   >
                     <Icon className='me-2 size-5 shrink-0' aria-hidden='true' />
                     <span className='flex-1 truncate'>{title}</span>
-                    {/* vben reveals the remove action only on hover. */}
                     <button
                       type='button'
                       aria-label={t('common.globalSearch.remove', { title })}
@@ -324,7 +302,6 @@ export function CommandMenu() {
           )}
         </div>
 
-        {/* vben's modal footer lists the keyboard shortcuts. */}
         <div className='flex w-full items-center justify-start p-2 text-xs text-muted-foreground'>
           <div className='me-2 flex items-center'>
             <CornerDownLeft className='me-1 size-3' aria-hidden='true' />

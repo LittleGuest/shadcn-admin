@@ -10,7 +10,6 @@ type AnalysisChartCardProps = React.HTMLAttributes<HTMLDivElement> & {
   title: string
 }
 
-/** Chart card wrapper, mirroring vben's `AnalysisChartCard`. */
 export function AnalysisChartCard({
   title,
   children,

@@ -22,16 +22,10 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
-// import { AppTitle } from './app-title'
 import { sidebarData } from './data/sidebar-data'
 import { NavGroup } from './nav-group'
 import { type Team } from './types'
 
-/**
- * vben's `VbenLogo` (`@core/ui-kit/shadcn-ui/src/components/logo/logo.vue`):
- * a square brand icon plus a single-line bold title, icon-only while
- * collapsed (`gap-2 px-3` / collapsed `w-full p-0 justify-center`).
- */
 function SidebarLogo({
   team,
   collapsed = false,
@@ -61,10 +55,6 @@ function SidebarLogo({
   )
 }
 
-/**
- * Thin strip on the sidebar's inline-end edge that resizes the sidebar width
- * on drag, mirroring vben's `sidebar.draggable` preference.
- */
 function SidebarDragHandle() {
   const { sidebarWidth, setSidebarWidth } = useLayout()
   const { t } = useTranslation()
@@ -80,7 +70,6 @@ function SidebarDragHandle() {
       const previousCursor = document.body.style.cursor
       const previousUserSelect = document.body.style.userSelect
 
-      // Disable the sidebar width transition so dragging feels immediate.
       document.documentElement.classList.add('sidebar-resizing')
       document.body.style.cursor = 'col-resize'
       document.body.style.userSelect = 'none'
@@ -117,16 +106,10 @@ function SidebarDragHandle() {
 }
 
 type AppSidebarProps = {
-  /** Temporarily expanded because the collapsed sidebar is hovered. */
   hoverExpanded?: boolean
-  /** Reports hover enter/leave so the layout can implement `expandOnHover`. */
   onHoverChange?: (hovered: boolean) => void
 }
 
-/**
- * Collapse / pin buttons rendered at the bottom of the sidebar, mirroring
- * vben's `sidebar.buttons` preference (`collapsedButton` and `fixedButton`).
- */
 function SidebarActionButtons() {
   const {
     collapsible,
@@ -143,14 +126,10 @@ function SidebarActionButtons() {
   if (isMobile || collapsible === 'none') return null
 
   const showCollapseButton = sidebarCollapsedButton
-  // vben hides the fixed button while the sidebar is collapsed.
   const showFixedButton = sidebarFixedButton && !sidebarCollapsed
 
   if (!showCollapseButton && !showFixedButton) return null
 
-  // vben reserves a 42px strip at the bottom of the sidebar and pins both
-  // actions to it (`bottom-2 left-3` / `bottom-2 right-3` in
-  // `layout-sidebar.vue`), instead of laying them out in a padded footer row.
   return (
     <div className='relative h-[42px] shrink-0'>
       {showCollapseButton && (
@@ -194,11 +173,6 @@ function SidebarActionButtons() {
   )
 }
 
-/**
- * First column of vben's two-column layouts (`sidebar-mixed-nav` and
- * `header-mixed-nav`): a narrow rail listing the current root menus. Selecting
- * an entry switches the second column, matching vben's `LayoutMixedMenu`.
- */
 function MixedNavRail({
   entries,
   onSelect,
@@ -213,7 +187,6 @@ function MixedNavRail({
   }[]
   onSelect: (key: string) => void
   onExpand: () => void
-  /** Applies the dark palette to the rail only (`semiDarkSidebar`). */
   dark?: boolean
 }) {
   const { t } = useTranslation()
@@ -230,8 +203,6 @@ function MixedNavRail({
         dark && 'dark'
       )}
     >
-      {/* vben sizes the sidebar logo slot to `headerHeight - 1` so the slot's
-          bottom border lines up with the header's bottom border. */}
       <div className='flex h-[calc(var(--layout-header-height)-1px)] shrink-0 items-center justify-center border-b border-sidebar-border'>
         {BrandLogo && <BrandLogo className='size-8' aria-hidden='true' />}
       </div>
@@ -313,18 +284,10 @@ export function AppSidebar({
     (state) => state.semiDarkSidebarSub
   )
   const isMixedNav = layoutType === 'mixed-nav'
-  // vben's two-column presets (`sidebar-mixed-nav` / `header-mixed-nav`)
-  // render a root-menu rail plus the selected root's submenu.
   const isSidebarMixed = layoutType === 'sidebar-mixed-nav'
-  // `header-mixed-nav` moves the root menus into the header, so the rail lists
-  // the selected root's menus and the second column lists their children.
   const isHeaderMixed = layoutType === 'header-mixed-nav'
   const isTwoColumn = isSidebarMixed || isHeaderMixed
-  // `header-sidebar-nav` renders the logo in the full-width header, so the
-  // sidebar has no logo area (vben's `sidebarHeaderHeight` is 0).
   const isHeaderSidebarNav = layoutType === 'header-sidebar-nav'
-  // vben splits the mixed menu only when `navigation.split` is enabled, so with
-  // it disabled the sidebar keeps the complete navigation tree.
   const mixedSplit = isMixedNav && navigationSplit
   const splitNav = mixedSplit || isSidebarMixed
   const navGroups = splitNav
@@ -375,8 +338,6 @@ export function AppSidebar({
     handleSelectGroup(key)
   }
 
-  // While collapsed, vben overlays the submenu column on top of the content
-  // when `sidebar.expandOnHover` is enabled.
   const showPanel = isTwoColumn
     ? (state === 'expanded' || hoverExpanded) &&
       (!isHeaderMixed || headerMixedNav.panelVisible)
@@ -387,9 +348,6 @@ export function AppSidebar({
     <Sidebar
       collapsible={collapsible}
       variant={variant}
-      // vben themes the two columns independently (`semiDarkSidebar` for the
-      // rail, `semiDarkSidebarSub` for the submenu), so the container stays
-      // light and the dark palette is applied per column below.
       theme={!isTwoColumn && semiDarkSidebar ? 'dark' : 'light'}
       hoverExpanded={hoverExpanded}
       onMouseEnter={() => onHoverChange?.(true)}
@@ -419,7 +377,6 @@ export function AppSidebar({
               )}
             >
               <SidebarHeader className='h-[calc(var(--layout-header-height)-1px)] justify-center px-1 py-0'>
-                {/* vben's `side-extra-title` slot renders the full logo. */}
                 <SidebarLogo team={sidebarData.teams[0]} />
               </SidebarHeader>
               <SidebarContent>
@@ -437,13 +394,8 @@ export function AppSidebar({
         </div>
       ) : (
         <>
-          {/* vben renders the logo in the full-width header for
-              `header-sidebar-nav` and `mixed-nav`, so the sidebar has no logo
-              area there (`sidebarHeaderHeight` is 0). */}
           {!mixedSplit && !isHeaderSidebarNav && !isMixedNav && (
             <SidebarHeader className='h-[calc(var(--layout-header-height)-1px)] justify-center px-1 py-0'>
-              {/* vben collapses the logo to an icon while the sidebar is
-                  icon-only (`logoCollapsed` in `basic/layout.vue`). */}
               <SidebarLogo
                 team={sidebarData.teams[0]}
                 collapsed={state === 'collapsed' && !isMobile}

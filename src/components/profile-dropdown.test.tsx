@@ -2,6 +2,7 @@ import i18n from '@/locales/i18n'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, type RenderResult } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
+import { useAuthStore } from '@/stores/auth-store'
 import { useShortcutKeysStore } from '@/stores/shortcut-keys-store'
 import {
   DEFAULT_WIDGET_PREFERENCES,
@@ -39,8 +40,6 @@ async function renderDropdown() {
         <LayoutProvider>
           <SidebarProvider>
             <SearchProvider>
-              {/* Keep the trigger near the viewport top so the popup and its
-                 items stay within the 1280x800 test viewport for clicks. */}
               <div className='flex h-10 items-start p-2'>
                 <ProfileDropdown />
               </div>
@@ -60,6 +59,7 @@ async function openMenu(screen: RenderResult) {
 describe('ProfileDropdown (vben user-dropdown parity)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    useAuthStore.getState().auth.reset()
     void i18n.changeLanguage('en')
     useWidgetPreferenceStore.setState(DEFAULT_WIDGET_PREFERENCES)
     useShortcutKeysStore.setState({
@@ -78,7 +78,6 @@ describe('ProfileDropdown (vben user-dropdown parity)', () => {
     const screen = await renderDropdown()
     await openMenu(screen)
 
-    // Label chrome: p-3 label, size-12 avatar, green role badge, description.
     await expect
       .element(screen.getByText('Pro', { exact: true }))
       .toBeInTheDocument()
@@ -87,14 +86,12 @@ describe('ProfileDropdown (vben user-dropdown parity)', () => {
     expect(content?.className).toContain('p-0')
     expect(content?.className).toContain('pb-1')
 
-    // web-antd menus: Profile / Document / GitHub / Q&A, vben item chrome.
     for (const name of ['Profile', 'Document', /GitHub/, 'Q&A']) {
       const item = screen.getByRole('menuitem', { name }).elements()[0]!
       expect(item.className).toContain('leading-8')
       expect(item.className).toContain('mx-1')
     }
 
-    // Default positions keep lock / logout / widgets out of the dropdown.
     await expect
       .element(screen.getByText('Lock screen'))
       .not.toBeInTheDocument()
@@ -122,7 +119,6 @@ describe('ProfileDropdown (vben user-dropdown parity)', () => {
     expect(themeItem.className).toContain('leading-8')
 
     await userEvent.click(themeItem)
-    // vben keeps the dropdown open after toggling the theme.
     await expect.element(themeItem).toBeVisible()
     await vi.waitFor(() => {
       expect(document.documentElement.classList.contains('dark')).toBe(true)
@@ -142,7 +138,6 @@ describe('ProfileDropdown (vben user-dropdown parity)', () => {
 
     await expect.element(screen.getByText('Lock screen')).toBeInTheDocument()
     await expect.element(screen.getByText('Sign out')).toBeInTheDocument()
-    // vben shows `Alt` on Windows and `⌥` elsewhere.
     await expect
       .element(screen.getByText(/^(?:⌥|Alt) L$/))
       .toBeInTheDocument()
@@ -150,7 +145,6 @@ describe('ProfileDropdown (vben user-dropdown parity)', () => {
       .element(screen.getByText(/^(?:⌥|Alt) Q$/))
       .toBeInTheDocument()
 
-    // The lock entry opens the lock-screen dialog (vben's LockScreenModal).
     await userEvent.click(screen.getByText('Lock screen'))
     await vi.waitFor(() => {
       expect(
@@ -171,7 +165,6 @@ describe('ProfileDropdown (vben user-dropdown parity)', () => {
     const screen = await renderDropdown()
     await openMenu(screen)
 
-    // vben dropdown order after the menus: … Global Search, Refresh, Preferences.
     const names = [
       ...document
         .querySelector('[data-slot=dropdown-menu-content]')!
@@ -191,7 +184,6 @@ describe('ProfileDropdown (vben user-dropdown parity)', () => {
     expect(refreshItem.className).toContain('leading-8')
 
     await userEvent.click(screen.getByText('Preferences'))
-    // The controlled ConfigDrawer opens without its header trigger.
     await expect
       .element(screen.getByText('Theme Settings'))
       .toBeInTheDocument()
@@ -211,7 +203,6 @@ describe('ProfileDropdown (vben user-dropdown parity)', () => {
     await vi.waitFor(() => {
       expect(i18n.language).toBe('zh')
     })
-    // Selecting a locale closes the dropdown (vben's changeAppLocale flow).
     await expect
       .element(screen.getByText('satnaingdev@gmail.com'))
       .not.toBeInTheDocument()

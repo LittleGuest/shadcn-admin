@@ -1,11 +1,14 @@
+import { beforeEach } from 'vitest'
 import i18n from '@/locales/i18n'
+import { useAppPreferenceStore } from '@/stores/app-preference-store'
 import '@/styles/index.css'
 
-// Existing assertions are written against the English copy, so keep tests in English.
+beforeEach(() => {
+  useAppPreferenceStore.setState({ accessMode: 'frontend' })
+})
+
 i18n.changeLanguage('en')
 
-// Render without animations/transitions so tests observe the final UI state
-// immediately and never click through mid-animation overlays.
 const resetStyles = document.createElement('style')
 resetStyles.textContent = `
   *,

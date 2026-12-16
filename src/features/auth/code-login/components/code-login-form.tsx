@@ -7,8 +7,10 @@ import type { TFunction } from 'i18next'
 import { Loader2, LogIn } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { authApi } from '@/lib/api/auth'
+import { ApiError } from '@/lib/api/client'
 import { useAuthStore } from '@/stores/auth-store'
-import { sleep, cn } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -25,9 +27,7 @@ import {
   InputOTPSlot,
 } from '@/components/ui/input-otp'
 
-/** Length of the SMS verification code, matching vben's `CODE_LENGTH`. */
 const CODE_LENGTH = 6
-/** Seconds before the "send code" button can be used again. */
 const RESEND_SECONDS = 60
 
 const createFormSchema = (t: TFunction) =>
@@ -50,10 +50,6 @@ type CodeLoginFormProps = React.HTMLAttributes<HTMLFormElement> & {
   redirectTo?: string
 }
 
-/**
- * Mobile + SMS code sign-in form, ported from vben's `CodeLogin` page.
- * Mirrors `user-auth-form` for the mock authentication flow.
- */
 export function CodeLoginForm({
   className,
   redirectTo,
@@ -74,7 +70,6 @@ export function CodeLoginForm({
     },
   })
 
-  // Tick the resend countdown down to zero.
   useEffect(() => {
     if (countdown <= 0) return
     const timer = setTimeout(() => setCountdown((current) => current - 1), 1000)
@@ -85,37 +80,37 @@ export function CodeLoginForm({
     const valid = await form.trigger('mobile')
     if (!valid) return
 
-    setCountdown(RESEND_SECONDS)
-    toast.success(
-      t('auth.codeLogin.codeSent', { mobile: form.getValues('mobile') })
-    )
+    try {
+      const result = await authApi.sendSmsCode(form.getValues('mobile'))
+      setCountdown(RESEND_SECONDS)
+      toast.success(
+        t('auth.codeLogin.codeSent', { mobile: form.getValues('mobile') })
+      )
+      if (result.devCode) {
+        toast.info(t('auth.codeLogin.devCode', { code: result.devCode }))
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : t('common.toast.error')
+      )
+    }
   }
 
-  function onSubmit(data: CodeLoginFormValues) {
+  async function onSubmit(data: CodeLoginFormValues) {
     setIsLoading(true)
-
-    toast.promise(sleep(1000), {
-      loading: t('auth.codeLogin.loading'),
-      success: () => {
-        setIsLoading(false)
-
-        // Mock successful authentication; the backend contract is unchanged.
-        const mockUser = {
-          accountNo: 'ACC001',
-          email: `${data.mobile}@phone.local`,
-          role: ['user'],
-          exp: Date.now() + 24 * 60 * 60 * 1000, // 24 hours from now
-        }
-
-        auth.setUser(mockUser)
-        auth.setAccessToken('mock-access-token')
-
-        navigate({ to: redirectTo || '/', replace: true })
-
-        return t('auth.codeLogin.success', { mobile: data.mobile })
-      },
-      error: t('common.toast.error'),
-    })
+    try {
+      const session = await authApi.codeLogin(data.mobile, data.code)
+      auth.setUser(session.user)
+      auth.setAccessToken(session.token)
+      toast.success(t('auth.codeLogin.success', { mobile: data.mobile }))
+      navigate({ to: redirectTo || '/', replace: true })
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : t('common.toast.error')
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (

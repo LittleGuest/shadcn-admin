@@ -21,7 +21,7 @@ describe('useAppPreferenceStore', () => {
     ).toBe(true)
     expect(useAppPreferenceStore.getState().authPageLayout).toBe('panel-right')
     expect(useAppPreferenceStore.getState().loginExpiredMode).toBe('page')
-    expect(useAppPreferenceStore.getState().accessMode).toBe('frontend')
+    expect(useAppPreferenceStore.getState().accessMode).toBe('backend')
     expect(useAppPreferenceStore.getState().enablePreferences).toBe(true)
     expect(useAppPreferenceStore.getState().enableRefreshToken).toBe(false)
     expect(useAppPreferenceStore.getState().zIndex).toBe(200)

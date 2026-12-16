@@ -45,8 +45,6 @@ function UserManagement() {
 
   return (
     <UsersProvider>
-      {/* Same page shell as `/users`: the title bar is painted with `bg-card`
-          by `Page` instead of sitting on the deep layout background. */}
       <Page
         title={t('clerk.userManagement.title')}
         description={
@@ -85,7 +83,7 @@ function UserManagement() {
   )
 }
 
-const COUNTDOWN = 5 // Countdown second
+const COUNTDOWN = 5
 
 function Unauthorized() {
   const navigate = useNavigate()
@@ -96,7 +94,6 @@ function Unauthorized() {
   const [countdown, setCountdown] = useState(COUNTDOWN)
   const { t } = useTranslation()
 
-  // Set and run the countdown conditionally
   useEffect(() => {
     if (cancelled || opened) return
     const interval = setInterval(() => {
@@ -105,7 +102,6 @@ function Unauthorized() {
     return () => clearInterval(interval)
   }, [cancelled, opened])
 
-  // Navigate to sign-in page when countdown hits 0
   useEffect(() => {
     if (countdown > 0) return
     navigate({ to: '/clerk/sign-in' })

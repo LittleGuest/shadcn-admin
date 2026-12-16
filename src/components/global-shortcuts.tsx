@@ -4,12 +4,6 @@ import { useShortcutKeysStore } from '@/stores/shortcut-keys-store'
 import { LockScreenDialog } from '@/components/lock-screen'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 
-/**
- * Global keyboard shortcuts, mirroring vben's `shortcutKeys` preferences:
- * - `Alt + L` opens the lock-screen dialog.
- * - `Alt + Q` opens the sign-out dialog.
- * - `Alt + P` opens the preferences drawer.
- */
 export function GlobalShortcuts() {
   const enabled = useShortcutKeysStore((state) => state.enabled)
   const globalLockScreen = useShortcutKeysStore(
@@ -30,7 +24,6 @@ export function GlobalShortcuts() {
     if (!enabled) return
 
     const onKeyDown = (event: KeyboardEvent) => {
-      // Only plain `Alt + key` chords, ignoring auto-repeat.
       if (
         !event.altKey ||
         event.repeat ||

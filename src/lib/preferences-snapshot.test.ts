@@ -51,7 +51,6 @@ const context: PreferenceContextValues = {
   locale: 'en',
 }
 
-/** The values produced by "reset all settings", used by the diff check. */
 const defaultContext: PreferenceContextValues = {
   theme: {
     mode: 'system',

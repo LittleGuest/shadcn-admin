@@ -3,7 +3,6 @@ import { persist } from 'zustand/middleware'
 
 const TIMEZONE_STORAGE_KEY = 'timezone-storage'
 
-// Default options mirror vben's `DEFAULT_TIME_ZONE_OPTIONS`.
 export const TIMEZONE_OPTIONS = [
   { value: 'America/New_York', label: 'America/New_York(GMT-5)' },
   { value: 'Europe/London', label: 'Europe/London(GMT0)' },
@@ -14,7 +13,6 @@ export const TIMEZONE_OPTIONS = [
 
 export const DEFAULT_TIMEZONE = 'Asia/Shanghai'
 
-/** Resolve the system timezone, mirroring vben's `getSystemTimezone`. */
 export function getSystemTimezone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_TIMEZONE

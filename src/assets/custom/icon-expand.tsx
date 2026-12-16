@@ -1,9 +1,5 @@
 import { type SVGProps } from 'react'
 
-/**
- * Exact copy of vben's header sidebar toggle icon (`ep:expand`): a hamburger
- * with a right-pointing triangle, shown while the sidebar is collapsed.
- */
 export function IconExpand(props: SVGProps<SVGSVGElement>) {
   return (
     <svg

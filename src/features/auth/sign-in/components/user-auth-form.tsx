@@ -8,9 +8,10 @@ import { Loader2, LogIn } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
+import { authApi } from '@/lib/api/auth'
+import { ApiError } from '@/lib/api/client'
 import { useAuthStore } from '@/stores/auth-store'
-import { rolesForAccount } from '@/lib/access'
-import { sleep, cn } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -60,36 +61,21 @@ export function UserAuthForm({
     },
   })
 
-  function onSubmit(data: UserAuthFormValues) {
+  async function onSubmit(data: UserAuthFormValues) {
     setIsLoading(true)
-
-    toast.promise(sleep(2000), {
-      loading: t('auth.signIn.loading'),
-      success: () => {
-        setIsLoading(false)
-
-        // Mock successful authentication with expiry computed at success time.
-        // The mailbox prefix decides the demo role, so the access control can be
-        // exercised without a backend (super@… / admin@… / anything else).
-        const mockUser = {
-          accountNo: 'ACC001',
-          email: data.email,
-          role: rolesForAccount(data.email),
-          exp: Date.now() + 24 * 60 * 60 * 1000, // 24 hours from now
-        }
-
-        // Set user and access token
-        auth.setUser(mockUser)
-        auth.setAccessToken('mock-access-token')
-
-        // Redirect to the stored location or default to dashboard
-        const targetPath = redirectTo || '/'
-        navigate({ to: targetPath, replace: true })
-
-        return t('auth.signIn.success', { email: data.email })
-      },
-      error: t('common.toast.error'),
-    })
+    try {
+      const session = await authApi.login(data.email, data.password)
+      auth.setUser(session.user)
+      auth.setAccessToken(session.token)
+      toast.success(t('auth.signIn.success', { email: data.email }))
+      navigate({ to: redirectTo || '/', replace: true })
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : t('common.toast.error')
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (

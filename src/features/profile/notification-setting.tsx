@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { profileApi, type ProfileData } from '@/lib/api/profile'
 import { SettingSwitchList } from './components/setting-form'
 
 type NotificationField = 'accountPassword' | 'systemMessage' | 'todoTask'
 
-export function NotificationSetting() {
+export function NotificationSetting({ profile }: { profile?: ProfileData }) {
   const { t } = useTranslation()
-  const [values, setValues] = useState<Record<NotificationField, boolean>>({
-    accountPassword: true,
-    systemMessage: true,
-    todoTask: true,
-  })
+  const [values, setValues] = useState<Record<NotificationField, boolean>>(() => ({
+    accountPassword: profile?.notificationSettings?.accountPassword !== false,
+    systemMessage: profile?.notificationSettings?.systemMessage !== false,
+    todoTask: profile?.notificationSettings?.todoTask !== false,
+  }))
 
   const items = [
     {
@@ -36,12 +38,15 @@ export function NotificationSetting() {
   return (
     <SettingSwitchList
       items={items}
-      onChange={(fieldName, value) =>
+      onChange={(fieldName, value) => {
         setValues((previous) => ({
           ...previous,
           [fieldName]: value,
         }))
-      }
+        void profileApi
+          .updateSettings({ notificationSettings: { [fieldName]: value } })
+          .catch(() => toast.error(t('common.toast.error')))
+      }}
     />
   )
 }

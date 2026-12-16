@@ -1,17 +1,25 @@
 import { create } from 'zustand'
+import { authApi } from '@/lib/api/auth'
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 
 const ACCESS_TOKEN = 'thisisjustarandomstring'
 const AUTH_USER = 'auth_user'
 
-/** Session length handed out by the mock sign-in, reused when refreshing. */
-const SESSION_DURATION = 24 * 60 * 60 * 1000
 
 export interface AuthUser {
+  id?: string
   accountNo: string
+  username?: string
   email: string
   role: string[]
   exp: number
+  realName?: string
+  firstName?: string
+  lastName?: string
+  avatar?: string | null
+  phoneNumber?: string
+  status?: string
+  introduction?: string | null
 }
 
 interface AuthState {
@@ -21,21 +29,10 @@ interface AuthState {
     accessToken: string
     setAccessToken: (accessToken: string) => void
     resetAccessToken: () => void
-    /**
-     * Set when the session ran out while the app was open. vben keeps the same
-     * idea in `accessStore`, which shows either the expired page or the modal
-     * depending on `app.loginExpiredMode`.
-     */
     sessionExpired: boolean
     markSessionExpired: () => void
     resolveSessionExpired: () => void
-    /**
-     * Extend the current session without asking for the password again,
-     * mirroring the request client's refresh-token flow
-     * (`app.enableRefreshToken`). The demo has no backend, so the remembered
-     * account stands in for the refresh token.
-     */
-    refreshSession: () => boolean
+    refreshSession: () => Promise<boolean>
     reset: () => void
   }
 }
@@ -43,12 +40,10 @@ interface AuthState {
 function readUserCookie(): AuthUser | null {
   const raw = getCookie(AUTH_USER)
   const user = decodeAuthUser(raw)
-  // A stale cookie must not resurrect an expired session.
   if (!user) removeCookie(AUTH_USER)
   return user
 }
 
-/** Decode the persisted user and reject a session that already expired. */
 export function decodeAuthUser(
   raw: string | undefined,
   now = Date.now()
@@ -109,28 +104,24 @@ export const useAuthStore = create<AuthState>()((set) => {
           ...state,
           auth: { ...state.auth, sessionExpired: false },
         })),
-      refreshSession: () => {
-        const raw = getCookie(AUTH_USER)
-        if (!raw) return false
-
-        let previous: AuthUser | null = null
+      refreshSession: async () => {
         try {
-          previous = JSON.parse(decodeURIComponent(raw)) as AuthUser
+          const session = await authApi.refresh()
+          writeUserCookie(session.user)
+          setCookie(ACCESS_TOKEN, JSON.stringify(session.token))
+          set((state) => ({
+            ...state,
+            auth: {
+              ...state.auth,
+              user: session.user,
+              accessToken: session.token,
+              sessionExpired: false,
+            },
+          }))
+          return true
         } catch {
           return false
         }
-        if (!previous?.email) return false
-
-        const user: AuthUser = {
-          ...previous,
-          exp: Date.now() + SESSION_DURATION,
-        }
-        writeUserCookie(user)
-        set((state) => ({
-          ...state,
-          auth: { ...state.auth, user, sessionExpired: false },
-        }))
-        return true
       },
       reset: () =>
         set((state) => {

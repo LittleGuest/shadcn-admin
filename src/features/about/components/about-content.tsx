@@ -10,9 +10,7 @@ type DescriptionItem = {
 
 type DescriptionGridProps = {
   items: DescriptionItem[]
-  /** Row padding, matching vben's `p-5` page cards. */
   rowClassName?: string
-  /** dd color, vben uses full foreground on the basic card, /80 elsewhere. */
   ddClassName?: string
 }
 
@@ -55,11 +53,6 @@ function SectionCard({
   )
 }
 
-/**
- * About page content, mirroring vben's `views/_core/about` (`About` component):
- * project description followed by basic information, production dependencies
- * and development dependencies.
- */
 export function AboutContent() {
   const { t } = useTranslation()
 

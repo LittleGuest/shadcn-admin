@@ -74,7 +74,6 @@ describe('buildPrimaryColorVariables', () => {
   })
 
   it('prefers a light foreground for dark brand colours', () => {
-    // relativeLuminance is what getContrastForeground uses internally.
     expect(relativeLuminance('#0b1f3a')).toBeLessThan(0.4)
     expect(relativeLuminance('#fde047')).toBeGreaterThan(0.4)
   })

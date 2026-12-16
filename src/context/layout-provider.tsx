@@ -5,7 +5,6 @@ import { useIsMobile } from '@/hooks/use-mobile'
 export type Collapsible = 'offcanvas' | 'icon' | 'none'
 export type ContentCompact = 'wide' | 'compact'
 export type NavigationStyle = 'rounded' | 'plain'
-/** Root layout preset. Mirrors the vben `app.layout` values in use here. */
 export type LayoutType =
   | 'sidebar-nav'
   | 'sidebar-mixed-nav'
@@ -26,7 +25,6 @@ const LAYOUT_TYPES: LayoutType[] = [
 ]
 type Variant = 'inset' | 'sidebar' | 'floating'
 
-// Cookie constants following the pattern from sidebar.tsx
 const LAYOUT_TYPE_COOKIE_NAME = 'layout_type'
 const LAYOUT_COLLAPSIBLE_COOKIE_NAME = 'layout_collapsible'
 const LAYOUT_VARIANT_COOKIE_NAME = 'layout_variant'
@@ -49,51 +47,33 @@ const LAYOUT_SIDEBAR_COLLAPSED_BUTTON_COOKIE_NAME =
 const LAYOUT_SIDEBAR_FIXED_BUTTON_COOKIE_NAME = 'layout_sidebar_fixed_button'
 const LAYOUT_SIDEBAR_AUTO_ACTIVATE_CHILD_COOKIE_NAME =
   'layout_sidebar_auto_activate_child'
-// Cookie written by the shadcn sidebar provider; used as the initial fallback.
 const SIDEBAR_STATE_COOKIE_NAME = 'sidebar_state'
-const LAYOUT_COOKIE_MAX_AGE = 60 * 60 * 24 * 7 // 7 days
+const LAYOUT_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 
-// Default values
-// Matches vben's default `app.layout` preference.
 export const DEFAULT_LAYOUT_TYPE: LayoutType = 'sidebar-nav'
-// vben has no inset/floating sidebar variant: the content region is flush with
-// the sidebar, the header and the tabbar, so `sidebar` is the default look.
 const DEFAULT_VARIANT: Variant = 'sidebar'
 const DEFAULT_COLLAPSIBLE = 'icon'
 const DEFAULT_CONTENT_COMPACT: ContentCompact = 'wide'
-// Matches vben's default `navigation.accordion` preference.
 const DEFAULT_ACCORDION = true
-// Matches vben's default `navigation.styleType` preference.
 const DEFAULT_NAVIGATION_STYLE: NavigationStyle = 'rounded'
-// Matches vben's default `navigation.split` preference.
 const DEFAULT_NAVIGATION_SPLIT = true
-// Matches vben's default `footer.enable` / `footer.fixed` preferences.
 const DEFAULT_FOOTER_ENABLED = false
 const DEFAULT_FOOTER_FIXED = false
-// Matches vben's `sidebar.enable` / `sidebar.width` preferences.
 export const DEFAULT_SIDEBAR_ENABLED = true
 export const DEFAULT_SIDEBAR_WIDTH = 224
-// Matches vben's default `sidebar.draggable` preference.
 export const DEFAULT_SIDEBAR_DRAGGABLE = true
-// Matches vben's `sidebar.collapsed` / `sidebar.expandOnHover` defaults.
 export const DEFAULT_SIDEBAR_COLLAPSED = false
 export const DEFAULT_SIDEBAR_EXPAND_ON_HOVER = true
-// Matches vben's `sidebar.collapsedShowTitle` default.
 export const DEFAULT_SIDEBAR_COLLAPSED_SHOW_TITLE = false
-// Matches vben's `sidebar.collapsedButton` / `sidebar.fixedButton` defaults.
 export const DEFAULT_SIDEBAR_COLLAPSED_BUTTON = true
 export const DEFAULT_SIDEBAR_FIXED_BUTTON = true
-// Matches vben's default `sidebar.autoActivateChild` preference.
 export const DEFAULT_SIDEBAR_AUTO_ACTIVATE_CHILD = false
 export const SIDEBAR_WIDTH_MIN = 160
 export const SIDEBAR_WIDTH_MAX = 320
 export const SIDEBAR_WIDTH_STEP = 10
 
-// Fixed width used by the compact content layout, matching vben's default.
 export const CONTENT_COMPACT_WIDTH = 1200
 
-// Root-menu rail width of the two-column layout, matching vben's
-// `sidebar.mixedWidth` default.
 export const MIXED_NAV_WIDTH = 80
 
 function clampSidebarWidth(width: number) {
@@ -111,7 +91,6 @@ function parseSidebarCollapsed() {
   const saved = getCookie(LAYOUT_SIDEBAR_COLLAPSED_COOKIE_NAME)
   if (saved !== undefined) return saved !== 'false'
 
-  // Migrate the collapse state kept by the shadcn sidebar provider.
   const sidebarState = getCookie(SIDEBAR_STATE_COOKIE_NAME)
   return sidebarState === undefined
     ? DEFAULT_SIDEBAR_COLLAPSED
@@ -550,7 +529,6 @@ export function LayoutProvider({ children }: LayoutProviderProps) {
   return <LayoutContext value={contextValue}>{children}</LayoutContext>
 }
 
-// Define the hook for the provider
 // eslint-disable-next-line react-refresh/only-export-components
 export function useLayout() {
   const context = useContext(LayoutContext)
@@ -560,41 +538,24 @@ export function useLayout() {
   return context
 }
 
-/**
- * Layout preset without requiring a provider. Components such as `Header` and
- * `Breadcrumb` are also rendered in isolated tests, where the default
- * `sidebar-nav` preset keeps the existing behaviour.
- */
 // eslint-disable-next-line react-refresh/only-export-components
 export function useLayoutType(): LayoutType {
   const context = useContext(LayoutContext)
   return context?.layoutType ?? DEFAULT_LAYOUT_TYPE
 }
 
-/**
- * `app.contentCompact` preference without requiring a provider, so `Page` and
- * `Main` can be rendered in isolated tests with the default wide layout.
- */
 // eslint-disable-next-line react-refresh/only-export-components
 export function useContentCompact(): ContentCompact {
   const context = useContext(LayoutContext)
   return context?.contentCompact ?? DEFAULT_CONTENT_COMPACT
 }
 
-/**
- * `navigation.split` preference without requiring a provider. Mirrors vben's
- * default so isolated component tests keep the split mixed menu.
- */
 // eslint-disable-next-line react-refresh/only-export-components
 export function useNavigationSplit(): boolean {
   const context = useContext(LayoutContext)
   return context?.navigationSplit ?? DEFAULT_NAVIGATION_SPLIT
 }
 
-/**
- * Layout preset that is actually rendered. Mirrors vben's `usePreferences`
- * `layout` computed value: every preset falls back to `sidebar-nav` on mobile.
- */
 // eslint-disable-next-line react-refresh/only-export-components
 export function useEffectiveLayoutType(): LayoutType {
   const layoutType = useLayoutType()

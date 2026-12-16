@@ -39,13 +39,7 @@ type WidgetRendererProps = {
   widgetKey: WidgetKey
 }
 
-/**
- * Renders a single configurable widget by key.
- * Shared by the header widgets and the user dropdown (`user-dropdown` position).
- */
 export function WidgetRenderer({ widgetKey }: WidgetRendererProps) {
-  // `app.enablePreferences`: the drawer itself stays mounted (Alt+P opens it),
-  // only its trigger disappears.
   const enablePreferences = useAppPreferenceStore(
     (state) => state.enablePreferences
   )

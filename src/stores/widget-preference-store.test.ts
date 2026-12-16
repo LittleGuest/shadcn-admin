@@ -34,8 +34,6 @@ describe('useWidgetPreferenceStore', () => {
     ])
     expect(state.visibility.themeToggle).toBe(true)
     expect(state.position.themeToggle).toBe('header')
-    // vben's preferences button defaults to `auto`, which resolves to the
-    // header while the layout has one.
     expect(state.position.preferences).toBe('auto')
   })
 
@@ -46,8 +44,6 @@ describe('useWidgetPreferenceStore', () => {
       isMobile: false,
     }
 
-    // vben resolves `auto` to the header whenever a header exists, regardless
-    // of the layout preset (`isShowHeaderNav` is just `header.enable`).
     expect(resolveWidgetPosition('preferences', 'auto', context)).toBe('header')
     expect(
       resolveWidgetPosition('preferences', 'auto', {
@@ -73,7 +69,6 @@ describe('useWidgetPreferenceStore', () => {
         isFullContent: true,
       })
     ).toBe('fixed')
-    // Explicit positions are kept as-is.
     expect(resolveWidgetPosition('preferences', 'header', context)).toBe(
       'header'
     )

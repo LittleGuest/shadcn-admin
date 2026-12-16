@@ -27,7 +27,6 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   }
 })
 
-/** Long enough titles so the tab strip overflows the 1280px test viewport. */
 const OVERFLOWING_TABS = Array.from({ length: 20 }, (_, index) => {
   const path = `/scrollable-tab-item-with-a-long-title-${index}`
   return { key: path, path }
@@ -72,7 +71,6 @@ describe('Tabbar', () => {
       .element(screen.getByRole('tab', { name: /^tasks$/i }))
       .toHaveAttribute('aria-selected', 'true')
 
-    // Tabs render the icon resolved from the sidebar navigation tree.
     expect(
       screen
         .getByRole('tab', { name: /^tasks$/i })
@@ -95,7 +93,6 @@ describe('Tabbar', () => {
       screen.getByRole('button', { name: /^close tasks tab$/i })
     )
 
-    // Closing the active tab falls back to the neighbouring affix tab.
     expect(router.push).toHaveBeenCalledWith('/analytics')
     await expect
       .element(screen.getByRole('tab', { name: /^tasks$/i }))
@@ -268,7 +265,6 @@ describe('Tabbar', () => {
     const screen = await render(<Tabbar />)
 
     const tasksTab = screen.getByRole('tab', { name: /^tasks$/i })
-    // The active tab owns two 7px SVG notches that blend it into the tabbar.
     expect(
       screen.container.querySelectorAll('svg path[d^="M 0 7 A 7 7"]').length
     ).toBeGreaterThan(0)
@@ -364,7 +360,6 @@ describe('Tabbar', () => {
       name: /^scroll tabs right$/i,
     })
 
-    // The active tab is the first one, so the strip starts at the left edge.
     expect(tablist.scrollLeft).toBe(0)
     expect(
       screen
@@ -428,7 +423,6 @@ describe('Tabbar', () => {
     )
 
     expect(tabbar?.classList.contains('sticky')).toBe(true)
-    // vben offsets the tabbar by `header.height`, shared through the CSS var.
     expect(tabbar?.classList.contains('top-(--layout-header-height)')).toBe(
       true
     )
@@ -441,13 +435,11 @@ describe('Tabbar', () => {
 
     const activeItem = screen.getByRole('tab', { name: /^tasks$/i }).element()
       .parentElement as HTMLElement
-    // vben: `h-[calc(100%-6px)] rounded-md ml-2 border border-border`.
     expect(activeItem.classList.contains('ms-2')).toBe(true)
     expect(activeItem.classList.contains('h-[calc(100%-6px)]')).toBe(true)
     expect(activeItem.classList.contains('rounded-md')).toBe(true)
     expect(activeItem.classList.contains('border')).toBe(true)
     expect(activeItem.classList.contains('border-border')).toBe(true)
-    // Active card tabs keep the primary tint on top of their own background.
     expect(activeItem.classList.contains('bg-primary/15')).toBe(true)
 
     const inactiveItem = screen
@@ -471,7 +463,6 @@ describe('Tabbar', () => {
     const lastItem = screen.getByRole('tab', { name: /^tasks$/i }).element()
       .parentElement as HTMLElement
 
-    // vben: `h-full border-border [&:not(:first-child)]:border-l last:border-r`.
     expect(firstItem.classList.contains('h-full')).toBe(true)
     expect(firstItem.classList.contains('border-s')).toBe(false)
     expect(middleItem.classList.contains('border-s')).toBe(true)
@@ -490,19 +481,12 @@ describe('Tabbar', () => {
     expect(activeItem.className).toContain('after:bg-primary')
     expect(activeItem.classList.contains('after:scale-x-100')).toBe(true)
 
-    // The close icon floats in the tab's trailing inset instead of pushing
-    // the title, matching vben's `right-1.5` extra slot.
     const extra = activeItem.querySelector('button[aria-label^="Close"]')
       ?.parentElement as HTMLElement
     expect(extra.classList.contains('right-1.5')).toBe(true)
   })
 })
 
-// vben's context menu order (`use-tabbar.ts`): close, pin, maximize, reload,
-// open-in-new-window, close-left, close-right, close-other, close-all — and
-// its `getTabDisableState` gating (reload / close-left / close-right /
-// close-other only apply to the active tab; close / close-all require more
-// than one tab).
 describe('Tabbar context menu', () => {
   const ANALYTICS = { key: '/analytics', path: '/analytics' }
 
@@ -525,8 +509,6 @@ describe('Tabbar context menu', () => {
 
   async function openContextMenu(screen: TabbarScreen, name: RegExp) {
     const tab = screen.getByRole('tab', { name }).element()
-    // vitest's userEvent has no rightClick; dispatch the native event that
-    // React's root listener handles for `onContextMenu`.
     tab.dispatchEvent(
       new MouseEvent('contextmenu', {
         bubbles: true,
@@ -535,7 +517,6 @@ describe('Tabbar context menu', () => {
         clientY: 20,
       })
     )
-    // React commits the overlay asynchronously after the contextmenu event.
     return vi.waitFor(() => {
       const menu = document.querySelector('[role="menu"]') as HTMLElement | null
       if (!menu) throw new Error('context menu did not open')
@@ -592,7 +573,6 @@ describe('Tabbar context menu', () => {
       ])
     )
     expect(state['Refresh']).toBe(false)
-    // Only the affix Dashboard tab sits on the left of Tasks.
     expect(state['Close tabs on the left']).toBe(true)
     expect(state['Close tabs on the right']).toBe(false)
     expect(state['Close other tabs']).toBe(false)
@@ -600,9 +580,6 @@ describe('Tabbar context menu', () => {
   })
 
   it('disables close for an affix tab while close-all stays usable', async () => {
-    // Mounting the tabbar re-inserts the affix tabs (Dashboard + Analytics),
-    // matching vben where only the plain close action is gated on the affix
-    // flag and close-all is disabled solely with a single remaining tab.
     useTabbarStore.setState({
       tabs: [HOME_TAB],
       visitHistory: [],
@@ -620,7 +597,6 @@ describe('Tabbar context menu', () => {
       ])
     )
     expect(state['Close']).toBe(true)
-    // The affix Dashboard tab offers "Unpin tab" instead of "Pin tab".
     expect(state['Unpin tab']).toBe(false)
     expect(state['Close all tabs']).toBe(false)
   })

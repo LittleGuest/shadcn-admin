@@ -21,15 +21,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-/**
- * Horizontal header menu used by vben's `header-nav` / `mixed-nav` presets.
- *
- * - `header`: the sidebar navigation groups are rendered as dropdown roots;
- *   nested items open a submenu, matching `@vben-core/menu-ui` in
- *   `mode="horizontal"`.
- * - `mixed`: only the root menus are shown and clicking one switches the
- *   sidebar menu, mirroring vben's `mixed-nav` preset.
- */
 export function HeaderNav({
   variant = 'header',
   className,
@@ -41,10 +32,7 @@ export function HeaderNav({
   const { t } = useTranslation()
   const mixedNav = useMixedNav()
   const navGroups = useNavGroups()
-  // vben aligns the horizontal header menu via `header.menuAlign`.
   const menuAlign = useHeaderPreferenceStore((state) => state.menuAlign)
-  // vben's `sidebar.autoActivateChild` opens a root menu's default child route
-  // as soon as the root is selected in the mixed menu.
   const { autoActivateChild } = useLayout()
   const isMixed = variant === 'mixed'
 

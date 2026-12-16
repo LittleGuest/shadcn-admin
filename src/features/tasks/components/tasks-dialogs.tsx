@@ -1,4 +1,8 @@
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { tasksApi } from '@/lib/api/tasks'
+import { ApiError } from '@/lib/api/client'
+import { queryClient } from '@/lib/query-client'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { TasksImportDialog } from './tasks-import-dialog'
@@ -52,6 +56,18 @@ export function TasksDialogs() {
                 setCurrentRow(null)
               }, 500)
               showSubmittedData(currentRow, t('tasks.delete.deleted'))
+              void tasksApi
+                .remove(currentRow.id)
+                .then(() =>
+                  queryClient.invalidateQueries({ queryKey: ['tasks'] })
+                )
+                .catch((error) =>
+                  toast.error(
+                    error instanceof ApiError
+                      ? error.message
+                      : t('common.toast.error')
+                  )
+                )
             }}
             className='max-w-md'
             title={t('tasks.delete.title', { id: currentRow.id })}

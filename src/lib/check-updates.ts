@@ -1,10 +1,3 @@
-/**
- * Resolve the version tag of the deployed app.
- *
- * Mirrors vben's `CheckUpdates` widget: the `etag` (or `last-modified`)
- * response header of the base URL identifies the current deployment.
- * Local development hosts are skipped so local changes never trigger a prompt.
- */
 export function isLocalHost(hostname: string) {
   return hostname === 'localhost' || hostname === '127.0.0.1'
 }

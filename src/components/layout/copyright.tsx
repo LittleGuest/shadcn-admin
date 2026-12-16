@@ -5,10 +5,6 @@ type CopyrightProps = {
   className?: string
 }
 
-/**
- * Footer copyright block, mirroring vben's `Copyright` component:
- * ICP link · `Copyright © {date}` · company link.
- */
 export function Copyright({ className }: CopyrightProps) {
   const enabled = useCopyrightStore((state) => state.enabled)
   const companyName = useCopyrightStore((state) => state.companyName)

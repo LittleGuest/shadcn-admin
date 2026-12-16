@@ -48,14 +48,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-/**
- * Tailwind classes for each tab item, mirroring vben's `tabbar.styleType`.
- *
- * - `chrome`: rounded top tabs with a subtle primary tint when active.
- * - `card`: separated rounded cards with a border.
- * - `plain`: full-height bordered segments.
- * - `brisk`: full-height segments with an animated bottom indicator.
- */
 function getTabItemClasses(
   styleType: TabbarStyleType,
   active: boolean,
@@ -74,15 +66,11 @@ function getTabItemClasses(
       inactive:
         'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
     },
-    // vben renders `card` tabs as separated cards: inset by 8px from the
-    // left, 6px shorter than the tabbar and bordered on every side.
     card: {
       item: 'ms-2 h-[calc(100%-6px)] rounded-md border border-border transition-all',
       active: 'bg-primary/15 dark:bg-accent',
       inactive: 'hover:bg-accent',
     },
-    // `plain` and `brisk` are full-height segments divided by a border on the
-    // left of every tab but the first, plus a closing border on the last tab.
     plain: {
       item: cn('h-full border-border', !first && 'border-s', 'last:border-e'),
       active: 'bg-primary/15 dark:bg-accent',
@@ -103,10 +91,6 @@ function getTabItemClasses(
   return cn(base, style.item, active ? style.active : style.inactive)
 }
 
-/**
- * Tabbar tool button (more / refresh / maximize). vben renders these as
- * full-height segments separated by a left border instead of rounded icons.
- */
 const TOOL_BUTTON_CLASS =
   'flex h-full cursor-pointer items-center border-s border-border px-2 text-muted-foreground hover:bg-muted hover:text-foreground'
 
@@ -115,7 +99,6 @@ type TabAction = {
   label: string
   icon: LucideIcon
   disabled?: boolean
-  /** vben renders the divider *after* the item with `separator: true`. */
   separatorAfter?: boolean
   onSelect: () => void
 }
@@ -125,8 +108,6 @@ export function Tabbar() {
   const { history, invalidate } = useRouter()
   const { t } = useTranslation()
 
-  // The tabbar sits right below the header, so it follows the header's
-  // scroll behaviour instead of exposing its own positioning props.
   const headerEnabled = useHeaderPreferenceStore((state) => state.enabled)
   const headerMode = useHeaderPreferenceStore((state) => state.mode)
   const headerHidden = useHeaderPreferenceStore((state) => state.hidden)
@@ -160,11 +141,6 @@ export function Tabbar() {
     (state) => state.setContentMaximized
   )
 
-  // vben renders the tabbar inside the fixed header wrapper, so it follows the
-  // header mode even when the header itself is hidden. Content maximize mode
-  // keeps the tabbar visible while the header is hidden. `mixed-nav` always
-  // fixes its header (`headerFixed` in `vben-layout.vue`), so the tabbar stays
-  // pinned below it regardless of `header.mode`.
   const sticky = headerMode !== 'static' || layoutType === 'mixed-nav'
   const hiddenWithScroll =
     !contentMaximized &&
@@ -178,16 +154,11 @@ export function Tabbar() {
     y: number
   } | null>(null)
 
-  // Key of the tab currently being dragged, used for reordering.
-  // A ref keeps the value available to the synchronous drag handlers,
-  // while the state drives the visual feedback.
   const draggingKeyRef = useRef<string | null>(null)
   const [draggingKey, setDraggingKey] = useState<string | null>(null)
 
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  // vben's `TabsView` measures the tab strip and only renders the scroll
-  // arrows while the tabs overflow the visible area.
   const [overflowing, setOverflowing] = useState(false)
   const [atStart, setAtStart] = useState(true)
   const [atEnd, setAtEnd] = useState(true)
@@ -197,7 +168,6 @@ export function Tabbar() {
     if (!element) return
 
     const maxScroll = element.scrollWidth - element.clientWidth
-    // `scrollLeft` is negative in RTL, so compare on the absolute value.
     const scrollLeft = Math.abs(element.scrollLeft)
 
     setOverflowing(maxScroll > 1)
@@ -206,10 +176,8 @@ export function Tabbar() {
   }, [])
 
   useEffect(() => {
-    // vben initializes affix tabs from the route metadata before the first tab.
     initAffixTabs()
     const meta = getNavMeta(pathname)
-    // vben's `meta.hideInTab`: the page still renders, it just owns no tab.
     if (meta?.hideInTab) return
     addTab({
       key: href,
@@ -238,7 +206,6 @@ export function Tabbar() {
     }
   }, [contextMenu])
 
-  // Keep the overflow state in sync with the tab count and the strip width.
   useEffect(() => {
     updateScrollState()
 
@@ -253,7 +220,6 @@ export function Tabbar() {
     }
   }, [styleType, tabs.length, updateScrollState])
 
-  // vben scrolls the activated tab into view whenever it changes.
   useEffect(() => {
     const element = scrollRef.current
     if (!element) return
@@ -342,15 +308,12 @@ export function Tabbar() {
     (event: React.WheelEvent<HTMLElement>) => {
       const element = scrollRef.current
       if (!element || !event.deltaY) return
-      // vben multiplies the wheel delta so a single notch moves a few tabs.
       element.scrollLeft += event.deltaY * 3
       updateScrollState()
     },
     [updateScrollState]
   )
 
-  // Scrolls the strip by roughly one viewport, keeping a small overlap so the
-  // neighbouring tab stays visible, matching vben's `scrollDirection`.
   const scrollTabs = useCallback((direction: 'start' | 'end') => {
     const element = scrollRef.current
     if (!element) return
@@ -407,10 +370,6 @@ export function Tabbar() {
       const hasClosableOthers = tabs.some(
         (item) => item.key !== tab.key && !item.affix
       )
-      // vben's `getTabDisableState`: the reload / close-left / close-right /
-      // close-other actions only apply to the currently active tab, and the
-      // plain close and close-all actions are disabled while a single tab
-      // remains.
       const isCurrentTab = tab.key === activeTab.key
       const singleTab = tabs.length <= 1
 
@@ -506,7 +465,6 @@ export function Tabbar() {
     : undefined
 
   if (!tabbarEnabled) return null
-  // `full-content` hides the header region, including the tabbar.
   if (layoutType === 'full-content') return null
 
   return (
@@ -514,8 +472,6 @@ export function Tabbar() {
       data-slot='tabbar'
       data-style-type={styleType}
       className={cn(
-        // Height matches vben's default `tabbar.height` (38px). vben paints the
-        // strip with the solid page background instead of a translucent blur.
         'z-30 flex h-(--layout-tabbar-height) w-full shrink-0 items-center border-b bg-background',
         sticky && 'sticky transition-transform duration-150',
         sticky &&
@@ -558,12 +514,8 @@ export function Tabbar() {
           const TabIcon = getTabIcon(tab.path)
           const title = getTitle(tab)
           const chrome = styleType === 'chrome'
-          // vben renders the close / unpin icon only while several tabs are open.
           const showTabActions = tabs.length > 1
-          // The active tab's background is drawn on top of its neighbours.
           const activeZIndex = active && 'z-[2]'
-          // The divider belongs to the gap before the tab, so it disappears when
-          // the previous tab is active or when this tab is hovered.
           const previousActive = tabs[index - 1]?.key === href
 
           return (
@@ -599,7 +551,6 @@ export function Tabbar() {
             >
               {chrome && (
                 <>
-                  {/* Divider drawn in the gap between two inactive tabs. */}
                   {index !== 0 && (
                     <span
                       aria-hidden='true'
@@ -610,11 +561,6 @@ export function Tabbar() {
                       )}
                     />
                   )}
-                  {/*
-                    vben's chrome tab paints its own background layer: a rounded
-                    top area plus two 7px round joins (SVG notches) that blend the
-                    tab into the tabbar edge.
-                  */}
                   <span
                     aria-hidden='true'
                     className={cn(
@@ -655,7 +601,6 @@ export function Tabbar() {
                       <path d='M 0 0 A 7 7 0 0 0 7 7 L 0 7 Z' />
                     </svg>
                   </span>
-                  {/* Close / unpin icon pinned to the right edge of the tab. */}
                   <span className='absolute top-1/2 right-[7px] z-10 -translate-y-1/2'>
                     {showTabActions && !tab.affix && (
                       <button
@@ -713,9 +658,6 @@ export function Tabbar() {
                     role='tab'
                     aria-selected={active}
                     className={cn(
-                      // vben's non-chrome tabs share one inner container with
-                      // 12px / 16px horizontal margins and 12px trailing
-                      // padding, leaving room for the close / pin icon.
                       'mx-3 mr-4 flex h-full min-w-0 flex-1 items-center overflow-hidden rounded-t-[5px] pr-3 text-start text-accent-foreground transition-all duration-300 outline-none',
                       active && 'text-primary dark:text-accent-foreground'
                     )}

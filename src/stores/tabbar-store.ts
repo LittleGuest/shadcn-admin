@@ -4,19 +4,12 @@ import { collectAffixTabs } from '@/lib/nav-meta'
 import { useTabbarPreferenceStore } from './tabbar-preference-store'
 
 export type TabItem = {
-  /** Unique identity of the tab: the full path including the search string. */
   key: string
-  /** Pathname used for navigation and title lookup. */
   path: string
-  /** i18n key resolved from the sidebar navigation tree. */
   titleKey?: string
-  /** Pinned (affix) tabs cannot be closed. */
   affix?: boolean
-  /** vben's `meta.iframeSrc`: the tab renders an embedded page. */
   iframeSrc?: string
-  /** Matched menu url, used to group tabs of the same route. */
   routeKey?: string
-  /** vben's `meta.maxNumOfOpenTab`: how many tabs of this route may stay open. */
   maxNumOfOpenTab?: number
 }
 
@@ -27,7 +20,6 @@ export const HOME_TAB: TabItem = {
   affix: true,
 }
 
-/** Pinned by default, mirroring vben's Analytics route `meta.affixTab: true`. */
 export const ANALYTICS_TAB: TabItem = {
   key: '/analytics',
   path: '/analytics',
@@ -35,11 +27,6 @@ export const ANALYTICS_TAB: TabItem = {
   affix: true,
 }
 
-/**
- * Tabs that are always present in the tabbar: the home tab plus every menu entry
- * marked with `meta.affixTab` (the navigation tree is the single source of
- * truth, like vben's affix routes).
- */
 function getAffixTabs(): TabItem[] {
   const byKey = new Map<string, TabItem>()
   byKey.set(HOME_TAB.key, HOME_TAB)
@@ -49,13 +36,8 @@ function getAffixTabs(): TabItem[] {
 
 const TABBAR_STORAGE_KEY = 'tabbar-storage'
 
-/** Matches vben's `MAX_VISIT_HISTORY`. */
 const MAX_VISIT_HISTORY = 50
 
-/**
- * Push a tab key onto the visit history stack.
- * Mirrors vben's `Stack` behavior: dedupe (move to the end) and cap the size.
- */
 function pushVisitHistory(history: string[], key: string) {
   const next = history.filter((item) => item !== key)
   next.push(key)
@@ -70,22 +52,17 @@ function isVisitHistoryEnabled() {
 
 interface TabbarState {
   tabs: TabItem[]
-  /** Previously visited tab keys, most recent last. */
   visitHistory: string[]
   contentMaximized: boolean
   refreshToken: number
   addTab: (tab: TabItem) => void
-  /** Add the default affix tabs that are missing, without duplicating them. */
   initAffixTabs: () => void
-  /** Returns the tab that should be activated after closing, if any. */
   closeTab: (key: string) => string | undefined
   closeOthers: (key: string) => void
   closeLeft: (key: string) => void
   closeRight: (key: string) => void
-  /** Returns the tab to activate after closing everything. */
   closeAll: () => string
   togglePin: (key: string) => void
-  /** Move the dragged tab to the position of the tab it is dropped on. */
   sortTabs: (fromKey: string, toKey: string) => void
   refresh: () => void
   setContentMaximized: (contentMaximized: boolean) => void
@@ -106,8 +83,6 @@ export const useTabbarStore = create<TabbarState>()(
           if (index === -1) {
             tabs = [...state.tabs]
             const maxNumOfOpenTab = tab.maxNumOfOpenTab ?? -1
-            // vben limits dynamic routes (same route name, different params):
-            // opening one more closes the oldest tab of that route.
             if (maxNumOfOpenTab > 0 && tab.routeKey) {
               const sameRoute = tabs.filter(
                 (item) => item.routeKey === tab.routeKey
@@ -155,8 +130,6 @@ export const useTabbarStore = create<TabbarState>()(
           )
           if (missing.length === 0) return state
 
-          // Insert missing affix tabs after the last pinned tab, keeping the
-          // position and pinned state of tabs that already exist.
           const tabs = [...state.tabs]
           for (const affixTab of missing) {
             const lastAffixIndex = tabs.reduce(
@@ -176,8 +149,6 @@ export const useTabbarStore = create<TabbarState>()(
         const remainingKeys = new Set(nextTabs.map((item) => item.key))
         const history = (visitHistory ?? []).filter((item) => item !== key)
 
-        // With visit history enabled, closing the active tab returns to the
-        // previously visited tab instead of a neighbouring one.
         if (isVisitHistoryEnabled()) {
           const stack = [...history]
           let previous: string | undefined
@@ -253,9 +224,6 @@ export const useTabbarStore = create<TabbarState>()(
           const [tab] = tabs.splice(index, 1)
           const pinned = !tab.affix
 
-          // vben keeps the pinned tabs in a leading group: pinning appends the
-          // tab after the last affix tab, unpinning moves it to the first
-          // non-affix position.
           if (pinned) {
             const lastAffixIndex = tabs.reduce(
               (last, item, i) => (item.affix ? i : last),
@@ -292,8 +260,6 @@ export const useTabbarStore = create<TabbarState>()(
       }),
       merge: (persisted, current) => {
         const stored = persisted as Partial<TabbarState> | undefined
-        // With `tabbar.persist` disabled, only the current route (added on
-        // mount) and affix tabs survive a refresh, matching vben.
         const keepTabs = useTabbarPreferenceStore.getState().persist !== false
         const storedTabs =
           keepTabs && Array.isArray(stored?.tabs) ? stored.tabs : []

@@ -4,9 +4,6 @@ import { LayoutProvider } from '@/context/layout-provider'
 import { About } from './index'
 import { ABOUT_METADATA } from './metadata'
 
-// The page title, the repository blurb and the sections are all rendered by the
-// page shell (vben's `Page`), which needs the layout provider for the compact
-// content width preference.
 function renderAbout() {
   return render(
     <LayoutProvider>
@@ -69,9 +66,6 @@ describe('About page', () => {
       .toHaveAttribute('href', ABOUT_METADATA.documentationUrl)
   })
 
-  // vben's `about.vue` renders a preview-site row ("预览地址") between the
-  // documentation and GitHub rows, and lists the author with both a profile
-  // link and a mailto link.
   it('lists the preview URL and the author profile and email links', async () => {
     const screen = await renderAbout()
 

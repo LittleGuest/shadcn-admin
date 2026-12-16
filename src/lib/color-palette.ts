@@ -1,15 +1,6 @@
-/**
- * Colour-scale generation, mirroring vben's `generatorColorVariables`
- * (`@vben-core/shared/color`): the primary colour is expanded into the
- * 50–950 scale used by the design tokens, then exposed as CSS variables.
- *
- * vben delegates the mixing to the `theme-colors` package; the same tint /
- * shade ladder is implemented here so no new dependency is needed.
- */
 
 const PALETTE_LEVELS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
 
-/** How much white is mixed into the base colour for the light steps. */
 const TINT_WEIGHTS: Record<number, number> = {
   50: 0.95,
   100: 0.9,
@@ -18,7 +9,6 @@ const TINT_WEIGHTS: Record<number, number> = {
   400: 0.3,
 }
 
-/** How much black is mixed into the base colour for the dark steps. */
 const SHADE_WEIGHTS: Record<number, number> = {
   600: 0.12,
   700: 0.24,
@@ -54,7 +44,6 @@ function rgbToHex({ r, g, b }: Rgb): string {
     .join('')}`
 }
 
-/** Parse an `hsl(212 100% 45%)` CSS value into a hex colour. */
 export function hslToHex(value: string): string | null {
   const match =
     /^hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i.exec(
@@ -121,13 +110,11 @@ export function rgbToHsl({ r, g, b }: Rgb) {
   }
 }
 
-/** `hsl()` value in the space-separated form the design tokens use. */
 function rgbToHslCss(rgb: Rgb): string {
   const { h, s, l } = rgbToHsl(rgb)
   return `hsl(${h} ${s}% ${l}%)`
 }
 
-/** Mix `amount` of white (positive) or black (negative) into a colour. */
 function mixChannel(channel: number, target: number, amount: number) {
   return clampChannel(channel + (target - channel) * amount)
 }
@@ -143,10 +130,6 @@ function mixColors(color: Rgb, target: Rgb, amount: number): Rgb {
 const WHITE: Rgb = { r: 255, g: 255, b: 255 }
 const BLACK: Rgb = { r: 0, g: 0, b: 0 }
 
-/**
- * Expand a `#rrggbb` colour into the 50–950 scale, returning CSS-ready `hsl()`
- * values keyed by level. `500` is the base colour itself.
- */
 export function generateColorPalette(hex: string): Record<number, string> {
   const base = hexToRgb(hex)
   if (!base) return {}
@@ -172,7 +155,6 @@ export function generateColorPalette(hex: string): Record<number, string> {
   return palette
 }
 
-/** WCAG relative luminance, used to pick a readable foreground. */
 export function relativeLuminance(hex: string): number {
   const rgb = hexToRgb(hex)
   if (!rgb) return 1
@@ -185,10 +167,6 @@ export function relativeLuminance(hex: string): number {
   return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
 }
 
-/**
- * The full `--primary-50 … --primary-950` variable set plus the shadcn
- * aliases (`--primary`, `--ring`, `--sidebar-primary`).
- */
 export function buildPrimaryColorVariables(
   hex: string,
   options: { foreground: string }
@@ -213,7 +191,6 @@ export function buildPrimaryColorVariables(
   return variables
 }
 
-/** Variable names touched by the palette, used when clearing them. */
 export const PRIMARY_PALETTE_VARIABLES = [
   ...PALETTE_LEVELS.map((level) => `--primary-${level}`),
   '--primary',

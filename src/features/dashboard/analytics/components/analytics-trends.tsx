@@ -9,7 +9,6 @@ import {
   YAxis,
 } from 'recharts'
 
-// Mirrors vben's `analytics-trends` data (trimmed to the 18 plotted hours).
 const VISITS = [
   111, 2000, 6000, 16_000, 33_333, 55_555, 64_000, 33_333, 18_000, 36_000,
   70_000, 42_444, 23_222, 13_000, 8000, 4000, 1200, 333,
@@ -19,17 +18,19 @@ const TRENDS = [
   2221, 1201, 390, 198, 60, 30,
 ]
 
-/** Traffic trends line chart, mirroring vben's `AnalyticsTrends`. */
-export function AnalyticsTrends() {
-  const data = useMemo(
-    () =>
-      VISITS.map((visit, index) => ({
-        name: `${index + 6}:00`,
-        trend: TRENDS[index],
-        visit,
-      })),
-    []
-  )
+export function AnalyticsTrends({
+  series,
+}: {
+  series?: { labels: string[]; visits: number[]; trends: number[] }
+}) {
+  const data = useMemo(() => {
+    const visits = series?.visits ?? VISITS
+    return visits.map((visit, index) => ({
+      name: series?.labels?.[index] ?? `${index + 6}:00`,
+      trend: (series?.trends ?? TRENDS)[index],
+      visit,
+    }))
+  }, [series])
 
   return (
     <ResponsiveContainer width='100%' height={300}>

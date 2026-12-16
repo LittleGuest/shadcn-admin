@@ -63,8 +63,6 @@ describe('useAuthStore', () => {
     const useAuthStore = await importAuthStore()
     useAuthStore.getState().auth.setUser({ ...sampleUser })
 
-    // The store is re-created from this cookie on the next page load, which is
-    // what keeps the roles after a refresh.
     expect(decodeAuthUser(getCookie('auth_user'))).toEqual(sampleUser)
   })
 
@@ -90,9 +88,8 @@ describe('useAuthStore', () => {
     expect(useAuthStore.getState().auth.sessionExpired).toBe(false)
   })
 
-  it('renews an expired session from the persisted account', async () => {
+  it('renews an expired session through the refresh endpoint', async () => {
     const useAuthStore = await importAuthStore()
-    // Persist an account whose `exp` already passed, then refresh it.
     useAuthStore.getState().auth.setUser({
       ...sampleUser,
       exp: Date.now() - 1000,
@@ -100,20 +97,58 @@ describe('useAuthStore', () => {
     expect(getCookie('auth_user')).toBeDefined()
 
     const before = Date.now()
-    expect(useAuthStore.getState().auth.refreshSession()).toBe(true)
+    const refreshedUser = {
+      ...sampleUser,
+      id: 'u-test',
+      username: 'user',
+      realName: 'Test User',
+      firstName: 'Test',
+      lastName: 'User',
+      phoneNumber: '',
+      status: 'active',
+      exp: before + 60 * 60 * 1000,
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            code: 0,
+            data: { token: 'refreshed-token', user: refreshedUser },
+            message: 'ok',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+    )
+
+    await expect(useAuthStore.getState().auth.refreshSession()).resolves.toBe(
+      true
+    )
 
     const refreshed = useAuthStore.getState().auth.user
     expect(refreshed?.exp).toBeGreaterThan(before)
     expect(refreshed?.email).toBe(sampleUser.email)
+    expect(useAuthStore.getState().auth.accessToken).toBe('refreshed-token')
     expect(useAuthStore.getState().auth.sessionExpired).toBe(false)
-    // The renewed session is written back to the cookie.
     expect(decodeAuthUser(getCookie('auth_user'))).not.toBeNull()
   })
 
-  it('cannot refresh without a remembered account', async () => {
+  it('reports a failed refresh when the endpoint rejects the session', async () => {
     const useAuthStore = await importAuthStore()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ code: 40100, data: null, message: 'no' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+    )
 
-    expect(useAuthStore.getState().auth.refreshSession()).toBe(false)
+    await expect(useAuthStore.getState().auth.refreshSession()).resolves.toBe(
+      false
+    )
   })
 
   it('reset clears user and access token and drops persistence', async () => {

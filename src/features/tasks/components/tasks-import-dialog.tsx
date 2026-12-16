@@ -4,6 +4,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { tasksApi } from '@/lib/api/tasks'
+import { ApiError } from '@/lib/api/client'
+import { queryClient } from '@/lib/query-client'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Button } from '@/components/ui/button'
 import {
@@ -60,12 +64,22 @@ export function TasksImportDialog({
     const file = form.getValues('file')
 
     if (file && file[0]) {
+      const selected = file[0]
       const fileDetails = {
-        name: file[0].name,
-        size: file[0].size,
-        type: file[0].type,
+        name: selected.name,
+        size: selected.size,
+        type: selected.type,
       }
       showSubmittedData(fileDetails, t('tasks.importDialog.success'))
+      void selected
+        .text()
+        .then((content) => tasksApi.importCsv(content))
+        .then(() => queryClient.invalidateQueries({ queryKey: ['tasks'] }))
+        .catch((error) =>
+          toast.error(
+            error instanceof ApiError ? error.message : t('common.toast.error')
+          )
+        )
     }
     onOpenChange(false)
   }

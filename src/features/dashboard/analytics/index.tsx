@@ -1,4 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { dashboardApi } from '@/lib/api/dashboard'
 import { Main } from '@/components/layout/main'
 import { AnalysisChartCard } from './components/analysis-chart-card'
 import { AnalysisChartsTabs } from './components/analysis-charts-tabs'
@@ -9,29 +11,29 @@ import { AnalyticsVisitsData } from './components/analytics-visits-data'
 import { AnalyticsVisitsSales } from './components/analytics-visits-sales'
 import { AnalyticsVisitsSource } from './components/analytics-visits-source'
 
-/**
- * Analytics dashboard page, mirroring vben's `views/dashboard/analytics`:
- * overview cards, tabbed traffic charts, then visits data / source / sales.
- */
 export function AnalyticsDashboard() {
   const { t } = useTranslation()
+  const { data } = useQuery({
+    queryKey: ['analytics'],
+    queryFn: dashboardApi.analytics,
+  })
 
   return (
     <>
       <Main className='flex flex-col gap-5'>
-        <AnalysisOverview />
+        <AnalysisOverview items={data?.overview} />
 
         <AnalysisChartsTabs
           tabs={[
             {
               label: t('dashboard.analyticsPage.tabs.trends'),
               value: 'trends',
-              content: <AnalyticsTrends />,
+              content: <AnalyticsTrends series={data?.trends} />,
             },
             {
               label: t('dashboard.analyticsPage.tabs.visits'),
               value: 'visits',
-              content: <AnalyticsVisits />,
+              content: <AnalyticsVisits monthly={data?.monthlyVisits} />,
             },
           ]}
         />
@@ -41,19 +43,19 @@ export function AnalyticsDashboard() {
             title={t('dashboard.analyticsPage.chartCards.visitsData')}
             className='md:me-4 md:w-1/3'
           >
-            <AnalyticsVisitsData />
+            <AnalyticsVisitsData radar={data?.visitsData} />
           </AnalysisChartCard>
           <AnalysisChartCard
             title={t('dashboard.analyticsPage.chartCards.visitsSource')}
             className='mt-5 md:mt-0 md:me-4 md:w-1/3'
           >
-            <AnalyticsVisitsSource />
+            <AnalyticsVisitsSource items={data?.visitsSource} />
           </AnalysisChartCard>
           <AnalysisChartCard
             title={t('dashboard.analyticsPage.chartCards.visitsSales')}
             className='mt-5 md:mt-0 md:w-1/3'
           >
-            <AnalyticsVisitsSales />
+            <AnalyticsVisitsSales items={data?.visitsSales} />
           </AnalysisChartCard>
         </div>
       </Main>

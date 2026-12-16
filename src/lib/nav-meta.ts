@@ -1,19 +1,13 @@
 import { sidebarData } from '@/components/layout/data/sidebar-data'
 import type { NavGroup, NavItem } from '@/components/layout/types'
 
-/**
- * Route metadata resolved from the navigation tree, mirroring the `meta` fields
- * vue-router exposes to vben's layout stores (`tabbar`, `breadcrumb`).
- */
 
 function normalizePath(path: string) {
   return path.length > 1 ? path.replace(/\/+$/, '') : path
 }
 
-/** A menu entry plus the ancestors that lead to it. */
 export type NavMatch = {
   group: NavGroup
-  /** Root -> item chain, used for inherited flags like `hideInTab`. */
   chain: NavItem[]
   item: NavItem
 }
@@ -43,11 +37,6 @@ function walk(
   return entries
 }
 
-/**
- * The menu entry that owns `pathname`: the most specific url wins, so
- * `/users/42` resolves the `/users` entry and `/settings/account` wins over a
- * `/settings` prefix.
- */
 export function findNavMatch(
   pathname: string,
   groups: NavGroup[] = sidebarData.navGroups
@@ -69,16 +58,11 @@ export function findNavMatch(
 }
 
 export type NavMeta = {
-  /** Url of the matched entry, used as the tab group key. */
   url?: string
   titleKey: string
-  /** vben's `meta.affixTab`, either on this entry or an ancestor. */
   affixTab: boolean
-  /** vben's `meta.hideInTab`: any matched record can hide the tab. */
   hideInTab: boolean
-  /** vben's `meta.maxNumOfOpenTab` on the matched entry. */
   maxNumOfOpenTab?: number
-  /** vben's `meta.ignoreAccess` on the entry or an ancestor. */
   ignoreAccess: boolean
 }
 
@@ -109,7 +93,6 @@ export type AffixTab = {
   affix: true
 }
 
-/** Pinned tabs declared by `meta.affixTab`, mirroring vben's affix routes. */
 export function collectAffixTabs(
   groups: NavGroup[] = sidebarData.navGroups
 ): AffixTab[] {

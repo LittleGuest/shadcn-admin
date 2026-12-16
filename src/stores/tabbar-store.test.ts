@@ -136,7 +136,6 @@ describe('useTabbarStore', () => {
     addTab({ key: '/tasks', path: '/tasks' })
     addTab({ key: '/apps', path: '/apps' })
     addTab({ key: '/chats', path: '/chats' })
-    // Visiting tasks again puts it on top of the history stack.
     addTab({ key: '/tasks', path: '/tasks' })
 
     expect(useTabbarStore.getState().closeTab('/tasks')).toBe('/chats')
@@ -170,7 +169,6 @@ describe('useTabbarStore', () => {
       { key: '/tasks', path: '/tasks' },
     ])
 
-    // Running again must not duplicate the affix tab or reorder the tabs.
     initAffixTabs()
     expect(useTabbarStore.getState().tabs.map((tab) => tab.key)).toEqual([
       '/',
@@ -178,7 +176,6 @@ describe('useTabbarStore', () => {
       '/tasks',
     ])
 
-    // An unpinned affix tab keeps its state on later initializations.
     togglePin('/analytics')
     initAffixTabs()
     expect(
@@ -193,7 +190,6 @@ describe('useTabbarStore', () => {
     addTab({ key: '/apps', path: '/apps' })
     addTab({ key: '/chats', path: '/chats' })
 
-    // Pinning appends the tab after the last affix tab.
     togglePin('/chats')
     expect(useTabbarStore.getState().tabs.map((tab) => tab.key)).toEqual([
       '/',
@@ -205,7 +201,6 @@ describe('useTabbarStore', () => {
       useTabbarStore.getState().tabs.find((tab) => tab.key === '/chats')?.affix
     ).toBe(true)
 
-    // Unpinning sends it back to the first non-affix slot.
     togglePin('/chats')
     expect(useTabbarStore.getState().tabs.map((tab) => tab.key)).toEqual([
       '/',

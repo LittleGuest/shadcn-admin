@@ -8,24 +8,22 @@ type WorkbenchHeaderProps = {
   title: React.ReactNode
   description: React.ReactNode
   className?: string
+  stats?: Array<{ key: string; value: string }>
 }
 
-const stats = [
+const defaultStats = [
   { key: 'todo', value: '2/10' },
   { key: 'project', value: '8' },
   { key: 'team', value: '300' },
-] as const
+]
 
-/**
- * Greeting header of the workbench page, mirroring vben's `WorkbenchHeader`:
- * avatar + greeting on the left, quick counters on the right.
- */
 export function WorkbenchHeader({
   avatar,
   name,
   title,
   description,
   className,
+  stats = defaultStats,
 }: WorkbenchHeaderProps) {
   const { t } = useTranslation()
 

@@ -131,16 +131,12 @@ import {
 } from '@/components/ui/tooltip'
 import { useSidebar } from './ui/sidebar'
 
-/** Tabs of the preferences drawer, mirroring vben's `preferences-drawer`. */
 type PreferencesTab = 'appearance' | 'layout' | 'shortcutKey' | 'general'
 
 type ConfigDrawerProps = {
-  /** Extra classes for the trigger button, e.g. to float it on the right edge. */
   triggerClassName?: string
-  /** Controlled open state; omit to keep the internal trigger + state. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Hide the header trigger, mirroring vben's `:show-button="false"`. */
   showTrigger?: boolean
 }
 
@@ -194,22 +190,16 @@ export function ConfigDrawer({
     if (isControlledOpen) onOpenChange?.(nextOpen)
     else setInternalOpen(nextOpen)
   }
-  // `Alt + P` asks whichever drawer is mounted to open, even when the trigger
-  // buttons are hidden by `app.enablePreferences`. Subscribing to the store
-  // keeps the update out of the render/effect body.
   useEffect(
     () =>
       usePreferencesUiStore.subscribe((state, previous) => {
         if (state.openRequest !== previous.openRequest) setPreferencesOpen(true)
       }),
-    // The subscription only forwards later requests.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   )
   const guardEscape = useGlobalEscapeGuard()
 
-  // Current and default preferences, used to mirror vben's diff indicator and
-  // to disable the reset / copy actions when nothing has been changed.
   const preferenceContext: PreferenceContextValues = {
     theme: {
       mode: themeState.theme,
@@ -315,8 +305,6 @@ export function ConfigDrawer({
     }
   }
 
-  // Resets every preference, then signs out and reloads the app, matching
-  // vben's "clear cache and logout" action in the preferences drawer.
   const handleClearCacheAndLogout = () => {
     handleReset()
     useAuthStore.getState().auth.reset()
@@ -354,8 +342,6 @@ export function ConfigDrawer({
                 {t('common.settings.description')}
               </SheetDescription>
             </div>
-            {/* vben places the reset action in the drawer header, next to the
-                sticky-navigation pin, instead of the footer. */}
             <div className='me-8 flex items-center'>
               <Button
                 size='icon'
@@ -366,8 +352,6 @@ export function ConfigDrawer({
                 disabled={!hasPreferencesChanged}
                 onClick={handleReset}
               >
-                {/* vben marks the reset button with a dot while preferences
-                    differ from their defaults. */}
                 {hasPreferencesChanged && (
                   <span
                     aria-hidden='true'
@@ -515,7 +499,6 @@ function SectionTitle({
   title: string
   showReset?: boolean
   onReset?: () => void
-  /** Shown on the small per-section reset (RotateCcw) for accessibility and tests. */
   resetAriaLabel?: string
   className?: string
 }) {
@@ -543,10 +526,6 @@ function SectionTitle({
   )
 }
 
-/**
- * vben renders a small help icon next to a preference label whenever the item
- * accepts a `tip` (`switch-item.vue` / `select-item.vue` / `number-field-item`).
- */
 function TipIcon({ tip }: { tip: string }) {
   return (
     <Tooltip>
@@ -563,7 +542,6 @@ function TipIcon({ tip }: { tip: string }) {
         <span className='sr-only'>{tip}</span>
       </TooltipTrigger>
       <TooltipContent side='bottom'>
-        {/* vben splits multi-line tips on `\n` into separate paragraphs. */}
         {tip.split('\n').map((line, index) => (
           <p key={index}>{line}</p>
         ))}
@@ -573,28 +551,17 @@ function TipIcon({ tip }: { tip: string }) {
 }
 
 type PreferenceRowProps = {
-  /** Row label, matching vben's `SwitchItem` / `SelectItem` slot content. */
   children: React.ReactNode
-  /** Optional help text rendered as a tooltip icon after the label. */
   tip?: string
-  /** Extra content between the label and the control (vben's `shortcut` slot). */
   shortcut?: React.ReactNode
   disabled?: boolean
   className?: string
-  /** Whether hovering the row highlights it (vben skips it when a tip is set). */
   hoverable?: boolean
-  /** Makes the whole row interactive, like vben's `switch-item.vue`. */
   onClick?: () => void
-  /** The control rendered on the right edge of the row. */
   control: React.ReactNode
-  /** Stable identifier for the row, used by tests to assert ordering. */
   dataKey?: string
 }
 
-/**
- * Shared row shell: vben's preference items are full-width rows with a 2px
- * vertical rhythm, rounded corners and an `accent` hover background.
- */
 function PreferenceRow({
   children,
   tip,
@@ -635,7 +602,6 @@ function PreferenceRow({
 type SwitchRowProps = {
   checked: boolean
   onCheckedChange: (checked: boolean) => void
-  /** Accessible name for the switch itself (`getByRole('switch')`). */
   ariaLabel: string
   children: React.ReactNode
   tip?: string
@@ -644,10 +610,6 @@ type SwitchRowProps = {
   dataKey?: string
 }
 
-/**
- * A switch row whose whole row is clickable, like vben's `switch-item.vue`
- * (`@click="handleClick"` on the wrapper plus `@click.stop` on the switch).
- */
 function SwitchRow({
   checked,
   onCheckedChange,
@@ -667,8 +629,6 @@ function SwitchRow({
       className='py-2.5'
       onClick={() => onCheckedChange(!checked)}
       control={
-        /* `flex` keeps the wrapper from adding a text line box, which would make
-           the row 44px tall instead of vben's 40px. */
         <span className='flex' onClick={(event) => event.stopPropagation()}>
           <Switch
             checked={checked}
@@ -691,7 +651,6 @@ type NumberFieldRowProps = {
   min: number
   max: number
   step?: number
-  /** Accessible name for the input (`getByRole('spinbutton')`). */
   ariaLabel: string
   decreaseLabel: string
   increaseLabel: string
@@ -700,10 +659,6 @@ type NumberFieldRowProps = {
   dataKey?: string
 }
 
-/**
- * Mirrors vben's `number-field-item.vue`: the label on the left and a compact
- * 165px stepper pinned to the right edge of the row.
- */
 function NumberFieldRow({
   label,
   value,
@@ -773,13 +728,11 @@ type InputRowProps = {
   value: string
   onChange: (value: string) => void
   placeholder?: string
-  /** Accessible name for the input, defaults to the label. */
   ariaLabel?: string
   disabled?: boolean
   tip?: string
 }
 
-/** Mirrors vben's `input-item.vue`: 165px input on the right of the row. */
 function InputRow({
   label,
   value,
@@ -805,7 +758,6 @@ function InputRow({
             onChange={(event) => onChange(event.target.value)}
             className='h-8 w-[165px]'
           />
-          {/* vben's `input-item.vue` overlays a CircleX clear button. */}
           {value && !disabled && (
             <button
               type='button'
@@ -833,17 +785,12 @@ type SelectRowProps<T extends string> = {
   value: T
   onChange: (value: T) => void
   items: ReadonlyArray<{ value: T; label: string }>
-  /** Accessible name for the select trigger (`getByRole('combobox')`). */
   ariaLabel?: string
   disabled?: boolean
   tip?: string
   dataKey?: string
 }
 
-/**
- * Mirrors vben's `select-item.vue`: the label on the left and a 165px `Select`
- * pinned to the right edge of the row.
- */
 function SelectRow<T extends string>({
   label,
   value,
@@ -898,10 +845,6 @@ type ToggleRowProps = {
   tip?: string
 }
 
-/**
- * Mirrors vben's `toggle-item.vue`: a row label with the segmented control
- * pinned to the right edge.
- */
 function ToggleRow({ label, children, disabled = false, tip }: ToggleRowProps) {
   return (
     <PreferenceRow
@@ -931,7 +874,6 @@ type ToggleButtonProps = {
   ariaLabel?: string
 }
 
-/** The `outline` / `h-7` segmented button used inside `ToggleRow`. */
 function ToggleButton({
   active,
   onClick,
@@ -959,12 +901,6 @@ function ToggleButton({
   )
 }
 
-/**
- * Preset card used by the layout, content and theme pickers. Mirrors vben's
- * `.outline-box` (`internal/tailwind-config/src/theme.css`): a 1px border that
- * becomes a 2px primary border when active and shows a primary outline on
- * hover, with the caption centered underneath.
- */
 function RadioGroupItem({
   item,
 }: {
@@ -994,7 +930,6 @@ function RadioGroupItem({
         className={cn(
           'relative flex items-center justify-center rounded-md p-1',
           'outline-1 outline-border',
-          // vben's `.outline-box::after` hover overlay.
           'after:pointer-events-none after:absolute after:inset-0 after:rounded-md',
           'after:opacity-0 after:outline-2 after:outline-primary',
           'after:transition-all after:duration-300 after:content-[""]',
@@ -1008,8 +943,6 @@ function RadioGroupItem({
       >
         <item.icon
           className={cn(
-            // vben keeps the preview art at its intrinsic 104x66 height, giving
-            // a 74px tall card once the 4px padding is added.
             'h-[66px] w-full'
           )}
           aria-hidden='true'
@@ -1045,8 +978,6 @@ function ThemeConfig() {
   const { t } = useTranslation()
 
   const isDarkTheme = theme === 'dark'
-  // vben disables the semi dark sidebar for the horizontal and full content
-  // layouts, and the sub-menu switch unless the two-column layout is active.
   const isTwoColumnLayout = hasTwoColumnLayout(layoutType)
   const isDefault =
     theme === defaultTheme &&
@@ -1141,7 +1072,6 @@ function ThemeColorConfig() {
   } = useTheme()
   const { t } = useTranslation()
 
-  // The 50–950 scale vben generates for the active primary colour.
   const preset = THEME_COLOR_PRESETS.find((item) => item.type === primaryColor)
   const paletteHex =
     primaryColor === 'none'
@@ -1171,7 +1101,6 @@ function ThemeColorConfig() {
           const selected = primaryColor === preset.type
           const label = t(`common.settings.themeColor.presets.${preset.type}`)
 
-          // vben's `.outline-box` card chrome, shared with the layout presets.
           const boxClass = cn(
             'relative flex items-center justify-center rounded-md p-1',
             'outline-1 outline-border',
@@ -1444,11 +1373,8 @@ function SidebarPreferencesConfig() {
     sidebarFixedButton === defaultSidebarFixedButton &&
     autoActivateChild === defaultAutoActivateChild
 
-  // vben disables the whole sidebar block for the presets that do not render a
-  // sidebar (`header-nav` and `full-content`), see `preferences-drawer.vue`.
   const blockDisabled = !hasSidebarLayout(layoutType)
 
-  // vben enables `autoActivateChild` for the mixed navigation layouts only.
   const canAutoActivateChild = hasAutoActivateChildLayout(layoutType)
 
   const sidebarButtons = [
@@ -1555,8 +1481,6 @@ function SidebarPreferencesConfig() {
                 type='button'
                 variant='outline'
                 size='sm'
-                /* vben's `CheckboxItem` never receives `disabled`, so these
-                   stay clickable even without a sidebar. */
                 aria-pressed={option.checked}
                 aria-label={option.label}
                 onClick={() => option.onCheckedChange(!option.checked)}
@@ -1724,7 +1648,6 @@ function HeaderConfig() {
   const { layoutType } = useLayout()
   const { t } = useTranslation()
 
-  // vben disables the header block for `full-content`, which never renders one.
   const blockDisabled = isFullContentLayout(layoutType)
 
   const isDefault =
@@ -1841,8 +1764,6 @@ function NavigationConfig() {
     navigationStyle === defaultNavigationStyle &&
     navigationSplit === defaultNavigationSplit
 
-  // vben only allows disabling the split menu for the `mixed-nav` preset, and
-  // disables the whole navigation block for `full-content`.
   const canSplitNavigation = hasSplitNavLayout(layoutType)
   const blockDisabled = isFullContentLayout(layoutType)
 
@@ -1929,8 +1850,6 @@ function BreadcrumbConfig() {
   const headerEnabled = useHeaderPreferenceStore((state) => state.enabled)
   const { t } = useTranslation()
 
-  // vben only exposes the breadcrumb settings while the current preset renders
-  // a breadcrumb, see `showBreadcrumbConfig` in `preferences-drawer.vue`.
   const blockDisabled =
     isFullContentLayout(layoutType) ||
     isMixedNavLayout(layoutType) ||
@@ -2186,7 +2105,6 @@ function TabbarConfig() {
         aria-describedby='tabbar-description'
         className='flex w-full max-w-md flex-col'
       >
-        {/* Row order follows vben's `preferences/blocks/layout/tabbar.vue`. */}
         {switches.slice(0, 3).map(renderSwitch)}
         <NumberFieldRow
           label={t('common.settings.tabbar.maxCount')}
@@ -2419,8 +2337,6 @@ function AnimationConfig() {
           </SwitchRow>
         ))}
         {enabled && (
-          // vben's animation preset strip: `.outline-box p-2` cards holding a
-          // full `bg-primary` box that plays the named transition on loop.
           <div className='mt-3 mb-2 flex justify-between gap-3 px-2'>
             {transitionOptions.map((option) => (
               <button
@@ -2545,8 +2461,6 @@ function TimezoneConfig() {
                 aria-label={t('common.settings.timezone.selectAria')}
               >
                 <SelectValue>
-                  {/* vben shows the bare IANA zone in the trigger; the option
-                      list keeps the GMT offset suffix. */}
                   {selectedLabel.replace(/\(.*\)$/, '')}
                 </SelectValue>
               </SelectTrigger>
@@ -2632,7 +2546,6 @@ function WatermarkConfig() {
           checked={enabled}
           onCheckedChange={(checked) => {
             setEnabled(checked)
-            // vben clears the watermark text as soon as it is turned off.
             if (!checked) setContent('')
           }}
           ariaLabel={t('common.settings.watermark.toggle')}
@@ -3140,7 +3053,6 @@ function CopyrightConfig() {
   )
 }
 
-/** Header widget keys mapped to their locale label. Matches vben `widget.order`. */
 const WIDGET_LABELS: Record<WidgetKey, string> = {
   globalSearch: 'common.settings.widget.globalSearch',
   preferences: 'common.settings.widget.preferences',
@@ -3156,11 +3068,6 @@ const WIDGET_LABELS: Record<WidgetKey, string> = {
 
 type WidgetPositionOption = { value: WidgetPosition; label: string }
 
-/**
- * vben's `draggable-list.vue` renders the position picker as a preference
- * `Select` inside each draggable row (label on the left, 165px select on the
- * right), not as a button group.
- */
 function WidgetPositionSelect({
   name,
   value,
@@ -3206,7 +3113,6 @@ function WidgetConfig() {
   const setOrder = useWidgetPreferenceStore((state) => state.setOrder)
   const reset = useWidgetPreferenceStore((state) => state.reset)
   const [draggingKey, setDraggingKey] = useState<WidgetKey | null>(null)
-  // vben's sortable list only starts a drag from its `.drag-handle`.
   const [dragEnabledKey, setDragEnabledKey] = useState<WidgetKey | null>(null)
   const { t } = useTranslation()
 
@@ -3219,8 +3125,6 @@ function WidgetConfig() {
     { value: 'none', label: t('common.settings.widget.positionHidden') },
   ]
 
-  // The preferences button additionally supports vben's `auto` / `fixed`
-  // positions, rendering it as a floating button on the right edge.
   const preferencesPositions: WidgetPositionOption[] = [
     { value: 'auto', label: t('common.settings.widget.positionAuto') },
     { value: 'fixed', label: t('common.settings.widget.positionFixed') },
@@ -3236,17 +3140,12 @@ function WidgetConfig() {
   const optionsFor = (key: WidgetKey) =>
     key === 'preferences' ? preferencesPositions : defaultPositions
 
-  // vben splits the list in two: everything that is rendered can be reordered,
-  // while hidden widgets are listed below under a "hidden" heading and are
-  // appended to `widget.order`.
   const visibleKeys = order.filter((key) => position[key] !== 'none')
   const hiddenKeys = order.filter((key) => position[key] === 'none')
 
   const handlePositionChange = (key: WidgetKey, next: WidgetPosition) => {
     const nextPosition = { ...position, [key]: next }
     setPosition(key, next)
-    // vben re-sorts after every change: visible first (keeping their current
-    // relative order), hidden appended.
     setOrder([
       ...order.filter((item) => nextPosition[item] !== 'none'),
       ...order.filter((item) => nextPosition[item] === 'none'),
@@ -3315,8 +3214,6 @@ function WidgetConfig() {
                   setDragEnabledKey(null)
                 }}
               >
-                {/* vben pins `handle: '.drag-handle'` on its sortable list, so
-                    only the grip may start a drag. */}
                 <GripVertical
                   aria-hidden='true'
                   data-slot='widget-drag-handle'

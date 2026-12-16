@@ -4,21 +4,14 @@ import { persist } from 'zustand/middleware'
 const SHORTCUT_KEYS_STORAGE_KEY = 'shortcut-keys-preference-storage'
 
 export type ShortcutKeysPreferences = {
-  /** Master switch for every global shortcut. Matches vben `shortcutKeys.enable`. */
   enabled: boolean
-  /** `Ctrl/Cmd + K` toggles the global search. Matches `shortcutKeys.globalSearch`. */
   globalSearch: boolean
-  /** `Alt + Q` opens the sign-out dialog. Matches `shortcutKeys.globalLogout`. */
   globalLogout: boolean
-  /** `Alt + L` opens the lock-screen dialog. Matches `shortcutKeys.globalLockScreen`. */
   globalLockScreen: boolean
-  /** `Alt + P` opens the preferences drawer. Matches `shortcutKeys.globalPreferences`. */
   globalPreferences: boolean
-  /** `Esc` closes the current modal/drawer. Matches `shortcutKeys.globalEscape`. */
   globalEscape: boolean
 }
 
-// Defaults mirror vben's `shortcutKeys` preferences.
 export const DEFAULT_SHORTCUT_KEYS_PREFERENCES: ShortcutKeysPreferences = {
   enabled: true,
   globalSearch: true,

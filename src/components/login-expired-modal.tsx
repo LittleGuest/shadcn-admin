@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useAppPreferenceStore } from '@/stores/app-preference-store'
 import { useAuthStore } from '@/stores/auth-store'
-import { sleep } from '@/lib/utils'
+import { authApi } from '@/lib/api/auth'
+import { ApiError } from '@/lib/api/client'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,33 +16,23 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { sidebarData } from '@/components/layout/data/sidebar-data'
+import { useSessionUser } from '@/hooks/use-session-user'
 import { PasswordInput } from '@/components/password-input'
 
-const SESSION_TTL = 24 * 60 * 60 * 1000
-
-/**
- * vben's `AuthenticationLoginExpiredModal`: when the app stays open past the
- * session expiry and `app.loginExpiredMode` is `modal`, the current page is kept
- * and the login form is shown in a dialog instead of navigating away. Signing in
- * again only renews the session — the user stays on the page they were reading.
- */
 export function LoginExpiredModal({
   onBackToLogin,
 }: {
-  /** Sends the user to the sign-in page after signing out of the dead session. */
   onBackToLogin?: () => void
 }) {
   const { t } = useTranslation()
   const sessionExpired = useAuthStore((state) => state.auth.sessionExpired)
   const mode = useAppPreferenceStore((state) => state.loginExpiredMode)
   const auth = useAuthStore((state) => state.auth)
+  const user = useSessionUser()
 
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // The account that just expired owns the form: the email is prefilled from
-  // the session and cannot be swapped for another account from here.
   const email = auth.user?.email ?? ''
 
   if (mode !== 'modal') return null
@@ -52,12 +43,15 @@ export function LoginExpiredModal({
 
     setLoading(true)
     try {
-      await sleep(600)
-      const user = auth.user
-      if (user) auth.setUser({ ...user, exp: Date.now() + SESSION_TTL })
-      auth.setAccessToken('mock-access-token')
+      const session = await authApi.login(email, password)
+      auth.setUser(session.user)
+      auth.setAccessToken(session.token)
       setPassword('')
       toast.success(t('common.loginExpired.success'))
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : t('common.toast.error')
+      )
     } finally {
       setLoading(false)
     }
@@ -71,8 +65,6 @@ export function LoginExpiredModal({
   return (
     <Dialog
       open={sessionExpired}
-      // vben disables the overlay click and `Esc` for this dialog: the session
-      // has to be renewed (or signed out) before the user can continue.
       onOpenChange={(_open, details) => details?.cancel?.()}
     >
       <DialogContent
@@ -82,8 +74,8 @@ export function LoginExpiredModal({
         <div className='px-10 py-6'>
           <Avatar className='mx-auto mb-6 size-20'>
             <AvatarImage
-              src={sidebarData.user.avatar}
-              alt={sidebarData.user.name}
+              src={user.avatar}
+              alt={user.name}
             />
             <AvatarFallback>SN</AvatarFallback>
           </Avatar>

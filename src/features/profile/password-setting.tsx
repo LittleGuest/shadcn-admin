@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { profileApi } from '@/lib/api/profile'
+import { ApiError } from '@/lib/api/client'
 import { Button } from '@/components/ui/button'
 import { PasswordInput } from '@/components/password-input'
 import { FormRow } from './components/setting-form'
@@ -44,6 +46,13 @@ export function PasswordSetting() {
 
     toast.success(t('profile.password.success'))
     setValues({ oldPassword: '', newPassword: '', confirmPassword: '' })
+    void profileApi
+      .changePassword(values.oldPassword, values.newPassword)
+      .catch((error) =>
+        toast.error(
+          error instanceof ApiError ? error.message : t('common.toast.error')
+        )
+      )
   }
 
   const fields: Array<{

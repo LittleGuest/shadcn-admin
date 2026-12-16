@@ -4,7 +4,6 @@ import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 
 const weekdayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 
-// Generated once at module load so the chart values stay stable across renders.
 const weeklyClicks = weekdayKeys.map(
   () => Math.floor(Math.random() * 900) + 100
 )

@@ -6,34 +6,15 @@ import { useTabbarPreferenceStore } from '@/stores/tabbar-preference-store'
 import { useTabbarStore } from '@/stores/tabbar-store'
 import { cn } from '@/lib/utils'
 
-/**
- * Route component of an embedded menu page.
- *
- * Mirrors vben's `IFrameView`, which renders an empty `<div>`: the frame itself
- * lives in the layout-level `IframeRouterView` so every open embedded tab keeps
- * its browsing context while other tabs are active. The header and tabbar are
- * rendered by the layout, so this route contributes no chrome of its own.
- */
 export function IframePage() {
   return null
 }
 
-/**
- * Renders one iframe per open tab that carries an `iframeSrc`.
- *
- * vben's `IFrameRouterView` keeps every embedded frame mounted and toggles
- * visibility, so switching tabs neither reloads nor loses the frame state.
- * The host is a flex child of the layout, filling the space the page shell
- * leaves between the tabbar and the footer.
- */
 export function IframeRouterView() {
   const { pathname } = useLocation()
   const { t } = useTranslation()
   const tabbarEnabled = useTabbarPreferenceStore((state) => state.enabled)
   const tabs = useTabbarStore((state) => state.tabs)
-  // vben renders every embedded tab while the tabbar is on; with the tabbar
-  // off (`preferences.tabbar.enable === false`) only the current route's frame
-  // is rendered (`iframe-router-view.vue` branches on `enableTabbar`).
   const iframeTabs = useMemo(() => {
     const withFrame = tabs.filter((tab) => Boolean(tab.iframeSrc))
     return tabbarEnabled
@@ -67,7 +48,6 @@ export function IframeRouterView() {
             data-iframe-key={tab.key}
             className={cn('relative size-full', !isActive && 'hidden')}
           >
-            {/* vben shows a spinner until the frame fires its first `load`. */}
             {!isLoaded && (
               <div className='absolute inset-0 z-10 flex items-center justify-center bg-background'>
                 <Loader2

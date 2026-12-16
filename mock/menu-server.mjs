@@ -1,11 +1,3 @@
-/**
- * Minimal HTTP implementation of the endpoints behind `backend` access mode,
- * mounted into Vite `dev` and `preview` by `mock/vite-plugin.mjs`.
- *
- * It behaves like vben's `apps/backend-mock`: the session cookie decides who is
- * asking, the server filters the tree by role, and a request without a valid
- * session gets 401 instead of a menu.
- */
 
 import { CODES_BY_ROLE, MENU_TREE } from './menu-data.mjs'
 
@@ -22,7 +14,6 @@ function readCookie(header, name) {
   return undefined
 }
 
-/** Decode the signed-in account the client keeps in `auth_user`. */
 function readSession(req) {
   const raw = readCookie(req.headers.cookie, SESSION_COOKIE)
   if (!raw) return null
@@ -45,11 +36,6 @@ function readSession(req) {
   }
 }
 
-/**
- * Keep the nodes the role may see. `menuVisibleForbiddenFor` nodes stay in the
- * tree with `meta.menuVisibleWithForbidden`, which the client turns into a 403
- * page while keeping the menu link.
- */
 function filterTree(nodes, role) {
   const visible = []
 
@@ -68,8 +54,6 @@ function filterTree(nodes, role) {
       component: node.component,
       meta: { ...node.meta },
     }
-    // Server-side hints never leave the server: the client renders exactly
-    // what it is given, it does not re-filter.
     delete copy.meta.authority
     delete copy.meta.menuVisibleForbiddenFor
 
@@ -105,9 +89,6 @@ function respondMenu(res, session) {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/**
- * Connect-style middleware. Non-API requests fall through to the dev server.
- */
 export function createMockApiMiddleware() {
   return async function mockApi(req, res, next) {
     const url = new URL(req.url ?? '/', 'http://localhost')

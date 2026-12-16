@@ -54,7 +54,6 @@ describe('permission codes', () => {
   it('derives the mock codes from the roles', () => {
     expect(codesForRoles(['super'])).toEqual(ACCESS_CODES_BY_ROLE.super)
     expect(codesForRoles(['admin'])).toEqual(ACCESS_CODES_BY_ROLE.admin)
-    // Unknown roles contribute nothing, duplicates are dropped.
     expect(codesForRoles(['user', 'guest', 'user'])).toEqual(
       ACCESS_CODES_BY_ROLE.user
     )
@@ -88,7 +87,6 @@ describe('filterNavGroups', () => {
     expect(urls).toContain('/analytics')
     expect(urls).not.toContain('/users')
     expect(urls).not.toContain('/settings')
-    // No empty branch survives the filter.
     const other = filterNavGroups(groups, ['user']).find(
       (group) => group.title === 'nav.groups.other'
     )
@@ -180,7 +178,6 @@ describe('mixed access mode', () => {
   })
 
   it('drops coded entries the account has no code for in mixed mode', () => {
-    // `super` holds AC_100100, `admin` does not.
     expect(visibleUrls(['super'], 'mixed')).toContain('/coded')
     expect(visibleUrls(['admin'], 'mixed')).not.toContain('/coded')
     expect(visibleUrls(['admin'], 'mixed')).toContain('/plain')
@@ -310,7 +307,6 @@ describe('menu meta', () => {
   })
 
   it('lets ignoreAccess bypass the inherited roles for the route', () => {
-    // Account settings sit inside the super-only group but declare ignoreAccess.
     expect(canAccessPath(groups, '/settings/account', ['user'])).toBe(true)
     expect(canAccessPath(groups, '/settings', ['user'])).toBe(false)
     expect(
@@ -330,8 +326,6 @@ describe('menu meta', () => {
 })
 
 describe('backend access mode', () => {
-  // What `/menu/all` might return for a regular account: a partial tree, one
-  // branch that is visible but forbidden, and a role hint the client ignores.
   const backendTree: NavGroup[] = [
     {
       title: 'nav.groups.general',
@@ -389,8 +383,6 @@ describe('backend access mode', () => {
   })
 
   it('does not re-filter roles: the server already decided', () => {
-    // The `/users` entry still carries `roles: ['super']`, but backend mode
-    // renders and allows whatever the menu contains.
     expect(
       resolveGuardRedirect({
         accessToken: 'token',

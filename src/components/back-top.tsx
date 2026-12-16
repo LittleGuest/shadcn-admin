@@ -3,13 +3,8 @@ import { ArrowUpToLine } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 
-/** Scroll distance that reveals the button, matching vben's default. */
 const VISIBILITY_HEIGHT = 200
 
-/**
- * Floating "back to top" button, mirroring vben's `VbenBackTop`.
- * Appears once the page has been scrolled past `VISIBILITY_HEIGHT`.
- */
 export function BackTop() {
   const { t } = useTranslation()
   const [visible, setVisible] = useState(false)

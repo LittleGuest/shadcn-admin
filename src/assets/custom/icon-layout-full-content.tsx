@@ -1,9 +1,5 @@
 import { type SVGProps } from 'react'
 
-/**
- * Exact copy of vben's `full-content.vue` preferences icon: the artwork hard-codes
- * `var(--primary)` and `#e5e5e5` fills instead of inheriting color.
- */
 export function IconLayoutFullContent(props: SVGProps<SVGSVGElement>) {
   return (
     <svg

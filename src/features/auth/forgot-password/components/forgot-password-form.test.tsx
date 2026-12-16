@@ -4,6 +4,15 @@ import { userEvent, type Locator } from 'vitest/browser'
 import { ForgotPasswordForm } from './forgot-password-form'
 
 const navigateMock = vi.fn()
+const forgotMock = vi.hoisted(() => vi.fn())
+
+vi.mock('@/lib/api/auth', () => ({
+  authApi: { forgotPassword: forgotMock },
+}))
+
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+}))
 
 vi.mock('@tanstack/react-router', async (orig) => {
   const actual = await orig<typeof import('@tanstack/react-router')>()
@@ -22,6 +31,11 @@ describe('ForgotPasswordForm', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
+    forgotMock.mockResolvedValue({
+      target: 'a@b.com',
+      expiresIn: 600,
+      devCode: '123456',
+    })
 
     screen = await render(<ForgotPasswordForm />)
     emailInput = screen.getByRole('textbox', { name: /^Email$/i })
@@ -48,7 +62,6 @@ describe('ForgotPasswordForm', () => {
       expect(navigateMock).toHaveBeenCalledWith({ to: '/otp' })
     )
 
-    // Form should reset on success
     await expect.element(emailInput).toHaveValue('')
   })
 })

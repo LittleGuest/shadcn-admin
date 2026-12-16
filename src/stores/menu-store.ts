@@ -4,14 +4,6 @@ import { convertBackendMenus } from '@/lib/menu-adapter'
 import { fetchMenus } from '@/lib/menu-api'
 import type { NavGroup } from '@/components/layout/types'
 
-/**
- * Cache of the menu tree returned by `/menu/all`, used by vben's `backend`
- * access mode.
- *
- * The tree belongs to the session that requested it: it is dropped when the
- * token changes or the user signs out, and reloaded after a preferences change
- * that switches the mode, exactly like vben re-reads the menu on login.
- */
 
 type MenuStatus = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -20,18 +12,14 @@ type LoadOptions = { force?: boolean }
 interface MenuState {
   menus: NavGroup[]
   status: MenuStatus
-  /** Message of the last failed request, cleared on success. */
   error: string | null
-  /** Token the cached tree belongs to; `null` until a request succeeds. */
   loadedFor: string | null
-  /** Last token a request was attempted with, so a failed request can retry. */
   token: string | null
   load: (accessToken: string, options?: LoadOptions) => Promise<NavGroup[]>
   retry: () => Promise<NavGroup[]>
   reset: () => void
 }
 
-/** Deduplicates concurrent requests for the same session. */
 let inflight: { token: string; promise: Promise<NavGroup[]> } | null = null
 
 export const useMenuStore = create<MenuState>()((set, get) => {
@@ -92,8 +80,6 @@ export const useMenuStore = create<MenuState>()((set, get) => {
   }
 })
 
-// A new session must never inherit the previous account's menu: drop the cache
-// as soon as the token is cleared, wherever the sign-out started from.
 useAuthStore.subscribe((state, previous) => {
   if (previous.auth.accessToken && !state.auth.accessToken) {
     useMenuStore.getState().reset()

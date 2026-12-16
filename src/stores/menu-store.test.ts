@@ -38,7 +38,6 @@ describe('useMenuStore', () => {
     const menus = await useMenuStore.getState().load('token-a')
     expect(menus.map((group) => group.title)).toEqual(['nav.groups.general'])
 
-    // A second call for the same session is served from the cache.
     await useMenuStore.getState().load('token-a')
     expect(fetchMock).toHaveBeenCalledTimes(1)
 

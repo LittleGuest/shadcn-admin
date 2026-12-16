@@ -20,8 +20,6 @@ describe('AntDesignDemoContent', () => {
   })
 
   it('renders the page header title and every demo section', async () => {
-    // The title/description live in the page header (vben's `Page`), the demo
-    // cards in the content component.
     const screen = await render(
       <LayoutProvider>
         <AntDesignDemo />
@@ -48,7 +46,6 @@ describe('AntDesignDemoContent', () => {
   it('shows a message toast when clicking the message buttons', async () => {
     const screen = await render(<AntDesignDemoContent />)
 
-    // Buttons named "Info" appear in the buttons, message and notification cards.
     const infoButtons = screen.getByRole('button', { name: /^info$/i }).all()
     await userEvent.click(infoButtons[1])
 

@@ -38,7 +38,6 @@ describe('LockScreenDialog', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /^lock$/i }))
 
-    // vben's `min(1)` rule surfaces the field placeholder as the error copy.
     await expect
       .element(screen.getByText(/^please enter password$/i))
       .toBeInTheDocument()
@@ -95,7 +94,6 @@ describe('LockScreen', () => {
       screen.getByRole('button', { name: /^enter the system$/i })
     )
 
-    // vben keeps the typed value and only flags the field as invalid.
     await expect
       .element(screen.getByText(/^password error, please re-enter$/i))
       .toBeInTheDocument()

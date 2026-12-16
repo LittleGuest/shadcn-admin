@@ -11,9 +11,6 @@ import {
   isSideNavLayout,
 } from './layout-presets'
 
-// The predicates must stay in sync with vue-vben-admin's `usePreferences`
-// (`packages/@core/preferences/src/use-preferences.ts`), which the preference
-// blocks use to grey out the sections a preset ignores.
 describe('layout-presets', () => {
   it('flags full content on its own', () => {
     expect(isFullContentLayout('full-content')).toBe(true)
@@ -26,7 +23,6 @@ describe('layout-presets', () => {
     expect(hasSidebarLayout('mixed-nav')).toBe(true)
     expect(hasSidebarLayout('header-mixed-nav')).toBe(true)
     expect(hasSidebarLayout('header-sidebar-nav')).toBe(true)
-    // vben's `isSideMode` excludes the horizontal and full content presets.
     expect(hasSidebarLayout('header-nav')).toBe(false)
     expect(hasSidebarLayout('full-content')).toBe(false)
   })

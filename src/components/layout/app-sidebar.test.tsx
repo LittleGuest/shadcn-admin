@@ -66,7 +66,6 @@ describe('AppSidebar two column layout', () => {
     expect(
       screen.container.querySelector('[data-slot="mixed-nav-rail"]')
     ).not.toBeNull()
-    // The dashboard route belongs to the "General" root group.
     expect(screen.container.textContent).toContain('General')
     expect(screen.container.textContent).toContain('Pages')
     expect(screen.container.textContent).toContain('Dashboard')
@@ -100,8 +99,6 @@ describe('AppSidebar header mixed layout', () => {
     expect(
       screen.container.querySelector('[data-slot="mixed-nav-rail"]')
     ).not.toBeNull()
-    // The dashboard route lives in the "General" root group, whose menus fill
-    // the rail while the root menus themselves live in the header.
     expect(screen.container.textContent).toContain('Dashboard')
     expect(screen.container.textContent).toContain('Tasks')
     expect(screen.container.textContent).not.toContain('General')
@@ -111,7 +108,6 @@ describe('AppSidebar header mixed layout', () => {
     setCookie('layout_type', 'header-mixed-nav')
     const screen = await renderSidebar()
 
-    // A leaf menu owns no children, so the submenu column stays hidden.
     expect(
       screen.container.querySelector('[data-slot="mixed-nav-panel"]')
     ).toBeNull()
@@ -208,8 +204,6 @@ describe('AppSidebar header sidebar layout', () => {
     expect(screen.container.textContent).not.toContain('Shadcn Admin')
   })
 
-  // vben renders the `mixed-nav` logo in the full-width header and gives the
-  // sidebar a zero-height logo area, so it is not duplicated here.
   it('renders the sidebar below the header without a logo for mixed-nav', async () => {
     setCookie('layout_type', 'mixed-nav')
     const screen = await renderSidebar()
@@ -221,9 +215,6 @@ describe('AppSidebar header sidebar layout', () => {
   })
 })
 
-// vben's `VbenLogo`: a square brand icon plus a single-line bold title in the
-// sidebar header — no dropdown, no subtitle — collapsing to an icon-only,
-// centered mark while the sidebar is icon-only.
 describe('AppSidebar logo', () => {
   beforeEach(() => clearCookies())
   afterEach(() => clearCookies())
@@ -237,10 +228,8 @@ describe('AppSidebar logo', () => {
     expect(logo).not.toBeNull()
     const title = logo?.querySelector('span')
     expect(title?.textContent).toBe('Shadcn Admin')
-    // vben: `text-lg font-semibold text-nowrap truncate`.
     expect(title?.classList.contains('text-lg')).toBe(true)
     expect(title?.classList.contains('font-semibold')).toBe(true)
-    // Icon sized like vben's `logoSize: 32`.
     const icon = logo?.querySelector('svg')
     expect(icon?.classList.contains('size-8')).toBe(true)
   })
@@ -249,12 +238,10 @@ describe('AppSidebar logo', () => {
     setCookie('layout_type', 'sidebar-mixed-nav')
     const screen = await renderSidebar()
 
-    // The rail's centered brand icon.
     const railIcon = screen.container.querySelector(
       '[data-slot="mixed-nav-rail"] svg.size-8'
     )
     expect(railIcon).not.toBeNull()
-    // The submenu panel shows the full logo (vben's `side-extra-title`).
     const panelLogo = screen.container.querySelector(
       '[data-slot="mixed-nav-panel"] [data-slot="sidebar-logo"]'
     )

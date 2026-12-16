@@ -21,8 +21,6 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
       const location = { href: '/alpha/one', pathname: '/alpha/one' }
       return options?.select ? options.select(location) : location
     },
-    // Navigation targets are irrelevant here; links are rendered as no-ops so
-    // the accordion trigger state can be asserted without a router.
     Link: () => null,
   }
 })
@@ -206,8 +204,6 @@ describe('NavGroup external links and badges', () => {
         items: [{ title: 'Inner', url: '/inner' }],
       },
       {
-        // Badges are asserted on a collapsible trigger: leaf links render
-        // through the mocked router `Link`, which renders nothing here.
         title: 'Inbox',
         badge: '3',
         items: [{ title: 'All mail', url: '/inbox/all' }],
@@ -266,7 +262,6 @@ describe('NavGroup external links and badges', () => {
 
     const dot = document.querySelector<HTMLElement>('[data-badge-type="dot"]')
     expect(dot).not.toBeNull()
-    // vben's `success` variant maps to `bg-green-500`.
     expect(dot!.querySelector('.bg-green-500')).not.toBeNull()
   })
 

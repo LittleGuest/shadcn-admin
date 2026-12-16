@@ -74,7 +74,6 @@ describe('Breadcrumb', () => {
 
     const screen = await render(<Breadcrumb />)
 
-    // The parent menu is skipped, the matched child is still shown.
     await expect.element(screen.getByRole('navigation')).toBeInTheDocument()
     await expect.element(screen.getByText('Sign in')).toBeInTheDocument()
     await expect
@@ -123,8 +122,6 @@ describe('Breadcrumb', () => {
   })
 })
 
-// vben only renders the breadcrumb slot when the header does not hold the
-// horizontal menu (`v-if="!showHeaderNav"` in `basic/layout.vue`).
 describe('Breadcrumb with a header menu', () => {
   beforeEach(() => {
     localStorage.removeItem('breadcrumb-preference-storage')

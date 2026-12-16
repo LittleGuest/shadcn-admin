@@ -10,17 +10,6 @@ import { Tasks } from '@/features/tasks'
 import { Users } from '@/features/users'
 import { Workspace } from '@/features/workspace'
 
-/**
- * Pages eligible for the tabbar keep-alive cache, mirroring vben's
- * `<KeepAlive>` around the router view: every open tab renders its page
- * through the cache host instead of the router outlet, so filter, dialog and
- * scroll state survive tab switches.
- *
- * vben caches route components by component name, so all search variants of
- * the same route share one instance; the registry is keyed by pathname to
- * match that behaviour. Routes with a parent layout route (settings) and
- * embedded iframe pages are rendered through the router outlet as before.
- */
 export const TAB_KEEP_ALIVE_PAGES: Record<string, ComponentType> = {
   '/': Dashboard,
   '/about': About,
@@ -34,5 +23,4 @@ export const TAB_KEEP_ALIVE_PAGES: Record<string, ComponentType> = {
   '/workspace': Workspace,
 }
 
-/** Master switch, matching vben's `tabbar.keepAlive` default (`true`). */
 export const TAB_KEEP_ALIVE_ENABLED = true

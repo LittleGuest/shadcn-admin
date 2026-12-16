@@ -4,11 +4,6 @@ import { render } from 'vitest-browser-react'
 import { useTabbarStore } from '@/stores/tabbar-store'
 import { AuthenticatedLayout } from './authenticated-layout'
 
-/**
- * vben renders the header and the tabbar once in `BasicLayout`, outside the
- * router view. The pages must not render their own copy, otherwise navigating
- * remounts the header (losing widget state) and duplicates the chrome.
- */
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
   const location = {
@@ -65,8 +60,6 @@ vi.mock('@/components/global-shortcuts', () => ({
 }))
 vi.mock('@/features/iframe', () => ({ IframeRouterView: () => null }))
 
-// The keep-alive host falls back to the router outlet for pages outside the
-// registry, which is what these shell-order tests exercise.
 vi.mock('@/lib/tab-pages', () => ({
   TAB_KEEP_ALIVE_PAGES: {},
   TAB_KEEP_ALIVE_ENABLED: true,
@@ -90,7 +83,6 @@ describe('AuthenticatedLayout', () => {
     expect(tabbar).not.toBeNull()
     expect(page).not.toBeNull()
 
-    // The chrome comes before the router view, matching vben's layout order.
     expect(
       header!.compareDocumentPosition(tabbar!) &
         Node.DOCUMENT_POSITION_FOLLOWING
@@ -115,11 +107,6 @@ describe('AuthenticatedLayout', () => {
     ).not.toBeNull()
   })
 
-  /**
-   * vben's tabbar refresh sets `renderRouteView` to false for one tick, which
-   * re-creates only the router view: the header, the tabbar and the embedded
-   * pages stay mounted.
-   */
   it('re-creates only the routed page when the tabbar refreshes', async () => {
     useTabbarStore.setState({ refreshToken: 0 })
     await render(<AuthenticatedLayout />)

@@ -9,23 +9,35 @@ import {
   Tooltip,
 } from 'recharts'
 
-// Matches vben's `analytics-visits-source` palette.
 const COLORS = ['#5ab1ef', '#b6a2de', '#67e0e3', '#2ec7c9']
 
-/**
- * Visits source donut chart, mirroring vben's `AnalyticsVisitsSource`.
- */
-export function VisitsSourceChart() {
+export function VisitsSourceChart({
+  items,
+}: {
+  items?: Array<{ key: string; value: number }>
+}) {
   const { t } = useTranslation()
 
   const data = useMemo(
-    () => [
-      { name: t('dashboard.workspace.visitsSource.searchEngine'), value: 1048 },
-      { name: t('dashboard.workspace.visitsSource.direct'), value: 735 },
-      { name: t('dashboard.workspace.visitsSource.email'), value: 580 },
-      { name: t('dashboard.workspace.visitsSource.affiliate'), value: 484 },
-    ],
-    [t]
+    () =>
+      items && items.length > 0
+        ? items.map((item) => ({
+            name: t(`dashboard.workspace.visitsSource.${item.key}`),
+            value: item.value,
+          }))
+        : [
+            {
+              name: t('dashboard.workspace.visitsSource.searchEngine'),
+              value: 1048,
+            },
+            { name: t('dashboard.workspace.visitsSource.direct'), value: 735 },
+            { name: t('dashboard.workspace.visitsSource.email'), value: 580 },
+            {
+              name: t('dashboard.workspace.visitsSource.affiliate'),
+              value: 484,
+            },
+          ],
+    [items, t]
   )
 
   return (

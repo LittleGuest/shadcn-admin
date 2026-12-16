@@ -6,6 +6,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { usersApi } from '@/lib/api/users'
+import { ApiError } from '@/lib/api/client'
+import { queryClient } from '@/lib/query-client'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Button } from '@/components/ui/button'
 import {
@@ -139,6 +143,27 @@ export function UsersActionDialog({
     form.reset()
     showSubmittedData(values)
     onOpenChange(false)
+
+    const payload = {
+      firstName: values.firstName,
+      lastName: values.lastName,
+      username: values.username,
+      email: values.email,
+      phoneNumber: values.phoneNumber,
+      role: values.role,
+      password: values.password || undefined,
+    }
+    const request =
+      isEdit && currentRow
+        ? usersApi.update(currentRow.id, payload)
+        : usersApi.create(payload)
+    void request
+      .then(() => queryClient.invalidateQueries({ queryKey: ['users'] }))
+      .catch((error) =>
+        toast.error(
+          error instanceof ApiError ? error.message : t('common.toast.error')
+        )
+      )
   }
 
   const isPasswordTouched = !!form.formState.dirtyFields.password

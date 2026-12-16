@@ -91,8 +91,6 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
     (state) => state.position.preferences
   )
   const widgetPositionContext = useWidgetPositionContext()
-  // vben floats the preferences button on the right edge for `fixed` and for
-  // `auto` when the current layout has no header nav.
   const floatingPreferences =
     resolveWidgetPosition(
       'preferences',
@@ -110,24 +108,12 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
   } = useLayout()
   const effectiveLayout = useEffectiveLayoutType()
 
-  // vben's `header-nav` layout hides the sidebar on desktop and moves the menu
-  // into the header. `mixed-nav` keeps the sidebar for the selected root menu.
-  // `full-content` hides the sidebar and header region entirely.
   const isHeaderNav = effectiveLayout === 'header-nav'
   const isFullContent = effectiveLayout === 'full-content'
-  // vben's `sidebar-mixed-nav` renders a root-menu rail plus a submenu column.
   const isSidebarMixed = effectiveLayout === 'sidebar-mixed-nav'
-  // `header-mixed-nav` moves the root menus into the header and keeps the
-  // two-column sidebar for the selected root's menus.
   const isHeaderMixed = effectiveLayout === 'header-mixed-nav'
   const headerMixedNav = useHeaderMixedNav()
-  // `header-sidebar-nav` spans a full-width header over the sidebar, so the
-  // sidebar starts below the header and the content is pushed down to match.
-  // `mixed-nav` follows the same structure in vben: a full-width header holds
-  // the brand cell and the sidebar begins underneath.
   const isHeaderSidebarNav = effectiveLayout === 'header-sidebar-nav'
-  // `mixed-nav` renders a full-width header with the brand cell above the
-  // sidebar, so the sidebar and the content both start below it.
   const isMixedNav = effectiveLayout === 'mixed-nav'
   const headerOffset =
     (isHeaderSidebarNav || isMixedNav) &&
@@ -137,8 +123,6 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
       ? LAYOUT_HEADER_HEIGHT
       : 0
 
-  // vben expands a collapsed icon sidebar as an overlay while it is hovered.
-  // The two-column layouts also overlay their submenu column on hover.
   const isTwoColumn = isSidebarMixed || isHeaderMixed
   const canExpandOnHover =
     sidebarEnabled &&
@@ -153,10 +137,6 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
 
   useEffect(() => () => window.clearTimeout(hoverTimer.current), [])
 
-  // vben's tabbar refresh only re-creates the router view (`renderRouteView`),
-  // which resets the scrolling area of a `fixed` page. Pages that scroll the
-  // window need an explicit reset; the first render is skipped so a browser
-  // reload keeps its restored scroll position.
   const lastRefreshToken = useRef(refreshToken)
   useEffect(() => {
     if (refreshToken === lastRefreshToken.current) return
@@ -164,29 +144,33 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
     window.scrollTo({ top: 0 })
   }, [refreshToken])
 
-  /*
-   * vben learns about an expired session from a failed request. The demo has no
-   * backend, so the `exp` of the signed-in user drives it instead: once it
-   * passes, `modal` mode asks for the password again in place and `page` mode
-   * signs out to the sign-in page.
-   */
   useEffect(() => {
     if (!sessionUserExp) return
+    let cancelled = false
+
+    const expire = async () => {
+      if (enableRefreshToken) {
+        const refreshed = await refreshSession()
+        if (refreshed || cancelled) return
+      }
+      markSessionExpired()
+    }
 
     const remaining = sessionUserExp - Date.now()
     if (remaining <= 0) {
-      // vben's `app.enableRefreshToken`: renew through the refresh token before
-      // the session is treated as expired (and only fall back when it fails).
-      if (enableRefreshToken && refreshSession()) return
-      markSessionExpired()
-      return
+      void expire()
+      return () => {
+        cancelled = true
+      }
     }
 
-    const timer = window.setTimeout(markSessionExpired, remaining)
-    return () => window.clearTimeout(timer)
+    const timer = window.setTimeout(() => void expire(), remaining)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
   }, [sessionUserExp, enableRefreshToken, refreshSession, markSessionExpired])
 
-  // vben's `app.zIndex` feeds the floating overlays' stacking context.
   useEffect(() => {
     document.documentElement.style.setProperty(
       '--app-z-index',
@@ -219,20 +203,15 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
         setHoverExpanded(true)
         return
       }
-      // Small delay so moving into a tooltip or submenu does not collapse.
       hoverTimer.current = window.setTimeout(() => setHoverExpanded(false), 120)
     },
     [canExpandOnHover]
   )
 
   const expandOnHoverActive = canExpandOnHover && hoverExpanded
-  // `none` has no collapsed state, matching vben's non-collapsible sidebar.
   const sidebarOpen =
     collapsible === 'none' || !sidebarCollapsed || expandOnHoverActive
 
-  // The two-column layouts keep the rail visible while collapsed, matching
-  // vben's `getSidebarWidth`. `header-mixed-nav` also drops the submenu column
-  // when the selected menu has no children.
   const railOnly =
     sidebarCollapsed || (isHeaderMixed && !headerMixedNav.panelVisible)
   const reservedSidebarWidth = isTwoColumn
@@ -248,20 +227,13 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
       style={
         {
           '--sidebar-width': `${reservedSidebarWidth}px`,
-          // vben's collapsed sidebar keeps a wider icon rail (60px) when the
-          // menu titles are shown below the icons. The two-column presets keep
-          // the root rail at its full `sidebarMixedWidth` (80px) and only
-          // collapse the submenu column, so the rail never shrinks.
           ...(isTwoColumn
             ? { '--sidebar-width-icon': `${MIXED_NAV_WIDTH}px` }
             : sidebarCollapsedShowTitle && collapsible === 'icon'
               ? { '--sidebar-width-icon': '3.75rem' }
               : {}),
-          // Rails of the two-column layouts (`sidebar-mixed-nav`).
           '--mixed-nav-width': `${MIXED_NAV_WIDTH}px`,
           '--mixed-nav-panel-width': `${sidebarWidth}px`,
-          // `header-sidebar-nav` / `mixed-nav` start the sidebar below the
-          // full-width header, matching vben's `sidebarMarginTop`.
           '--sidebar-top-offset': `${headerOffset}px`,
         } as React.CSSProperties
       }
@@ -278,46 +250,24 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
         )}
       <SidebarInset
         className={cn(
-          // vben paints the scroll region behind the page with
-          // `--background-deep`, so cards stand out from the content surface.
           'bg-background-deep',
 
-          // Set content container, so we can use container queries
           '@container/content',
 
-          // If layout is fixed, set the height
-          // to 100svh to prevent overflow
           'has-data-[layout=fixed]:h-svh',
 
-          // If layout is fixed and sidebar is inset,
-          // set the height to 100svh - spacing (total margins) to prevent overflow
           'peer-data-[variant=inset]:has-data-[layout=fixed]:h-[calc(100svh-(var(--spacing)*4))]',
 
-          // Content maximize mode hides the page header, keeping only the tabbar
           contentMaximized && '[&>header]:hidden',
 
-          // `header-sidebar-nav` renders a fixed full-width header, so the
-          // inset content starts below it.
           headerOffset > 0 && 'pt-(--layout-header-height)'
         )}
       >
-        {/*
-          vben's `BasicLayout` renders the header, the tabbar and the layout
-          footer once, outside the router view, so navigating never remounts
-          them (header widget state, tabbar scroll position and the header
-          scroll listeners survive a route change).
-        */}
         <Header>
           <Breadcrumb />
           <HeaderWidgets />
         </Header>
         <Tabbar />
-        {/*
-          With the keep-alive enabled, the cache host owns the routed content:
-          every visited tab page stays mounted (hidden while inactive) and the
-          router outlet only renders pages outside the registry. Otherwise the
-          route view renders as before, remounted on refresh.
-        */}
         <PageTransitionProvider pathname={location.pathname}>
           {TAB_KEEP_ALIVE_ENABLED ? (
             <TabKeepAliveView>{children ?? <Outlet />}</TabKeepAliveView>
@@ -329,7 +279,6 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
             </TabPageSearchProvider>
           )}
         </PageTransitionProvider>
-        {/* vben keeps every embedded page alive outside the router view. */}
         <IframeRouterView />
         <ContentSpinner />
         <Footer />

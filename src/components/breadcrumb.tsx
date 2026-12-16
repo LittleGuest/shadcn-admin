@@ -13,9 +13,7 @@ type BreadcrumbNode = {
   title: string
   url?: NavItem['url']
   icon?: NavItem['icon']
-  /** vben's `meta.hideInBreadcrumb`: drop the level from the trail. */
   hideInBreadcrumb?: boolean
-  /** vben's `meta.hideChildrenInMenu`: the parent level is dropped too. */
   hideChildrenInMenu?: boolean
 }
 
@@ -69,10 +67,6 @@ function collectTrails(
   return trails
 }
 
-/**
- * Resolve the breadcrumb trail for a pathname from the sidebar navigation tree.
- * Falls back to the deepest matching prefix (e.g. `/users/42` -> `/users`).
- */
 function findBreadcrumbTrail(
   pathname: string,
   groups: NavGroup[] = sidebarData.navGroups
@@ -105,11 +99,6 @@ export function Breadcrumb() {
   const groups = useNavGroups()
   const { enabled, showIcon, showHome, hideOnlyOne, styleType } =
     useBreadcrumbStore()
-  // vben hides the breadcrumb on desktop when the header renders the menu,
-  // vben renders the breadcrumb slot only when the header does not hold the
-  // horizontal menu (`v-if="!showHeaderNav"` in `basic/layout.vue`), i.e. not
-  // for `header-nav`, `mixed-nav` and `header-mixed-nav`; mobile falls back to
-  // the sidebar layout and keeps the breadcrumb.
   const layoutType = useLayoutType()
   const isMobile = useIsMobile()
 
@@ -121,8 +110,6 @@ export function Breadcrumb() {
   if (headerShowsMenu && !isMobile) return null
   if (!enabled) return null
 
-  // vben skips records marked `hideInBreadcrumb`, and a parent with
-  // `hideChildrenInMenu` is skipped as well while its children stay matched.
   const trail = findBreadcrumbTrail(pathname, groups).filter(
     (node) => !node.hideInBreadcrumb && !node.hideChildrenInMenu
   )

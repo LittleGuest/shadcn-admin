@@ -11,10 +11,6 @@ import {
 import { AuthLayout } from '../auth-layout'
 import { CodeLoginForm } from './components/code-login-form'
 
-/**
- * Mobile verification-code sign-in page, ported from vben's `CodeLogin` view
- * (`views/_core/authentication/code-login.vue`).
- */
 export function CodeLogin() {
   const { t } = useTranslation()
 

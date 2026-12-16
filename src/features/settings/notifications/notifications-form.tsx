@@ -1,10 +1,14 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { profileApi } from '@/lib/api/profile'
+import { queryClient } from '@/lib/query-client'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -39,7 +43,6 @@ type NotificationsFormValues = z.infer<
   ReturnType<typeof createNotificationsFormSchema>
 >
 
-// This can come from your database or API.
 const defaultValues: Partial<NotificationsFormValues> = {
   communication_emails: false,
   marketing_emails: false,
@@ -57,11 +60,48 @@ export function NotificationsForm() {
     resolver: zodResolver(notificationsFormSchema),
     defaultValues,
   })
+  const { data: profile } = useQuery({
+    queryKey: ['profile'],
+    queryFn: profileApi.get,
+  })
+
+  useEffect(() => {
+    if (!profile) return
+    const settings = profile.notificationSettings
+    form.reset({
+      type:
+        typeof settings.type === 'string'
+          ? (settings.type as NotificationsFormValues['type'])
+          : 'all',
+      mobile: settings.mobile === true,
+      communication_emails: settings.communication_emails === true,
+      social_emails: settings.social_emails !== false,
+      marketing_emails: settings.marketing_emails === true,
+      security_emails: settings.security_emails !== false,
+    })
+  }, [profile, form])
+
+  function onSubmit(data: NotificationsFormValues) {
+    showSubmittedData(data)
+    void profileApi
+      .updateSettings({
+        notificationSettings: {
+          type: data.type,
+          mobile: data.mobile ?? false,
+          communication_emails: data.communication_emails ?? false,
+          social_emails: data.social_emails ?? false,
+          marketing_emails: data.marketing_emails ?? false,
+          security_emails: data.security_emails,
+        },
+      })
+      .then(() => queryClient.invalidateQueries({ queryKey: ['profile'] }))
+      .catch(() => toast.error(t('common.toast.error')))
+  }
 
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit((data) => showSubmittedData(data))}
+        onSubmit={form.handleSubmit(onSubmit)}
         className='space-y-8'
       >
         <FormField

@@ -42,7 +42,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ConfigDrawer } from '@/components/config-drawer'
-import { sidebarData } from '@/components/layout/data/sidebar-data'
+import { useSessionUser } from '@/hooks/use-session-user'
 import { LockScreenDialog } from '@/components/lock-screen'
 import {
   Notification,
@@ -51,14 +51,12 @@ import {
 import { SignOutDialog } from '@/components/sign-out-dialog'
 import { TimezoneDialog } from '@/components/timezone'
 
-// vben labels the shortcut `Alt` on Windows and `⌥` everywhere else.
 const isWindowsOs =
   typeof navigator !== 'undefined' && /windows/i.test(navigator.userAgent)
 
 const VBEN_DOC_URL = 'https://doc.vben.pro'
 const VBEN_GITHUB_URL = 'https://github.com/vbenjs/vue-vben-admin'
 
-/** vben's user-dropdown menu item chrome: `mx-1 … rounded-sm py-1 leading-8`. */
 const menuItemClass = 'mx-1 rounded-sm py-1 leading-8'
 
 const menuIcon = 'mr-2 size-4'
@@ -75,14 +73,6 @@ function toggleFullscreen() {
   }
 }
 
-/**
- * Header user dropdown, mirroring vben's `user-dropdown.vue`:
- * avatar + user info label (with the green dot and role badge), the app menus,
- * the lock / logout entries (shown only when their widget position is
- * `user-dropdown`, with the `⌥L` / `⌥Q` shortcut hints), then any widget
- * configured with the `user-dropdown` position rendered as menu items, and
- * finally the preferences entry.
- */
 export function ProfileDropdown() {
   const { t } = useTranslation()
   const position = useWidgetPreferenceStore((state) => state.position)
@@ -94,7 +84,7 @@ export function ProfileDropdown() {
   const { invalidate } = useRouter()
   const refresh = useTabbarStore((state) => state.refresh)
 
-  const user = sidebarData.user
+  const user = useSessionUser()
   const [lockOpen, setLockOpen] = useState(false)
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [timezoneOpen, setTimezoneOpen] = useState(false)

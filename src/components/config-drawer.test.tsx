@@ -73,7 +73,6 @@ async function openDrawer(screen: RenderResult) {
 
 type SettingsTab = 'Appearance' | 'Layout' | 'Shortcut Keys' | 'General'
 
-/** Switches the preferences drawer to one of its tabs. */
 async function openTab(screen: RenderResult, name: SettingsTab) {
   await userEvent.click(screen.getByRole('tab', { name }))
 }
@@ -126,7 +125,6 @@ describe('ConfigDrawer (integration)', () => {
 
     await expect.element(drawer).toBeInTheDocument()
 
-    // The drawer is split into tabs like vben's preferences drawer.
     await expect
       .element(screen.getByRole('tab', { name: /^appearance$/i }))
       .toHaveAttribute('aria-selected', 'true')
@@ -203,7 +201,6 @@ describe('ConfigDrawer (integration)', () => {
     })
 
     it('applies system theme: stores cookie and applies a resolved light or dark class', async () => {
-      // Pre-seed light so mounted theme is not system; re-selecting System alone would not fire setTheme.
       setCookie('vite-ui-theme', 'light')
 
       const screen = await renderConfigDrawer()
@@ -274,7 +271,6 @@ describe('ConfigDrawer (integration)', () => {
       const subSwitch = screen.getByRole('switch', {
         name: /^semi dark submenu$/i,
       })
-      // Requires the semi dark sidebar to be on first.
       await expect.element(subSwitch).toBeDisabled()
 
       await userEvent.click(
@@ -423,8 +419,6 @@ describe('ConfigDrawer (integration)', () => {
           .toBeInTheDocument()
       }
 
-      // vben lays the presets out as wrapping 100px columns (`w-25`) and puts a
-      // help icon after every caption.
       const group = screen
         .getByRole('radiogroup', { name: /select layout mode/i })
         .element()
@@ -437,8 +431,6 @@ describe('ConfigDrawer (integration)', () => {
           .className
       ).toContain('w-25')
 
-      // The shadcn-only collapsible / sidebar style pickers are gone in favour
-      // of vben's single sidebar block.
       expect(
         document.querySelector('[role="radio"][aria-label^="Select floating"]')
       ).toBeNull()
@@ -780,8 +772,6 @@ describe('ConfigDrawer (integration)', () => {
         expect(getCookie('layout_type')).toBe('header-nav')
       )
 
-      // vben passes `:disabled="!isSideMode"` to the sidebar block, so every
-      // row greys out for `header-nav` and `full-content`.
       await expect.element(showSidebar).toBeDisabled()
       await expect.element(sidebarWidth).toBeDisabled()
       expect(
@@ -791,13 +781,10 @@ describe('ConfigDrawer (integration)', () => {
           ?.getAttribute('data-disabled')
       ).toBe('true')
 
-      // vben's sidebar action buttons (`CheckboxItem`) never receive the
-      // block `disabled` flag, so they stay clickable.
       await expect
         .element(screen.getByRole('button', { name: /^collapse button$/i }))
         .toBeEnabled()
 
-      // Switching to a sidebar preset (two column) re-enables the block.
       await userEvent.click(
         screen.getByRole('radio', { name: /^select two column$/i })
       )
@@ -819,7 +806,6 @@ describe('ConfigDrawer (integration)', () => {
         expect(getCookie('layout_type')).toBe('full-content')
       )
 
-      // vben passes `:disabled="isFullContent"` to both blocks.
       await expect
         .element(screen.getByRole('switch', { name: /^show header$/i }))
         .toBeDisabled()
@@ -832,8 +818,6 @@ describe('ConfigDrawer (integration)', () => {
         .element(screen.getByRole('switch', { name: /^split menu$/i }))
         .toBeDisabled()
 
-      // Toggle rows keep their buttons but mark the row as disabled, like
-      // vben's `pointer-events-none opacity-50` wrapper.
       expect(
         screen
           .getByRole('group', { name: /^menu style$/i })
@@ -853,17 +837,14 @@ describe('ConfigDrawer (integration)', () => {
       })
       const showHeader = screen.getByRole('switch', { name: /^show header$/i })
 
-      // The default vertical layout with a header renders a breadcrumb.
       await expect.element(showBreadcrumb).toBeEnabled()
 
-      // vben includes `header.enable` in `showBreadcrumbConfig`.
       await userEvent.click(showHeader)
       await expect.element(showBreadcrumb).toBeDisabled()
 
       await userEvent.click(showHeader)
       await expect.element(showBreadcrumb).toBeEnabled()
 
-      // The horizontal preset renders no breadcrumb either.
       await userEvent.click(
         screen.getByRole('radio', { name: /^select horizontal$/i })
       )
@@ -985,8 +966,7 @@ describe('ConfigDrawer (integration)', () => {
       await openDrawer(screen)
       await openTab(screen, 'General')
 
-      // vben defaults `app.accessMode` to `frontend`.
-      expect(useAppPreferenceStore.getState().accessMode).toBe('frontend')
+      expect(useAppPreferenceStore.getState().accessMode).toBe('backend')
 
       await userEvent.click(screen.getByRole('button', { name: /^mixed$/i }))
       await vi.waitFor(() =>
@@ -999,7 +979,7 @@ describe('ConfigDrawer (integration)', () => {
         })
       )
       await vi.waitFor(() =>
-        expect(useAppPreferenceStore.getState().accessMode).toBe('frontend')
+        expect(useAppPreferenceStore.getState().accessMode).toBe('backend')
       )
     })
   })
@@ -1010,7 +990,6 @@ describe('ConfigDrawer (integration)', () => {
       await openDrawer(screen)
       await openTab(screen, 'General')
 
-      // vben defaults `app.loginExpiredMode` to `page`.
       expect(useAppPreferenceStore.getState().loginExpiredMode).toBe('page')
 
       await userEvent.click(screen.getByRole('button', { name: /^modal$/i }))
@@ -1186,7 +1165,6 @@ describe('ConfigDrawer (integration)', () => {
       )
       expect(tabbarGroup).not.toBeNull()
 
-      // Order follows vben's `preferences/blocks/layout/tabbar.vue`.
       expect(
         Array.from(
           tabbarGroup?.querySelectorAll('[data-slot="preference-row"]') ?? []
@@ -1205,7 +1183,6 @@ describe('ConfigDrawer (integration)', () => {
         'styleType',
       ])
 
-      // vben does not expose a "show refresh" toggle in the drawer.
       expect(document.querySelector('[data-key="showRefresh"]')).toBeNull()
 
       await userEvent.click(
@@ -1214,7 +1191,6 @@ describe('ConfigDrawer (integration)', () => {
       await vi.waitFor(() =>
         expect(useTabbarPreferenceStore.getState().enabled).toBe(false)
       )
-      // The style select stays interactive (vben's `SelectItem` has no disabled).
       expect(
         screen.getByRole('combobox', { name: /select tab style/i })
       ).not.toBeDisabled()
@@ -1464,7 +1440,6 @@ describe('ConfigDrawer preference rows', () => {
 
     expect(row).not.toBeNull()
 
-    // vben's `switch-item.vue` toggles on the row, not only on the thumb.
     await userEvent.click(row as HTMLElement)
     await vi.waitFor(() =>
       expect(getCookie('layout_sidebar_enabled')).toBe('false')
@@ -1482,7 +1457,6 @@ describe('ConfigDrawer preference rows', () => {
       .closest('[data-slot="preference-row"]')
 
     expect(row).not.toBeNull()
-    // `my-1 rounded-md px-2 py-2.5 hover:bg-accent` mirrors vben's switch item.
     expect(row?.className).toContain('my-1')
     expect(row?.className).toContain('rounded-md')
     expect(row?.className).toContain('px-2')
@@ -1496,7 +1470,6 @@ describe('ConfigDrawer preference rows', () => {
     await openDrawer(screen)
     await openTab(screen, 'Appearance')
 
-    // `semi dark submenu` needs the two column layout, like vben.
     const row = screen
       .getByRole('switch', { name: /^semi dark submenu$/i })
       .element()
@@ -1543,7 +1516,6 @@ describe('ConfigDrawer preference rows', () => {
       screen.getByRole('switch', { name: /^enable watermark$/i })
     )
 
-    // vben only renders the watermark text field while the watermark is on.
     await vi.waitFor(() => expect(contentInput()).not.toBeNull())
     expect(useWatermarkStore.getState().enabled).toBe(true)
   })
@@ -1562,7 +1534,6 @@ describe('ConfigDrawer preference rows', () => {
       )
     await vi.waitFor(() => expect(contentInput()).not.toBeNull())
 
-    // vben renders the clear affordance only while the field has a value.
     expect(
       document.querySelector('[data-slot="preference-input-clear"]')
     ).toBeNull()
@@ -1596,7 +1567,6 @@ describe('ConfigDrawer widget preference', () => {
     })
   })
 
-  /** Rows of one of vben's two widget groups (`sortable` / `hidden`). */
   function widgetRows(slot: 'widget-draggable-list' | 'widget-hidden-list') {
     return Array.from(
       document.querySelectorAll<HTMLElement>(
@@ -1616,19 +1586,16 @@ describe('ConfigDrawer widget preference', () => {
     expect(rows.map((row) => row.dataset.key)).toEqual(
       DEFAULT_WIDGET_PREFERENCES.order
     )
-    // vben's `draggable-list.vue` paints sortable rows with `bg-accent`.
     expect(rows[0]?.className).toContain('bg-accent')
     expect(
       rows[0]?.querySelector('[data-slot="widget-drag-handle"]')
     ).not.toBeNull()
 
-    // Only the grip may start a drag (`handle: '.drag-handle'`).
     expect(rows[0]).toHaveAttribute('draggable', 'false')
 
     await expect
       .element(screen.getByRole('combobox', { name: /^search$/i }))
       .toBeInTheDocument()
-    // Hidden group is not rendered while every widget is visible.
     expect(
       document.querySelector('[data-slot="widget-hidden-list"]')
     ).toBeNull()
@@ -1651,7 +1618,6 @@ describe('ConfigDrawer widget preference', () => {
     const hiddenRows = widgetRows('widget-hidden-list')
 
     expect(hiddenRows.map((row) => row.dataset.key)).toEqual(['refresh'])
-    // vben shows a "hidden" heading and strikes the labels through.
     expect(
       document.querySelector('[data-slot="widget-hidden-list"]')?.textContent
     ).toContain('Hidden')
@@ -1699,8 +1665,6 @@ describe('ConfigDrawer vben block parity', () => {
     await openDrawer(screen)
     await openTab(screen, 'Layout')
 
-    // vben hard-codes `#e5e5e5` text bars and `var(--primary)` header bars in
-    // the preset SVGs instead of inheriting the current colour.
     const art = document.querySelector('[data-name="icon-layout-header-nav"]')
     expect(art).not.toBeNull()
     const fills = Array.from(art?.querySelectorAll('[fill]') ?? []).map((el) =>
@@ -1715,7 +1679,6 @@ describe('ConfigDrawer vben block parity', () => {
     await openDrawer(screen)
     await openTab(screen, 'Appearance')
 
-    // Nothing is selected until the user picks a preset (default is 'none').
     const first = document.querySelector(
       'button[aria-pressed="false"] > .size-5'
     ) as HTMLElement | null
@@ -1725,7 +1688,6 @@ describe('ConfigDrawer vben block parity', () => {
       'button[aria-pressed="true"] > .size-5'
     ) as HTMLElement | null
     expect(swatch).not.toBeNull()
-    // vben's swatch: `mx-9 my-2 size-5 rounded-md` inside an outline-box card.
     expect(swatch?.className).toContain('mx-9')
     expect(swatch?.className).toContain('rounded-md')
 
@@ -1734,7 +1696,6 @@ describe('ConfigDrawer vben block parity', () => {
       ?.querySelector('.my-2.text-xs')
     expect(caption).not.toBeNull()
 
-    // The custom entry exposes a hidden color input behind the pen icon.
     expect(document.querySelector('input[type="color"]')).not.toBeNull()
   })
 
@@ -1743,7 +1704,6 @@ describe('ConfigDrawer vben block parity', () => {
     await openDrawer(screen)
     await openTab(screen, 'General')
 
-    // The transition is enabled by default, like vben's default preferences.
     const strip = await vi.waitFor(() => {
       const el = document.querySelector('.mt-3.mb-2.flex.justify-between')
       expect(el).not.toBeNull()
@@ -1752,12 +1712,10 @@ describe('ConfigDrawer vben block parity', () => {
 
     const cards = strip.querySelectorAll('button')
     expect(cards).toHaveLength(4)
-    // vben's card: `outline-box p-2` holding a full `bg-primary` preview box.
     expect(cards[0].className).toContain('p-2')
     const preview = cards[0].querySelector('.bg-primary')
     expect(preview?.className).toContain('h-10')
     expect(preview?.className).toContain('w-12')
-    // vben shows no caption under the animation boxes.
     expect(cards[0].textContent).toBe('')
   })
 
@@ -1811,7 +1769,6 @@ describe('ConfigDrawer vben block parity', () => {
     const screen = await renderConfigDrawer()
     await openDrawer(screen)
 
-    // Pick a built-in preset; the drawer expands it into the full scale.
     const violet = screen.getByRole('button', {
       name: /select violet color/i,
     })

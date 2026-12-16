@@ -14,7 +14,6 @@ const initialLocale: Locale = browserLocale.toLowerCase().startsWith('en')
   ? 'en'
   : DEFAULT_LOCALE
 
-// Set html lang before hydration so browsers don't offer to translate the page.
 document.documentElement.lang = initialLocale
 
 i18n
@@ -35,7 +34,7 @@ i18n
         lng.toLowerCase().startsWith('en') ? 'en' : DEFAULT_LOCALE,
     },
     interpolation: {
-      escapeValue: false, // not needed for react as it escapes by default
+      escapeValue: false,
     },
   })
 

@@ -1,16 +1,3 @@
-/**
- * Menu tree served by the bundled mock API (`/api/menu/all`).
- *
- * The shape follows vben's `backend-mock/utils/mock-data.ts` (route records with
- * `name` / `path` / `component` / `meta`), because the client converts them with
- * the same rules as `generateRoutesByBackend`. Two mock-only hints exist:
- * `authority` (the roles the server keeps the node for) and
- * `menuVisibleForbiddenFor` (roles that keep the menu entry but get a 403), the
- * latter standing in for vben's `meta.menuVisibleWithForbidden`.
- *
- * Both hints are stripped before the response leaves the server — the client
- * must never see why a node was filtered.
- */
 
 const DASHBOARD = {
   name: 'Dashboard',
@@ -248,8 +235,6 @@ export const MENU_TREE = [
           title: 'nav.items.settings',
           icon: 'lucide:settings',
           authority: ['super'],
-          // vben's `menuVisibleWithForbidden`: `admin` keeps the menu entry so
-          // it can ask for the permission, but the pages answer 403.
           menuVisibleForbiddenFor: ['admin'],
         },
         children: [
@@ -350,7 +335,6 @@ export const MENU_TREE = [
   },
 ]
 
-/** Demo codes per role, mirroring vben's `MOCK_CODES`. */
 export const CODES_BY_ROLE = {
   super: ['AC_100100', 'AC_100110', 'AC_100120', 'AC_100010'],
   admin: ['AC_100010', 'AC_100020', 'AC_100030'],

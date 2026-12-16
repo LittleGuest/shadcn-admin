@@ -11,18 +11,28 @@ import {
 
 const COLORS = ['#5ab1ef', '#b6a2de', '#67e0e3', '#2ec7c9']
 
-/** Visits source donut chart, mirroring vben's `AnalyticsVisitsSource`. */
-export function AnalyticsVisitsSource() {
+export function AnalyticsVisitsSource({
+  items,
+}: {
+  items?: Array<{ key: string; value: number }>
+}) {
   const { t } = useTranslation()
 
   const data = useMemo(
-    () => [
-      { name: t('dashboard.analyticsPage.source.searchEngine'), value: 1048 },
-      { name: t('dashboard.analyticsPage.source.direct'), value: 735 },
-      { name: t('dashboard.analyticsPage.source.email'), value: 580 },
-      { name: t('dashboard.analyticsPage.source.affiliate'), value: 484 },
-    ],
-    [t]
+    () =>
+      (items && items.length > 0
+        ? items
+        : [
+            { key: 'searchEngine', value: 1048 },
+            { key: 'direct', value: 735 },
+            { key: 'email', value: 580 },
+            { key: 'affiliate', value: 484 },
+          ]
+      ).map((item) => ({
+        name: t(`dashboard.analyticsPage.source.${item.key}`),
+        value: item.value,
+      })),
+    [items, t]
   )
 
   return (

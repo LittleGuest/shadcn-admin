@@ -27,10 +27,6 @@ function createTile(text: string, color: string) {
   return canvas.toDataURL('image/png')
 }
 
-/**
- * Repeating watermark overlay, mirroring the vben `useWatermark` behaviour:
- * the content defaults to the signed-in user and the colour adapts to the theme.
- */
 export function Watermark() {
   const enabled = useWatermarkStore((state) => state.enabled)
   const content = useWatermarkStore((state) => state.content)

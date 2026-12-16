@@ -62,7 +62,6 @@ describe('getNavMeta', () => {
   })
 
   it('uses the sidebar tree by default', () => {
-    // `hideInTab` and `affixTab` are declared on real entries.
     expect(getNavMeta('/about')?.hideInTab).toBe(true)
     expect(getNavMeta('/analytics')?.affixTab).toBe(true)
     expect(getNavMeta('/demos/access')?.maxNumOfOpenTab).toBe(3)

@@ -42,11 +42,6 @@ import {
   useWidgetPreferenceStore,
 } from '@/stores/widget-preference-store'
 
-/**
- * Preference values that live in React context (theme / layout /
- * locale) instead of a zustand store. The preferences drawer collects them and
- * passes them in so the snapshot can be built as plain JSON.
- */
 export type PreferenceContextValues = {
   theme: {
     mode: string
@@ -80,7 +75,6 @@ export type PreferenceContextValues = {
   locale: string
 }
 
-/** The store-backed preference values needed to build a snapshot. */
 export type PreferenceStoreSources = {
   app: Pick<
     AppPreferences,
@@ -105,7 +99,6 @@ export type PreferenceStoreSources = {
   timezone: { timezone: string }
 }
 
-/** Read the current preference values from every zustand preference store. */
 function readPreferenceSources(): PreferenceStoreSources {
   return {
     app: useAppPreferenceStore.getState(),
@@ -122,11 +115,6 @@ function readPreferenceSources(): PreferenceStoreSources {
   }
 }
 
-/**
- * Assemble a preference snapshot as plain JSON.
- * Every field is listed explicitly so the key order is stable, which lets the
- * snapshot be compared with `JSON.stringify` to detect changes.
- */
 function assemblePreferences(
   context: PreferenceContextValues,
   sources: PreferenceStoreSources
@@ -249,10 +237,6 @@ function assemblePreferences(
   }
 }
 
-/**
- * Collect the current preference values into a single JSON-serialisable object.
- * Mirrors vben's "copy preferences" action from the preferences drawer.
- */
 export function buildPreferencesSnapshot(
   context: PreferenceContextValues,
   sources: PreferenceStoreSources = readPreferenceSources()
@@ -260,10 +244,6 @@ export function buildPreferencesSnapshot(
   return assemblePreferences(context, sources)
 }
 
-/**
- * Build the snapshot produced by "reset all settings", mirroring vben's reset
- * action. The timezone resets to the system timezone, matching the store.
- */
 export function buildDefaultPreferencesSnapshot(
   defaultContext: PreferenceContextValues
 ): Record<string, unknown> {
@@ -282,11 +262,6 @@ export function buildDefaultPreferencesSnapshot(
   })
 }
 
-/**
- * Whether any preference currently differs from its default.
- * Mirrors vben's `diffPreference` check: the reset button shows a dot and the
- * reset/copy actions are disabled when nothing has been changed.
- */
 export function hasPreferencesDiff(
   context: PreferenceContextValues,
   defaultContext: PreferenceContextValues,

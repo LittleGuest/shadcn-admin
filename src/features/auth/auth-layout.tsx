@@ -10,11 +10,6 @@ type AuthLayoutProps = {
   children: React.ReactNode
 }
 
-/**
- * Authentication page layout, ported from vben's `AuthPageLayout`.
- * Supports the `panel-left`, `panel-center` and `panel-right` panel positions
- * stored in `app.authPageLayout`.
- */
 export function AuthLayout({ children }: AuthLayoutProps) {
   const { t } = useTranslation()
   const authPageLayout = useAppPreferenceStore((state) => state.authPageLayout)

@@ -29,14 +29,6 @@ import {
 import { IconGithub } from '@/assets/brand-icons'
 import { ClerkLogo } from '@/assets/clerk-logo'
 
-/**
- * Icon names a backend menu may use.
- *
- * vben ships an icon font and resolves names such as `lucide:layout-dashboard`
- * at runtime; a React build has to map them onto real components. The registry
- * is intentionally explicit so the bundle only carries the icons the menu can
- * actually ask for, and an unknown name simply renders without an icon.
- */
 const ICONS: Record<string, ElementType> = {
   'lucide:layout-dashboard': LayoutDashboard,
   'lucide:area-chart': ChartArea,
@@ -67,11 +59,6 @@ const ICONS: Record<string, ElementType> = {
   'custom:github': IconGithub,
 }
 
-/**
- * Resolve a backend icon name. Both the vben `prefix:name` form and the bare
- * `kebab-case` / `PascalCase` forms are accepted so a server can send whichever
- * naming it already uses.
- */
 export function resolveMenuIcon(
   name: string | undefined
 ): ElementType | undefined {

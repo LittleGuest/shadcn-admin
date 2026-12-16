@@ -1,10 +1,14 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { Check, ChevronsUpDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { profileApi } from '@/lib/api/profile'
+import { queryClient } from '@/lib/query-client'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -58,7 +62,6 @@ const createAccountFormSchema = (t: TFunction) =>
 
 type AccountFormValues = z.infer<ReturnType<typeof createAccountFormSchema>>
 
-// This can come from your database or API.
 const defaultValues: Partial<AccountFormValues> = {
   name: '',
 }
@@ -70,9 +73,36 @@ export function AccountForm() {
     resolver: zodResolver(accountFormSchema),
     defaultValues,
   })
+  const { data: profile } = useQuery({
+    queryKey: ['profile'],
+    queryFn: profileApi.get,
+  })
+
+  useEffect(() => {
+    if (!profile) return
+    form.reset({
+      name: profile.realName,
+      dob: profile.appSettings.dob
+        ? new Date(profile.appSettings.dob as string)
+        : undefined,
+      language: (profile.appSettings.language as string) ?? '',
+    })
+  }, [profile, form])
 
   function onSubmit(data: AccountFormValues) {
     showSubmittedData(data)
+    void profileApi
+      .update({ realName: data.name })
+      .then(() =>
+        profileApi.updateSettings({
+          appSettings: {
+            dob: data.dob.toISOString(),
+            language: data.language,
+          },
+        })
+      )
+      .then(() => queryClient.invalidateQueries({ queryKey: ['profile'] }))
+      .catch(() => toast.error(t('common.toast.error')))
   }
 
   return (

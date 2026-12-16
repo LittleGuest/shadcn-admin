@@ -22,11 +22,6 @@ const CODE_BUTTONS = [
   { key: 'export', code: 'AC_100100' },
 ] as const
 
-/**
- * Access-control demo, mirroring vben's `views/demos/access`: the page shows
- * the signed-in roles and codes, a code-gated toolbar, a role-gated block and
- * the effect of `app.accessMode` on the menu.
- */
 export function AccessDemo() {
   const { t } = useTranslation()
   const { accessMode, codes, roles, toggleAccessMode } = useAccess()

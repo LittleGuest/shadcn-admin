@@ -9,10 +9,6 @@ type WorkbenchProjectProps = {
   className?: string
 }
 
-/**
- * Project grid, mirroring vben's `WorkbenchProject`. Cells share a 3-column
- * grid border and highlight with a shadow on hover.
- */
 export function WorkbenchProject({
   title,
   items,

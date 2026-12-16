@@ -79,7 +79,6 @@ describe('convertBackendMenus', () => {
 
   it('sorts items with meta.order and resolves their icons', () => {
     const titles = groups[1]?.items.map((item) => item.title)
-    // `Nested` has no order and keeps the default 0, ahead of 1 and 2.
     expect(titles).toEqual(['Nested', 'Home', 'Charts'])
 
     const home = groups[1]?.items[1]

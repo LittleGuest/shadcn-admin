@@ -3,15 +3,9 @@ import { useRouterState } from '@tanstack/react-router'
 import { useTransitionStore } from '@/stores/transition-store'
 import { cn } from '@/lib/utils'
 
-/** Faster navigations finish before the spinner appears, avoiding a flash. */
 const SHOW_DELAY = 200
-/** Once shown, keep the spinner visible for at least this long. */
 const MIN_SHOW_TIME = 500
 
-/**
- * Content loading overlay shown while the router is navigating.
- * Mirrors vben's `VbenSpinner` usage in the basic layout content.
- */
 export function ContentSpinner() {
   const enabled = useTransitionStore((state) => state.loading)
   const status = useRouterState({ select: (state) => state.status })
@@ -39,7 +33,6 @@ export function ContentSpinner() {
 
   useEffect(() => {
     if (!enabled) {
-      // Reset outside the effect body so it only schedules external work.
       clearShowTimer()
       clearHideTimer()
       hideTimer.current = setTimeout(() => {
@@ -63,8 +56,6 @@ export function ContentSpinner() {
       return
     }
 
-    // Navigation finished: never show a spinner for fast navigations and keep
-    // an already visible spinner on screen until the minimum duration passes.
     clearShowTimer()
     if (!spinningRef.current) return
 

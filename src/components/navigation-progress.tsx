@@ -4,7 +4,6 @@ import LoadingBar, { type LoadingBarRef } from 'react-top-loading-bar'
 import { useTabbarStore } from '@/stores/tabbar-store'
 import { useTransitionStore } from '@/stores/transition-store'
 
-/** Mirrors vben's progress flash around the re-created router view. */
 const REFRESH_PROGRESS_DURATION = 250
 
 export function NavigationProgress() {
@@ -26,8 +25,6 @@ export function NavigationProgress() {
     }
   }, [state.status, enabled])
 
-  // vben's `refreshTab` re-creates the router view between `startProgress` and
-  // `stopProgress`, so the tabbar reload flashes the progress bar as well.
   useEffect(() => {
     if (refreshToken === lastRefreshToken.current) return
     lastRefreshToken.current = refreshToken

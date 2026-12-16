@@ -25,22 +25,20 @@ const MONTHS = [
   'dec',
 ] as const
 
-// Mirrors vben's `analytics-visits` monthly values.
 const MONTHLY_VISITS = [
   3000, 2000, 3333, 5000, 3200, 4200, 3200, 2100, 3000, 5100, 6000, 3200,
 ]
 
-/** Monthly visits bar chart, mirroring vben's `AnalyticsVisits`. */
-export function AnalyticsVisits() {
+export function AnalyticsVisits({ monthly }: { monthly?: number[] }) {
   const { t } = useTranslation()
 
   const data = useMemo(
     () =>
       MONTHS.map((month, index) => ({
         name: t(`dashboard.months.${month}`),
-        total: MONTHLY_VISITS[index],
+        total: (monthly ?? MONTHLY_VISITS)[index],
       })),
-    [t]
+    [monthly, t]
   )
 
   return (

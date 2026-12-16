@@ -1,7 +1,4 @@
 /// <reference types="vitest/config" />
-// 本地跑测试用的配置：复用 vite.config.ts 的全部设置，只把浏览器换成系统里
-// 已安装的 Chrome（channel: 'chrome'）。适用于无法下载 Playwright 自带
-// Chromium 的机器（例如公司网络受限）。CI 仍使用 pnpm test 与官方二进制。
 import path from 'path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'

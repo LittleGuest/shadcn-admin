@@ -32,7 +32,6 @@ export function AppearanceForm() {
   const { theme, setTheme } = useTheme()
   const { t } = useTranslation()
 
-  // This can come from your database or API.
   const defaultValues: Partial<AppearanceFormValues> = {
     theme: theme as 'light' | 'dark',
     font,

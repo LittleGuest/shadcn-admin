@@ -5,6 +5,12 @@ import { useAppPreferenceStore } from '@/stores/app-preference-store'
 import { useAuthStore } from '@/stores/auth-store'
 import { LoginExpiredModal } from './login-expired-modal'
 
+const loginMock = vi.hoisted(() => vi.fn())
+
+vi.mock('@/lib/api/auth', () => ({
+  authApi: { login: loginMock },
+}))
+
 const expiredUser = {
   accountNo: 'ACC001',
   email: 'admin@example.com',
@@ -28,6 +34,20 @@ describe('LoginExpiredModal', () => {
   beforeEach(() => {
     useAppPreferenceStore.setState({ loginExpiredMode: 'modal' })
     expireSession()
+    loginMock.mockResolvedValue({
+      token: 'session-token',
+      user: {
+        ...expiredUser,
+        id: 'u-admin',
+        username: 'admin',
+        realName: 'Ann Admin',
+        firstName: 'Ann',
+        lastName: 'Admin',
+        phoneNumber: '',
+        status: 'active',
+        exp: Date.now() + 3600000,
+      },
+    })
   })
 
   afterEach(() => {
@@ -64,9 +84,8 @@ describe('LoginExpiredModal', () => {
     )
 
     const auth = useAuthStore.getState().auth
-    expect(auth.accessToken).toBe('mock-access-token')
+    expect(auth.accessToken).toBe('session-token')
     expect(auth.user?.exp).toBeGreaterThan(Date.now())
-    // The account (and its roles) survives the renewal.
     expect(auth.user?.role).toEqual(['admin'])
   })
 

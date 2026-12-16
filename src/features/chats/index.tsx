@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Fragment } from 'react/jsx-runtime'
+import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { enUS, zhCN } from 'date-fns/locale'
 import {
@@ -16,6 +17,10 @@ import {
   MessagesSquare,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { chatsApi } from '@/lib/api/chats'
+import { ApiError } from '@/lib/api/client'
+import { queryClient } from '@/lib/query-client'
 import { cn, getDisplayNameInitials } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -24,8 +29,6 @@ import { Separator } from '@/components/ui/separator'
 import { Main } from '@/components/layout/main'
 import { NewChat } from './components/new-chat'
 import { type ChatUser, type Convo } from './data/chat-types'
-// Fake Data
-import { conversations } from './data/convo.json'
 
 export function Chats() {
   const { t, i18n } = useTranslation()
@@ -37,22 +40,58 @@ export function Chats() {
   )
   const [createConversationDialogOpened, setCreateConversationDialog] =
     useState(false)
+  const [message, setMessage] = useState('')
+  const { data } = useQuery({
+    queryKey: ['chats'],
+    queryFn: chatsApi.conversations,
+  })
+  const conversations: ChatUser[] = useMemo(
+    () =>
+      (data ?? []).map((conversation) => ({
+        ...conversation,
+        messages: conversation.messages.map((item) => ({
+          ...item,
+          timestamp: new Date(item.timestamp),
+        })),
+      })),
+    [data]
+  )
 
-  // Filtered data based on the search query
   const filteredChatList = conversations.filter(({ fullName }) =>
     fullName.toLowerCase().includes(search.trim().toLowerCase())
   )
+
+  async function handleSendMessage(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!selectedUser || !message.trim()) return
+    const text = message
+    setMessage('')
+    try {
+      const created = await chatsApi.sendMessage(selectedUser.id, text, 'You')
+      const nextMessage: Convo = {
+        ...created,
+        timestamp: new Date(created.timestamp),
+      }
+      setSelectedUser({
+        ...selectedUser,
+        messages: [nextMessage, ...selectedUser.messages],
+      })
+      void queryClient.invalidateQueries({ queryKey: ['chats'] })
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : t('common.toast.error')
+      )
+    }
+  }
 
   const currentMessage = selectedUser?.messages.reduce(
     (acc: Record<string, Convo[]>, obj) => {
       const key = format(obj.timestamp, 'd MMM, yyyy', { locale: dateLocale })
 
-      // Create an array for the category if it doesn't exist
       if (!acc[key]) {
         acc[key] = []
       }
 
-      // Push the current object to the array
       acc[key].push(obj)
 
       return acc
@@ -66,7 +105,6 @@ export function Chats() {
     <>
       <Main fixed>
         <section className='flex h-full gap-6'>
-          {/* Left Side */}
           <div className='flex w-full flex-col gap-2 sm:w-56 lg:w-72 2xl:w-80'>
             <div className='sticky top-0 z-10 -mx-4 bg-background px-4 pb-3 shadow-md sm:static sm:z-auto sm:mx-0 sm:p-0 sm:shadow-none'>
               <div className='flex items-center justify-between py-2'>
@@ -107,8 +145,9 @@ export function Chats() {
               {filteredChatList.map((chatUsr) => {
                 const { id, profile, username, messages, fullName } = chatUsr
                 const lastConvo = messages[0]
-                const lastMsg =
-                  lastConvo.sender === 'You'
+                const lastMsg = !lastConvo
+                  ? ''
+                  : lastConvo.sender === 'You'
                     ? t('chats.youPrefix', { message: lastConvo.message })
                     : lastConvo.message
                 return (
@@ -149,7 +188,6 @@ export function Chats() {
             </ScrollArea>
           </div>
 
-          {/* Right Side */}
           {selectedUser ? (
             <div
               className={cn(
@@ -157,9 +195,7 @@ export function Chats() {
                 mobileSelectedUser && 'inset-s-0 flex'
               )}
             >
-              {/* Top Part */}
               <div className='mb-1 flex flex-none justify-between bg-card p-4 shadow-lg sm:rounded-t-md'>
-                {/* Left */}
                 <div className='flex gap-3'>
                   <Button
                     size='icon'
@@ -190,7 +226,6 @@ export function Chats() {
                   </div>
                 </div>
 
-                {/* Right */}
                 <div className='-me-1 flex items-center gap-1 lg:gap-2'>
                   <Button
                     size='icon'
@@ -216,7 +251,6 @@ export function Chats() {
                 </div>
               </div>
 
-              {/* Conversation */}
               <div className='flex flex-1 flex-col gap-2 rounded-md px-4 pt-0 pb-4'>
                 <div className='flex size-full flex-1'>
                   <div className='chat-text-container relative -me-4 flex flex-1 flex-col overflow-y-hidden'>
@@ -254,7 +288,10 @@ export function Chats() {
                     </div>
                   </div>
                 </div>
-                <form className='flex w-full flex-none gap-2'>
+                <form
+                  className='flex w-full flex-none gap-2'
+                  onSubmit={handleSendMessage}
+                >
                   <div className='flex flex-1 items-center gap-2 rounded-md border border-input bg-card px-2 py-1 focus-within:ring-1 focus-within:ring-ring focus-within:outline-hidden lg:gap-4'>
                     <div className='space-x-1'>
                       <Button
@@ -292,6 +329,8 @@ export function Chats() {
                       <span className='sr-only'>{t('chats.chatTextbox')}</span>
                       <input
                         type='text'
+                        value={message}
+                        onChange={(event) => setMessage(event.target.value)}
                         placeholder={t('chats.typeMessage')}
                         className='h-8 w-full bg-inherit focus-visible:outline-hidden'
                       />
@@ -299,12 +338,13 @@ export function Chats() {
                     <Button
                       variant='ghost'
                       size='icon'
+                      type='submit'
                       className='hidden sm:inline-flex'
                     >
                       <Send size={20} />
                     </Button>
                   </div>
-                  <Button className='h-full sm:hidden'>
+                  <Button className='h-full sm:hidden' type='submit'>
                     <Send size={18} /> {t('common.actions.send')}
                   </Button>
                 </form>

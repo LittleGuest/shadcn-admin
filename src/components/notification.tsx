@@ -1,7 +1,13 @@
 import { forwardRef, useImperativeHandle, useState } from 'react'
 import { type LinkProps, useNavigate } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import { format } from 'date-fns'
+import { enUS, zhCN } from 'date-fns/locale'
 import { Bell, CircleCheckBig, CircleX, MailCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { notificationsApi } from '@/lib/api/notifications'
+import { queryClient } from '@/lib/query-client'
+import { getDisplayNameInitials } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,74 +17,43 @@ import {
 } from '@/components/ui/popover'
 import { ScrollArea } from '@/components/ui/scroll-area'
 
-/** Imperative handle mirroring vben's `defineExpose({ toggle })`. */
 export type NotificationHandle = {
   toggle: () => void
 }
 
-type NotificationSeed = {
+type NotificationItem = {
   id: number
-  key: string
+  title: string
+  message: string
   avatar: string
   fallback: string
   isRead: boolean
-  /** Route or URL opened when the item is clicked, matching vben's `item.link`. */
+  createdAt: Date
   link?: LinkProps['to'] | (string & {})
 }
 
-const initialNotifications: NotificationSeed[] = [
-  {
-    id: 1,
-    key: 'weeklyReport',
-    avatar: '/avatars/01.png',
-    fallback: 'VB',
-    isRead: true,
-  },
-  {
-    id: 2,
-    key: 'reply',
-    avatar: '/avatars/02.png',
-    fallback: 'ZY',
-    isRead: false,
-  },
-  {
-    id: 3,
-    key: 'comment',
-    avatar: '/avatars/03.png',
-    fallback: 'QL',
-    isRead: false,
-  },
-  {
-    id: 4,
-    key: 'todo',
-    avatar: '/avatars/04.png',
-    fallback: 'TD',
-    isRead: false,
-  },
-  {
-    id: 5,
-    key: 'workspaceLink',
-    avatar: '/avatars/05.png',
-    fallback: 'WS',
-    isRead: false,
-    link: '/workspace',
-  },
-  {
-    id: 6,
-    key: 'externalLink',
-    avatar: '/avatars/05.png',
-    fallback: 'EL',
-    isRead: false,
-    link: 'https://doc.vben.pro',
-  },
-]
-
 export const Notification = forwardRef<NotificationHandle>(
   function Notification(_props, ref) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const navigate = useNavigate()
-    const [notifications, setNotifications] = useState(initialNotifications)
     const [open, setOpen] = useState(false)
+    const { data } = useQuery({
+      queryKey: ['notifications'],
+      queryFn: notificationsApi.list,
+    })
+    const dateLocale = i18n.resolvedLanguage === 'zh' ? zhCN : enUS
+    const notifications: NotificationItem[] = (data ?? []).map((item) => ({
+      id: item.id,
+      title: t(item.title),
+      message: t(item.message),
+      avatar: item.avatar,
+      fallback: getDisplayNameInitials(t(item.title)),
+      isRead: item.isRead,
+      createdAt: new Date(item.createdAt),
+      link: item.link ?? undefined,
+    }))
+    const refresh = () =>
+      queryClient.invalidateQueries({ queryKey: ['notifications'] })
 
     useImperativeHandle(ref, () => ({
       toggle: () => setOpen((value) => !value),
@@ -87,14 +62,10 @@ export const Notification = forwardRef<NotificationHandle>(
     const hasUnread = notifications.some((item) => !item.isRead)
 
     const markAsRead = (id: number) => {
-      setNotifications((items) =>
-        items.map((item) => (item.id === id ? { ...item, isRead: true } : item))
-      )
+      void notificationsApi.markRead(id).then(refresh)
     }
 
-    // vben navigates when the item has a link (external links open a new tab,
-    // internal links use the router); items without a link are marked read.
-    const handleItemClick = (item: NotificationSeed) => {
+    const handleItemClick = (item: NotificationItem) => {
       if (item.link) {
         if (/^https?:\/\//.test(item.link)) {
           window.open(item.link, '_blank', 'noopener,noreferrer')
@@ -107,17 +78,15 @@ export const Notification = forwardRef<NotificationHandle>(
     }
 
     const remove = (id: number) => {
-      setNotifications((items) => items.filter((item) => item.id !== id))
+      void notificationsApi.remove(id).then(refresh)
     }
 
     const markAllAsRead = () => {
-      setNotifications((items) =>
-        items.map((item) => ({ ...item, isRead: true }))
-      )
+      void notificationsApi.markAllRead().then(refresh)
     }
 
     const clear = () => {
-      setNotifications([])
+      void notificationsApi.clear().then(refresh)
     }
 
     return (
@@ -171,14 +140,12 @@ export const Notification = forwardRef<NotificationHandle>(
                       <AvatarFallback>{item.fallback}</AvatarFallback>
                     </Avatar>
                     <div className='flex flex-col gap-1 pe-10 leading-none'>
-                      <p className='font-semibold'>
-                        {t(`common.notifications.samples.${item.key}.title`)}
-                      </p>
+                      <p className='font-semibold'>{item.title}</p>
                       <p className='my-1 line-clamp-2 text-xs text-muted-foreground'>
-                        {t(`common.notifications.samples.${item.key}.message`)}
+                        {item.message}
                       </p>
                       <p className='line-clamp-2 text-xs text-muted-foreground'>
-                        {t(`common.notifications.samples.${item.key}.date`)}
+                        {format(item.createdAt, 'PP p', { locale: dateLocale })}
                       </p>
                     </div>
                     <div className='absolute end-3 top-1/2 flex -translate-y-1/2 flex-row gap-1'>

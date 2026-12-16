@@ -17,27 +17,21 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
-import { sidebarData } from '@/components/layout/data/sidebar-data'
+import { useSessionUser } from '@/hooks/use-session-user'
 import { PasswordInput } from '@/components/password-input'
-
-const user = sidebarData.user
 
 type LockScreenDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-/**
- * The password form inside the lock modal. It is mounted per dialog open, so
- * every open starts from an empty field like vben's `onOpenChange` reset.
- */
 function LockScreenForm({ onLock }: { onLock: (password: string) => void }) {
   const { t } = useTranslation()
+  const user = useSessionUser()
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // vben focuses the field once the modal has finished opening.
   useEffect(() => {
     const frame = requestAnimationFrame(() => inputRef.current?.focus())
     return () => cancelAnimationFrame(frame)
@@ -46,7 +40,6 @@ function LockScreenForm({ onLock }: { onLock: (password: string) => void }) {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!password) {
-      // vben's `min(1)` rule reuses the field placeholder as the error copy.
       setError(t('common.lockScreen.placeholder'))
       inputRef.current?.focus()
       return
@@ -84,7 +77,6 @@ function LockScreenForm({ onLock }: { onLock: (password: string) => void }) {
           />
         </Label>
         {error && <p className='mt-1 text-xs text-destructive'>{error}</p>}
-        {/* vben's form control keeps a 12px bottom margin below `mt-1`. */}
         <Button type='submit' className='mt-5 w-full'>
           {t('common.lockScreen.screenButton')}
         </Button>
@@ -93,14 +85,6 @@ function LockScreenForm({ onLock }: { onLock: (password: string) => void }) {
   )
 }
 
-/**
- * Password dialog used to lock the screen. Shared by the header button and the
- * global `Alt + L` shortcut.
- *
- * Mirrors vben's `LockScreenModal`: a 520px modal at `10vh` with a left aligned
- * title, no visible description, and the form rule showing the placeholder as
- * the inline error when submitted empty.
- */
 export function LockScreenDialog({
   open,
   onOpenChange,
@@ -127,8 +111,6 @@ export function LockScreenDialog({
           <DialogTitle className='text-left'>
             {t('common.lockScreen.title')}
           </DialogTitle>
-          {/* vben renders a visually hidden description so the dialog stays
-              accessible without the extra subtitle. */}
           <DialogDescription className='sr-only'>
             {t('common.lockScreen.description')}
           </DialogDescription>
@@ -167,6 +149,7 @@ export function LockScreenButton() {
 }
 
 export function LockScreen({ onBackToLogin }: { onBackToLogin?: () => void }) {
+  const user = useSessionUser()
   const { t, i18n } = useTranslation()
   const locked = useLockScreenStore((state) => state.locked)
   const password = useLockScreenStore((state) => state.password)
@@ -199,8 +182,6 @@ export function LockScreen({ onBackToLogin }: { onBackToLogin?: () => void }) {
   if (!locked) return null
 
   const locale = i18n.resolvedLanguage === 'zh' ? 'zh-CN' : 'en-US'
-  // vben's lock screen uses a 24-hour clock (`HH:mm`) with an English
-  // `AM`/`PM` meridiem (`useDateFormat(now, 'A')`).
   const timeParts = new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     minute: '2-digit',
@@ -216,7 +197,6 @@ export function LockScreen({ onBackToLogin }: { onBackToLogin?: () => void }) {
     timeParts.find((part) => part.type === type)?.value ?? ''
   const hour = partOf('hour')
   const minute = partOf('minute')
-  // vben formats the date as `YYYY-MM-DD dddd`.
   const dateParts = new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: '2-digit',
@@ -247,7 +227,6 @@ export function LockScreen({ onBackToLogin }: { onBackToLogin?: () => void }) {
       return
     }
 
-    // vben keeps the typed value and only flags the field as invalid.
     setError(t('common.lockScreen.errorPasswordTip'))
   }
 

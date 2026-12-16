@@ -57,7 +57,6 @@ describe('IframeRouterView', () => {
     const frame = screen.getByTitle('Document')
 
     router.pathname = '/tasks'
-    // The store update forces a render with the new (mocked) location.
     useTabbarStore.setState((state) => ({ tabs: [...state.tabs] }))
 
     await expect.element(screen.getByTitle('Document')).not.toBeVisible()
@@ -82,8 +81,6 @@ describe('IframeRouterView', () => {
     expect(document.querySelector('[data-slot="iframe-view"]')).toBeNull()
   })
 
-  // vben's `iframe-router-view.vue` only renders the current route when the
-  // tabbar is disabled (`enableTabbar === false`).
   it('renders only the current route with the tabbar disabled', async () => {
     const OTHER_TAB = {
       key: '/other-iframe',
@@ -105,7 +102,6 @@ describe('IframeRouterView', () => {
     expect(frames.length).toBe(1)
     expect(frames[0]?.getAttribute('src')).toBe('about:blank')
 
-    // The tabbar store keeps every visited embedded tab.
     const storedTabs = useTabbarStore.getState().tabs
     expect(storedTabs.length).toBe(2)
 

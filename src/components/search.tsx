@@ -3,15 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { useSearch } from '@/context/search-provider'
 
-// vben labels the shortcut `Ctrl` on Windows and `⌘` everywhere else.
 const isWindows =
   typeof navigator !== 'undefined' && /windows/i.test(navigator.userAgent)
 
-/**
- * Header trigger of the global search palette. vben renders it as a compact
- * pill (`bg-accent`, rounded-2xl) with the label and the shortcut badge only
- * from `md` up; on smaller screens it collapses to the icon.
- */
 export function Search({ className = '' }: { className?: string }) {
   const { setOpen } = useSearch()
   const { t } = useTranslation()

@@ -1,10 +1,3 @@
-/**
- * Static project metadata shown on the About page.
- *
- * The version, dependency lists and build time are injected at build time via
- * `__APP_METADATA__` (see `vite.config.ts`), mirroring vben's
- * `__VBEN_ADMIN_METADATA__` global.
- */
 export const ABOUT_METADATA = {
   name: 'Shadcn Admin',
   version: __APP_METADATA__.version,

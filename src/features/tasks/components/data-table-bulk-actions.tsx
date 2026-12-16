@@ -3,7 +3,9 @@ import { type Table } from '@tanstack/react-table'
 import { Trash2, CircleArrowUp, ArrowUpDown, Download } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { sleep } from '@/lib/utils'
+import { tasksApi } from '@/lib/api/tasks'
+import { ApiError } from '@/lib/api/client'
+import { queryClient } from '@/lib/query-client'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -44,49 +46,71 @@ export function DataTableBulkActions<TData>({
 
   const handleBulkStatusChange = (status: string) => {
     const selectedTasks = selectedRows.map((row) => row.original as Task)
-    toast.promise(sleep(2000), {
-      loading: t('tasks.bulk.updatingStatus'),
-      success: () => {
+    void Promise.all(
+      selectedTasks.map((task) =>
+        tasksApi.update(task.id, { title: task.title, status })
+      )
+    )
+      .then(() => {
         table.resetRowSelection()
-        return t('tasks.bulk.statusUpdated', {
-          count: selectedTasks.length,
-          status: statusLabel(status),
-        })
-      },
-      error: t('common.toast.error'),
-    })
-    table.resetRowSelection()
+        toast.success(
+          t('tasks.bulk.statusUpdated', {
+            count: selectedTasks.length,
+            status: statusLabel(status),
+          })
+        )
+        return queryClient.invalidateQueries({ queryKey: ['tasks'] })
+      })
+      .catch((error) =>
+        toast.error(
+          error instanceof ApiError ? error.message : t('common.toast.error')
+        )
+      )
   }
 
   const handleBulkPriorityChange = (priority: string) => {
     const selectedTasks = selectedRows.map((row) => row.original as Task)
-    toast.promise(sleep(2000), {
-      loading: t('tasks.bulk.updatingPriority'),
-      success: () => {
+    void Promise.all(
+      selectedTasks.map((task) =>
+        tasksApi.update(task.id, { title: task.title, priority })
+      )
+    )
+      .then(() => {
         table.resetRowSelection()
-        return t('tasks.bulk.priorityUpdated', {
-          count: selectedTasks.length,
-          priority: priorityLabel(priority),
-        })
-      },
-      error: t('common.toast.error'),
-    })
-    table.resetRowSelection()
+        toast.success(
+          t('tasks.bulk.priorityUpdated', {
+            count: selectedTasks.length,
+            priority: priorityLabel(priority),
+          })
+        )
+        return queryClient.invalidateQueries({ queryKey: ['tasks'] })
+      })
+      .catch((error) =>
+        toast.error(
+          error instanceof ApiError ? error.message : t('common.toast.error')
+        )
+      )
   }
 
   const handleBulkExport = () => {
     const selectedTasks = selectedRows.map((row) => row.original as Task)
-    toast.promise(sleep(2000), {
-      loading: t('tasks.bulk.exporting'),
-      success: () => {
-        table.resetRowSelection()
-        return t('tasks.bulk.exported', {
-          count: selectedTasks.length,
-        })
-      },
-      error: t('common.toast.error'),
+    const header = 'id,title,status,label,priority'
+    const rows = selectedTasks.map((task) =>
+      [task.id, task.title, task.status, task.label, task.priority]
+        .map((value) => `"${String(value).replace(/"/g, '""')}"`)
+        .join(',')
+    )
+    const blob = new Blob([[header, ...rows].join('\n')], {
+      type: 'text/csv;charset=utf-8',
     })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = 'tasks.csv'
+    anchor.click()
+    URL.revokeObjectURL(url)
     table.resetRowSelection()
+    toast.success(t('tasks.bulk.exported', { count: selectedTasks.length }))
   }
 
   return (

@@ -21,11 +21,6 @@ type ConfirmDialogProps = {
   onOpenChange: (open: boolean, details?: PopupChangeDetails) => void
   title: React.ReactNode
   disabled?: boolean
-  /**
-   * Allow `Esc` to close the dialog. Mirrors vben's `closeOnPressEscape`.
-   * Defaults to `true`; set to `false` for dialogs that must always stay open
-   * (e.g. the "new version available" notice).
-   */
   closeOnEscape?: boolean
   desc: React.JSX.Element | string
   cancelBtnText?: string

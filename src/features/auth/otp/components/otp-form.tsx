@@ -1,11 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { toast } from 'sonner'
+import { authApi } from '@/lib/api/auth'
+import { ApiError } from '@/lib/api/client'
+import { useAuthStore } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -38,7 +41,9 @@ type OtpFormProps = React.HTMLAttributes<HTMLFormElement>
 export function OtpForm({ className, ...props }: OtpFormProps) {
   const navigate = useNavigate()
   const [isLoading, setIsLoading] = useState(false)
+  const { auth } = useAuthStore()
   const { t } = useTranslation()
+  const email = sessionStorage.getItem('otp_email')
   const formSchema = useMemo(() => createFormSchema(t), [t])
 
   const form = useForm<OtpFormValues>({
@@ -49,14 +54,35 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
   // eslint-disable-next-line react-hooks/incompatible-library
   const otp = form.watch('otp')
 
-  function onSubmit(data: OtpFormValues) {
-    setIsLoading(true)
-    showSubmittedData(data)
+  useEffect(() => {
+    const devCode = sessionStorage.getItem('otp_dev_code')
+    if (devCode) {
+      toast.info(t('auth.otp.devCode', { code: devCode }))
+    }
+  }, [t])
 
-    setTimeout(() => {
-      setIsLoading(false)
+  async function onSubmit(data: OtpFormValues) {
+    if (!email) {
+      toast.error(t('auth.otp.emailMissing'))
+      navigate({ to: '/forgot-password' })
+      return
+    }
+    setIsLoading(true)
+    try {
+      const session = await authApi.verifyOtp(email, data.otp)
+      auth.setUser(session.user)
+      auth.setAccessToken(session.token)
+      sessionStorage.removeItem('otp_email')
+      sessionStorage.removeItem('otp_dev_code')
+      toast.success(t('auth.otp.success'))
       navigate({ to: '/' })
-    }, 1000)
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : t('common.toast.error')
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (

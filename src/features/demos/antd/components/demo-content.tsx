@@ -7,15 +7,10 @@ type MessageType = 'error' | 'info' | 'success' | 'warning'
 
 const messageTypes: MessageType[] = ['info', 'error', 'warning', 'success']
 
-/**
- * Ant Design component demo content, mirroring vben's `views/demos/antd`:
- * buttons, message and notification sections.
- */
 export function AntDesignDemoContent() {
   const { t } = useTranslation()
 
   const showMessage = (type: MessageType) => {
-    // ant-design-vue 的 message.duration 单位是「秒」，error 使用 2.5 秒。
     toast[type](t(`demos.messages.${type}`), {
       duration: type === 'error' ? 2500 : undefined,
     })

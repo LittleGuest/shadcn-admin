@@ -3,10 +3,6 @@ import { render } from 'vitest-browser-react'
 import { TabKeepAliveView } from './tab-keep-alive'
 import { HOME_TAB, useTabbarStore } from '@/stores/tabbar-store'
 
-/**
- * Mutable stand-in for the router location, so rerenders can simulate
- * navigation between tabs and search updates.
- */
 const location = {
   pathname: '/users',
   href: '/users',
@@ -70,15 +66,12 @@ describe('TabKeepAliveView', () => {
       </TabKeepAliveView>
     )
 
-    // The active page renders through the cache host, wrapped in
-    // `display: contents` so it stays a direct flex child of the layout.
     const wrapper = document.querySelector<HTMLElement>(
       '[data-slot="tab-keep-alive-page"][data-tab-path="/users"]'
     )
     expect(wrapper).not.toBeNull()
     expect(wrapper!.className).toContain('contents')
     expect(document.querySelector('[data-testid="fake-page"]')).not.toBeNull()
-    // The registry page never goes through the router outlet.
     expect(document.querySelector('[data-testid="routed-page"]')).toBeNull()
 
     screen.unmount()
@@ -109,11 +102,6 @@ describe('TabKeepAliveView', () => {
     screen.unmount()
   })
 
-  /**
-   * vben's KeepAlive keeps the component instance mounted while the tab is
-   * hidden: local state survives the round trip and the search snapshot is
-   * restored to the visited tab's URL.
-   */
   it('keeps page state while hidden and restores it on return', async () => {
     const screen = await render(
       <TabKeepAliveView>
@@ -129,8 +117,6 @@ describe('TabKeepAliveView', () => {
       .poll(() => button.textContent)
       .toContain('count:1')
 
-    // Navigate to a page outside the registry: the outlet renders again and
-    // the cached page stays mounted but hidden.
     location.pathname = '/settings'
     location.href = '/settings'
     location.search = {}
@@ -146,8 +132,6 @@ describe('TabKeepAliveView', () => {
     expect(hiddenWrapper!.className).toContain('hidden')
     expect(document.querySelector('[data-testid="routed-page"]')).not.toBeNull()
 
-    // Return to the tab: the instance is restored with its state and the
-    // search snapshot of the visited URL.
     location.pathname = '/users'
     location.href = '/users?page=3'
     location.search = { page: 3 }

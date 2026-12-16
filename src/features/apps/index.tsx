@@ -1,6 +1,27 @@
-import { type ChangeEvent, useState } from 'react'
+import { type ChangeEvent, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { SlidersHorizontal, ArrowUpAZ, ArrowDownAZ } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import {
+  IconDiscord,
+  IconDocker,
+  IconFigma,
+  IconGithub,
+  IconGitlab,
+  IconGmail,
+  IconMedium,
+  IconNotion,
+  IconSkype,
+  IconSlack,
+  IconStripe,
+  IconTelegram,
+  IconTrello,
+  IconWhatsapp,
+  IconZoom,
+} from '@/assets/brand-icons'
+import { appsApi } from '@/lib/api/apps'
+import { queryClient } from '@/lib/query-client'
 import {
   useTabPageNavigate,
   useTabPageSearch,
@@ -16,7 +37,24 @@ import {
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Page } from '@/components/layout/page'
-import { apps } from './data/apps'
+
+const logoIcons: Record<string, React.ReactNode> = {
+  telegram: <IconTelegram />,
+  notion: <IconNotion />,
+  figma: <IconFigma />,
+  trello: <IconTrello />,
+  slack: <IconSlack />,
+  zoom: <IconZoom />,
+  stripe: <IconStripe />,
+  gmail: <IconGmail />,
+  medium: <IconMedium />,
+  skype: <IconSkype />,
+  docker: <IconDocker />,
+  github: <IconGithub />,
+  gitlab: <IconGitlab />,
+  discord: <IconDiscord />,
+  whatsapp: <IconWhatsapp />,
+}
 
 type AppType = 'all' | 'connected' | 'notConnected'
 
@@ -27,8 +65,6 @@ type AppsSearch = {
 }
 
 export function Apps() {
-  // Search comes from the tab snapshot so the page keeps working when the
-  // tabbar keep-alive hosts it outside the router outlet.
   const {
     filter = '',
     type = 'all',
@@ -46,8 +82,27 @@ export function Apps() {
   const [sort, setSort] = useState(initSort)
   const [appType, setAppType] = useState(type)
   const [searchTerm, setSearchTerm] = useState(filter)
+  const { data } = useQuery({ queryKey: ['apps'], queryFn: appsApi.list })
+  const apps = useMemo(
+    () =>
+      (data ?? []).map((app) => ({
+        id: app.id,
+        name: app.name,
+        logo: logoIcons[app.logo] ?? null,
+        connected: app.connected,
+        descKey: app.descriptionKey,
+      })),
+    [data]
+  )
 
-  const filteredApps = apps
+  const toggleConnection = (id: number, connected: boolean) => {
+    void appsApi
+      .setConnection(id, !connected)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['apps'] }))
+      .catch(() => toast.error(t('common.toast.error')))
+  }
+
+  const filteredApps = [...apps]
     .sort((a, b) =>
       sort === 'asc'
         ? a.name.localeCompare(b.name)
@@ -165,6 +220,7 @@ export function Apps() {
                 <Button
                   variant='outline'
                   size='sm'
+                  onClick={() => toggleConnection(app.id, app.connected)}
                   className={`${app.connected ? 'border border-blue-300 bg-blue-50 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-950 dark:hover:bg-blue-900' : ''}`}
                 >
                   {app.connected

@@ -1,7 +1,3 @@
-/**
- * Built-in theme color presets, ported 1:1 from vue-vben-admin
- * (`packages/@core/preferences/src/constants.ts`).
- */
 export type ThemeColorPresetType =
   | 'default'
   | 'violet'
@@ -20,12 +16,10 @@ export type ThemeColorPresetType =
 
 export type ThemeColorType = ThemeColorPresetType | 'custom'
 
-/** The app keeps its own look until the user picks a color preset. */
 export type PrimaryColor = ThemeColorType | 'none'
 
 export type ThemeColorPreset = {
   type: ThemeColorType
-  /** Preview swatch color. Custom presets use the user-picked color instead. */
   swatch: string
   light: string
   lightForeground: string
@@ -159,12 +153,10 @@ export const THEME_COLOR_PRESETS: ThemeColorPreset[] = [
   },
 ]
 
-/** Radius options in rem, mirroring the vben preferences drawer. */
 export const RADIUS_OPTIONS = ['0', '0.25', '0.5', '0.75', '1'] as const
 
 export type RadiusOption = (typeof RADIUS_OPTIONS)[number]
 
-/** Font size range in px, mirroring vben's `preferences.theme.fontSize`. */
 export const FONT_SIZE_MIN = 15
 export const FONT_SIZE_MAX = 22
 export const DEFAULT_FONT_SIZE = 16
@@ -197,7 +189,6 @@ function normalizeHexColor(hex: string): string | null {
   return match ? `#${match[1].toLowerCase()}` : null
 }
 
-/** Convert a `#rrggbb` color into an `hsl()` CSS value. */
 export function hexToHsl(hex: string): string | null {
   const normalized = normalizeHexColor(hex)
   if (!normalized) return null
@@ -228,7 +219,6 @@ export function hexToHsl(hex: string): string | null {
   )}%)`
 }
 
-/** Pick a readable foreground for a custom color using WCAG luminance. */
 export function getContrastForeground(hex: string): string {
   const normalized = normalizeHexColor(hex)
   if (!normalized) return LIGHT_FOREGROUND

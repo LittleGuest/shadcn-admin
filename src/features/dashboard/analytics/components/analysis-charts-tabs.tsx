@@ -13,7 +13,6 @@ type AnalysisChartsTabsProps = {
   className?: string
 }
 
-/** Tabbed chart container, mirroring vben's `AnalysisChartsTabs`. */
 export function AnalysisChartsTabs({
   tabs,
   className,

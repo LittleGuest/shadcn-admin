@@ -7,7 +7,9 @@ import type { TFunction } from 'i18next'
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { sleep, cn } from '@/lib/utils'
+import { authApi } from '@/lib/api/auth'
+import { ApiError } from '@/lib/api/client'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -43,19 +45,24 @@ export function ForgotPasswordForm({
     defaultValues: { email: '' },
   })
 
-  function onSubmit(data: ForgotPasswordFormValues) {
+  async function onSubmit(data: ForgotPasswordFormValues) {
     setIsLoading(true)
-
-    toast.promise(sleep(2000), {
-      loading: t('auth.forgotPassword.loading'),
-      success: () => {
-        setIsLoading(false)
-        form.reset()
-        navigate({ to: '/otp' })
-        return t('auth.forgotPassword.success', { email: data.email })
-      },
-      error: t('common.toast.error'),
-    })
+    try {
+      const code = await authApi.forgotPassword(data.email)
+      sessionStorage.setItem('otp_email', code.target)
+      if (code.devCode) {
+        sessionStorage.setItem('otp_dev_code', code.devCode)
+      }
+      toast.success(t('auth.forgotPassword.success', { email: data.email }))
+      form.reset()
+      navigate({ to: '/otp' })
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : t('common.toast.error')
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (

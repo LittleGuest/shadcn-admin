@@ -1,4 +1,7 @@
+import { useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { usersApi } from '@/lib/api/users'
 import {
   useTabPageNavigate,
   useTabPageSearch,
@@ -8,14 +11,22 @@ import { UsersDialogs } from './components/users-dialogs'
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
 import { UsersProvider } from './components/users-provider'
 import { UsersTable } from './components/users-table'
-import { users } from './data/users'
+import { type User } from './data/schema'
 
 export function Users() {
-  // Search comes from the tab snapshot so the page keeps working when the
-  // tabbar keep-alive hosts it outside the router outlet.
   const search = useTabPageSearch()
   const navigate = useTabPageNavigate()
   const { t } = useTranslation()
+  const { data } = useQuery({ queryKey: ['users'], queryFn: usersApi.list })
+  const users: User[] = useMemo(
+    () =>
+      (data ?? []).map((user) => ({
+        ...user,
+        createdAt: new Date(user.createdAt),
+        updatedAt: new Date(user.updatedAt),
+      })),
+    [data]
+  )
 
   return (
     <UsersProvider>

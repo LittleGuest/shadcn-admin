@@ -63,8 +63,6 @@ describe('Header appearance', () => {
       '[data-slot="layout-header"]'
     )
 
-    // vben's `LayoutHeader` is `border-b border-border bg-header`, which also
-    // draws the divider between the header and the tabbar below it.
     expect(header?.classList.contains('border-b')).toBe(true)
     expect(header?.classList.contains('border-border')).toBe(true)
     expect(header?.classList.contains('bg-background')).toBe(true)
@@ -77,8 +75,6 @@ describe('Header appearance', () => {
       '[data-slot="layout-header"]'
     )
 
-    // Matches vben's default `header.height` (50px) through the CSS variable
-    // that the tabbar offset and sidebar brand row also read.
     expect(header?.classList.contains('h-(--layout-header-height)')).toBe(true)
   })
 })
@@ -110,8 +106,6 @@ describe('Header header-sidebar layout', () => {
   })
 })
 
-// vben hides the header toggle for `sidebar-mixed-nav`; the rail and the
-// submenu column own their collapse controls.
 describe('Header sidebar-mixed-nav layout', () => {
   afterEach(() => clearCookies())
 
@@ -131,8 +125,6 @@ describe('Header sidebar-mixed-nav layout', () => {
   })
 })
 
-// On mobile vben renders the header logo collapsed to its icon in a 40px cell
-// (`logoStyle` min-width when `isMobile`), with the sidebar toggle after it.
 describe('Header mobile layout', () => {
   afterEach(() => {
     mobile.value = false
@@ -154,7 +146,6 @@ describe('Header mobile layout', () => {
     )
     expect(brand).not.toBeNull()
     expect(brand?.dataset.compact).toBe('true')
-    // The mobile variant collapses the logo to the icon.
     expect(brand?.textContent).not.toContain('Shadcn Admin')
     expect(brand?.classList.contains('w-10')).toBe(true)
     expect(

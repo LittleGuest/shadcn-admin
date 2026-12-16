@@ -4,10 +4,14 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { TFunction } from 'i18next'
 import { Loader2, UserPlus } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
-import { sleep, cn } from '@/lib/utils'
+import { authApi } from '@/lib/api/auth'
+import { ApiError } from '@/lib/api/client'
+import { useAuthStore } from '@/stores/auth-store'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -45,6 +49,8 @@ export function SignUpForm({
   ...props
 }: React.HTMLAttributes<HTMLFormElement>) {
   const [isLoading, setIsLoading] = useState(false)
+  const navigate = useNavigate()
+  const { auth } = useAuthStore()
   const { t } = useTranslation()
   const formSchema = useMemo(() => createFormSchema(t), [t])
 
@@ -57,17 +63,21 @@ export function SignUpForm({
     },
   })
 
-  function onSubmit(data: SignUpFormValues) {
+  async function onSubmit(data: SignUpFormValues) {
     setIsLoading(true)
-
-    toast.promise(sleep(2000), {
-      loading: t('auth.signUp.loading'),
-      success: () => {
-        setIsLoading(false)
-        return t('auth.signUp.success', { email: data.email })
-      },
-      error: t('common.toast.error'),
-    })
+    try {
+      const session = await authApi.register(data.email, data.password)
+      auth.setUser(session.user)
+      auth.setAccessToken(session.token)
+      toast.success(t('auth.signUp.success', { email: data.email }))
+      navigate({ to: '/' })
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : t('common.toast.error')
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (

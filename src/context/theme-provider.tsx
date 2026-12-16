@@ -25,7 +25,7 @@ type ResolvedTheme = Exclude<Theme, 'system'>
 
 const DEFAULT_THEME = 'system'
 const THEME_COOKIE_NAME = 'vite-ui-theme'
-const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365 // 1 year
+const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 const PRIMARY_COLOR_COOKIE_NAME = 'vite-ui-primary'
 const CUSTOM_PRIMARY_COLOR_COOKIE_NAME = 'vite-ui-primary-custom'
@@ -145,7 +145,6 @@ export function ThemeProvider({
 
   const resolvedTheme: ResolvedTheme = theme === 'system' ? systemTheme : theme
 
-  // Track the system preference so `system` themes stay in sync.
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
     const handleChange = () => setSystemTheme(getSystemTheme())
@@ -156,11 +155,10 @@ export function ThemeProvider({
 
   useEffect(() => {
     const root = window.document.documentElement
-    root.classList.remove('light', 'dark') // Remove existing theme classes
-    root.classList.add(resolvedTheme) // Add the new theme class
+    root.classList.remove('light', 'dark')
+    root.classList.add(resolvedTheme)
   }, [resolvedTheme])
 
-  // Apply the selected primary color as CSS variables.
   useEffect(() => {
     const root = window.document.documentElement
     const preset = THEME_COLOR_PRESETS.find(
@@ -184,8 +182,6 @@ export function ThemeProvider({
       foreground = getContrastForeground(customPrimaryColor)
     } else {
       const dark = resolvedTheme === 'dark'
-      // Presets are stored as `hsl()` values; expand them through the same
-      // palette generator as a custom colour.
       color = hslToHex(dark ? preset.dark : preset.light)
       foreground = dark ? preset.darkForeground : preset.lightForeground
     }
@@ -195,8 +191,6 @@ export function ThemeProvider({
       return
     }
 
-    // vben's `generatorColorVariables`: one 50–950 scale per primary colour,
-    // with `--primary-500` aliased to the base token.
     const variables = buildPrimaryColorVariables(color, { foreground })
     if (Object.keys(variables).length === 0) {
       clear()
@@ -207,7 +201,6 @@ export function ThemeProvider({
     }
   }, [primaryColor, customPrimaryColor, resolvedTheme])
 
-  // Apply the selected corner radius.
   useEffect(() => {
     const root = window.document.documentElement
     if (radius) {
@@ -217,7 +210,6 @@ export function ThemeProvider({
     }
   }, [radius])
 
-  // Apply the base font size, mirroring vben's `--font-size-base`.
   useEffect(() => {
     window.document.documentElement.style.setProperty(
       '--font-size-base',
@@ -225,8 +217,6 @@ export function ThemeProvider({
     )
   }, [fontSize])
 
-  // Toggle the gray / weak color filters, mirroring vben's `colorGrayMode` and
-  // `colorWeakMode` application classes.
   useEffect(() => {
     const root = window.document.documentElement
     root.classList.toggle('grayscale-mode', grayMode)
