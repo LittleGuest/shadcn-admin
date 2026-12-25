@@ -62,6 +62,7 @@ export type NavMeta = {
   titleKey: string
   affixTab: boolean
   hideInTab: boolean
+  hideSidebar: boolean
   maxNumOfOpenTab?: number
   ignoreAccess: boolean
 }
@@ -81,6 +82,7 @@ export function getNavMeta(
     titleKey: match.item.title,
     affixTab: match.chain.some((item) => item.affixTab),
     hideInTab: match.chain.some((item) => item.hideInTab),
+    hideSidebar: match.chain.some((item) => item.hideSidebar),
     maxNumOfOpenTab: match.item.maxNumOfOpenTab,
     ignoreAccess: match.chain.some((item) => item.ignoreAccess),
   }

@@ -34,6 +34,7 @@ type BaseNavItem = {
   iframeSrc?: string
   hideInMenu?: boolean
   hideChildrenInMenu?: boolean
+  hideSidebar?: boolean
   hideInTab?: boolean
   hideInBreadcrumb?: boolean
   affixTab?: boolean

@@ -9,6 +9,7 @@ const demoGroups: NavGroup[] = [
       {
         title: 'nav.parent',
         hideInTab: true,
+        hideSidebar: true,
         items: [
           { title: 'nav.child', url: '/parent/child' },
           { title: 'nav.other', url: '/other' },
@@ -48,6 +49,13 @@ describe('findNavMatch', () => {
 describe('getNavMeta', () => {
   it('inherits hideInTab from the parent route', () => {
     expect(getNavMeta('/parent/child', demoGroups)?.hideInTab).toBe(true)
+  })
+
+  it('inherits hideSidebar from the parent route and keeps it off elsewhere', () => {
+    expect(getNavMeta('/parent/child', demoGroups)?.hideSidebar).toBe(true)
+    expect(getNavMeta('/parent/child/42', demoGroups)?.hideSidebar).toBe(true)
+    expect(getNavMeta('/affix', demoGroups)?.hideSidebar).toBe(false)
+    expect(getNavMeta('/about')?.hideSidebar).toBe(false)
   })
 
   it('reads affixTab, maxNumOfOpenTab and ignoreAccess from the entry', () => {

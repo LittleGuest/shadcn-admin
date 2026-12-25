@@ -57,7 +57,7 @@ describe('convertBackendMenus', () => {
     {
       name: 'Loose',
       path: '/loose',
-      meta: { title: 'Loose' },
+      meta: { title: 'Loose', hideSidebar: true },
     },
     {
       name: 'Hidden',
@@ -91,6 +91,11 @@ describe('convertBackendMenus', () => {
     const child = nested && 'items' in nested ? nested.items?.[0] : undefined
     expect(child?.url).toBe('/nested/child')
     expect(child?.hideInTab).toBe(true)
+  })
+
+  it('keeps the hideSidebar flag exposed by the backend', () => {
+    const loose = groups[0]?.items[0]
+    expect(loose).toMatchObject({ url: '/loose', hideSidebar: true })
   })
 
   it('drops a root marked hideInMenu', () => {

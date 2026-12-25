@@ -2,10 +2,10 @@ import { forwardRef, useImperativeHandle, useState } from 'react'
 import { type LinkProps, useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
-import { enUS, zhCN } from 'date-fns/locale'
 import { Bell, CircleCheckBig, CircleX, MailCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { notificationsApi } from '@/lib/api/notifications'
+import { getDateFnsLocale } from '@/lib/date-locale'
 import { queryClient } from '@/lib/query-client'
 import { getDisplayNameInitials } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -41,7 +41,7 @@ export const Notification = forwardRef<NotificationHandle>(
       queryKey: ['notifications'],
       queryFn: notificationsApi.list,
     })
-    const dateLocale = i18n.resolvedLanguage === 'zh' ? zhCN : enUS
+    const dateLocale = getDateFnsLocale(i18n.resolvedLanguage)
     const notifications: NotificationItem[] = (data ?? []).map((item) => ({
       id: item.id,
       title: t(item.title),

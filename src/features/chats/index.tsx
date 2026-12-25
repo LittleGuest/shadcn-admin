@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Fragment } from 'react/jsx-runtime'
 import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
-import { enUS, zhCN } from 'date-fns/locale'
 import {
   ArrowLeft,
   MoreVertical,
@@ -20,6 +19,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { chatsApi } from '@/lib/api/chats'
 import { ApiError } from '@/lib/api/client'
+import { getDateFnsLocale } from '@/lib/date-locale'
 import { queryClient } from '@/lib/query-client'
 import { cn, getDisplayNameInitials } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -32,7 +32,7 @@ import { type ChatUser, type Convo } from './data/chat-types'
 
 export function Chats() {
   const { t, i18n } = useTranslation()
-  const dateLocale = i18n.resolvedLanguage === 'zh' ? zhCN : enUS
+  const dateLocale = getDateFnsLocale(i18n.resolvedLanguage)
   const [search, setSearch] = useState('')
   const [selectedUser, setSelectedUser] = useState<ChatUser | null>(null)
   const [mobileSelectedUser, setMobileSelectedUser] = useState<ChatUser | null>(

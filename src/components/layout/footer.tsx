@@ -1,8 +1,9 @@
+import { LAYOUT_FOOTER_HEIGHT } from '@/lib/layout-metrics'
 import { cn } from '@/lib/utils'
 import { useEffectiveLayoutType, useLayout } from '@/context/layout-provider'
 import { Copyright } from './copyright'
 
-const FOOTER_HEIGHT = 32
+const FOOTER_HEIGHT = LAYOUT_FOOTER_HEIGHT
 
 type FooterProps = React.HTMLAttributes<HTMLElement>
 

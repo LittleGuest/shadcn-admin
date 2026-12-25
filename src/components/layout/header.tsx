@@ -43,9 +43,16 @@ function HeaderBrand({ compact = false }: { compact?: boolean }) {
 
 type HeaderProps = React.HTMLAttributes<HTMLElement> & {
   ref?: React.Ref<HTMLElement>
+  /** 当前路由声明了 meta.hideSidebar，隐藏折叠侧边栏的按钮 */
+  hideSidebar?: boolean
 }
 
-export function Header({ className, children, ...props }: HeaderProps) {
+export function Header({
+  className,
+  children,
+  hideSidebar = false,
+  ...props
+}: HeaderProps) {
   const enabled = useHeaderPreferenceStore((state) => state.enabled)
   const mode = useHeaderPreferenceStore((state) => state.mode)
   const hidden = useHeaderPreferenceStore((state) => state.hidden)
@@ -160,7 +167,7 @@ export function Header({ className, children, ...props }: HeaderProps) {
         {showHeaderBrand && <HeaderBrand />}
         {showHeaderNav ? (
           <>
-            {isHeaderMixedNav && (
+            {isHeaderMixedNav && !hideSidebar && (
               <SidebarTrigger variant='outline' className='max-md:scale-125' />
             )}
             <HeaderNav
@@ -175,7 +182,7 @@ export function Header({ className, children, ...props }: HeaderProps) {
           !fullWidthHeader && (
             <>
               {isMobile && <HeaderBrand compact />}
-              {!isSidebarMixedNav && (
+              {!isSidebarMixedNav && !hideSidebar && (
                 <SidebarTrigger variant='outline' className='max-md:scale-125' />
               )}
             </>

@@ -1,51 +1,40 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { DirectionProvider as BaseDirectionProvider } from '@base-ui/react/direction-provider'
-import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
+import i18n, { localeDirection } from '@/locales/i18n'
 
 export type Direction = 'ltr' | 'rtl'
 
-const DEFAULT_DIRECTION = 'ltr'
-const DIRECTION_COOKIE_NAME = 'dir'
-const DIRECTION_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
+const DEFAULT_DIRECTION: Direction = 'ltr'
 
 type DirectionContextType = {
   defaultDir: Direction
   dir: Direction
-  setDir: (dir: Direction) => void
-  resetDir: () => void
 }
 
 const DirectionContext = createContext<DirectionContextType | null>(null)
 
+function resolveDirection(): Direction {
+  return localeDirection(i18n.resolvedLanguage ?? i18n.language ?? '')
+}
+
 export function DirectionProvider({ children }: { children: React.ReactNode }) {
-  const [dir, _setDir] = useState<Direction>(
-    () => (getCookie(DIRECTION_COOKIE_NAME) as Direction) || DEFAULT_DIRECTION
-  )
+  const [dir, setDir] = useState<Direction>(() => resolveDirection())
 
   useEffect(() => {
-    const htmlElement = document.documentElement
-    htmlElement.setAttribute('dir', dir)
-  }, [dir])
-
-  const setDir = (dir: Direction) => {
-    _setDir(dir)
-    setCookie(DIRECTION_COOKIE_NAME, dir, DIRECTION_COOKIE_MAX_AGE)
-  }
-
-  const resetDir = () => {
-    _setDir(DEFAULT_DIRECTION)
-    removeCookie(DIRECTION_COOKIE_NAME)
-  }
+    const sync = () => {
+      const next = resolveDirection()
+      setDir(next)
+      document.documentElement.dir = next
+    }
+    sync()
+    i18n.on('languageChanged', sync)
+    return () => {
+      i18n.off('languageChanged', sync)
+    }
+  }, [])
 
   return (
-    <DirectionContext
-      value={{
-        defaultDir: DEFAULT_DIRECTION,
-        dir,
-        setDir,
-        resetDir,
-      }}
-    >
+    <DirectionContext value={{ defaultDir: DEFAULT_DIRECTION, dir }}>
       <BaseDirectionProvider direction={dir}>{children}</BaseDirectionProvider>
     </DirectionContext>
   )

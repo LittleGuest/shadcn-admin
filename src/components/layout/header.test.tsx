@@ -125,6 +125,48 @@ describe('Header sidebar-mixed-nav layout', () => {
   })
 })
 
+describe('Header with a route that hides the sidebar', () => {
+  afterEach(() => {
+    mobile.value = false
+    clearCookies()
+  })
+
+  it('hides the sidebar trigger button', async () => {
+    const screen = await render(
+      <LayoutProvider>
+        <SidebarProvider>
+          <Header hideSidebar />
+        </SidebarProvider>
+      </LayoutProvider>
+    )
+
+    expect(
+      screen.container.querySelector('[data-slot="sidebar-trigger"]')
+    ).toBeNull()
+    expect(
+      screen.container.querySelector('[data-slot="layout-header"]')
+    ).not.toBeNull()
+  })
+
+  it('keeps the compact brand on mobile but drops the trigger', async () => {
+    mobile.value = true
+    const screen = await render(
+      <LayoutProvider>
+        <SidebarProvider>
+          <Header hideSidebar />
+        </SidebarProvider>
+      </LayoutProvider>
+    )
+
+    expect(
+      screen.container.querySelector('[data-slot="header-brand"]')
+    ).not.toBeNull()
+    expect(
+      screen.container.querySelector('[data-slot="sidebar-trigger"]')
+    ).toBeNull()
+  })
+})
+
 describe('Header mobile layout', () => {
   afterEach(() => {
     mobile.value = false

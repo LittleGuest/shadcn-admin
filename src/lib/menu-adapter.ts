@@ -28,6 +28,7 @@ function toNavItem(node: BackendMenuItem, path: string): NavItem {
     iframeSrc: meta.iframeSrc,
     hideInMenu: meta.hideInMenu,
     hideChildrenInMenu: meta.hideChildrenInMenu,
+    hideSidebar: meta.hideSidebar,
     hideInTab: meta.hideInTab,
     hideInBreadcrumb: meta.hideInBreadcrumb,
     affixTab: meta.affixTab,

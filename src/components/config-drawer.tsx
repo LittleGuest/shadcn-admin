@@ -2412,6 +2412,15 @@ function LanguageConfig() {
               </span>
             ),
           },
+          {
+            value: 'ar' as const,
+            label: LANGUAGE_MAP.ar.label,
+            icon: () => (
+              <span className='flex size-full items-center justify-center text-2xl font-semibold'>
+                ع
+              </span>
+            ),
+          },
         ].map((item) => (
           <RadioGroupItem key={item.value} item={item} />
         ))}

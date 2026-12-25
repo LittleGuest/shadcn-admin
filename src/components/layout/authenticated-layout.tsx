@@ -23,9 +23,14 @@ import { PageTransitionProvider } from '@/context/page-transition-provider'
 import { SearchProvider } from '@/context/search-provider'
 import { TabPageSearchProvider } from '@/context/tab-page-context'
 import { useHeaderMixedNav } from '@/hooks/use-header-mixed-nav'
+import { useHideSidebar } from '@/hooks/use-hide-sidebar'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useWidgetPositionContext } from '@/hooks/use-widget-position'
-import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import {
+  SidebarInset,
+  SidebarProvider,
+  useSidebar,
+} from '@/components/ui/sidebar'
 import { BackTop } from '@/components/back-top'
 import { Breadcrumb } from '@/components/breadcrumb'
 import { CheckUpdates } from '@/components/check-updates'
@@ -56,6 +61,20 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
       </LayoutProvider>
     </SearchProvider>
   )
+}
+
+/**
+ * 路由声明 meta.hideSidebar 时关闭移动端侧边栏抽屉，
+ * 避免侧边栏重新出现时仍停留在展开状态。
+ */
+function SidebarVisibilitySync({ hidden }: { hidden: boolean }) {
+  const { isMobile, setOpenMobile } = useSidebar()
+
+  useEffect(() => {
+    if (hidden && isMobile) setOpenMobile(false)
+  }, [hidden, isMobile, setOpenMobile])
+
+  return null
 }
 
 function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
@@ -107,6 +126,7 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
     sidebarCollapsedShowTitle,
   } = useLayout()
   const effectiveLayout = useEffectiveLayoutType()
+  const hideSidebar = useHideSidebar()
 
   const isHeaderNav = effectiveLayout === 'header-nav'
   const isFullContent = effectiveLayout === 'full-content'
@@ -239,10 +259,12 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
       }
     >
       <SkipToMain />
+      <SidebarVisibilitySync hidden={hideSidebar} />
       {sidebarEnabled &&
         !contentMaximized &&
         !isHeaderNav &&
-        !isFullContent && (
+        !isFullContent &&
+        !hideSidebar && (
           <AppSidebar
             hoverExpanded={expandOnHoverActive}
             onHoverChange={handleSidebarHoverChange}
@@ -263,7 +285,7 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
           headerOffset > 0 && 'pt-(--layout-header-height)'
         )}
       >
-        <Header>
+        <Header hideSidebar={hideSidebar}>
           <Breadcrumb />
           <HeaderWidgets />
         </Header>

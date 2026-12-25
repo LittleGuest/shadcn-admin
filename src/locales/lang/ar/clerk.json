@@ -1,0 +1,51 @@
+{
+  "clerk": {
+    "missingKey": {
+      "alertTitle": "لم يتم العثور على مفتاح Publishable!",
+      "alertDesc": "تحتاج إلى إنشاء مفتاح Publishable من Clerk ووضعه داخل",
+      "title": "قم بتعيين مفتاح Clerk API الخاص بك",
+      "step1Prefix": "في",
+      "step1Suffix": "لوحة التحكم، انتقل إلى صفحة مفاتيح API.",
+      "step2Prefix": "في",
+      "quickCopy": "نسخ سريع",
+      "step2Suffix": "قسم، انسخ مفتاح Clerk Publishable الخاص بك.",
+      "step3Prefix": "أعد تسمية",
+      "step3Mid": "إلى",
+      "step4Prefix": "الصق مفتاحك داخل ملف",
+      "step4Suffix": ".",
+      "result": "يجب أن تبدو النتيجة النهائية على النحو التالي:",
+      "optionalTitle": "تكامل Clerk اختياري",
+      "optional1Prefix": "يعيش تكامل Clerk بالكامل داخل",
+      "optional1Suffix": ". إذا كنت تخطط لاستخدام Clerk كخدمة مصادقة، فقد ترغب في وضع",
+      "optional1End": "في المسار الجذري.",
+      "optional2Prefix": "ومع ذلك، إذا لم تكن تخطط لاستخدام Clerk، يمكنك حذف هذا الدليل والاعتمادية المرتبطة به بأمان",
+      "optional2Suffix": ".",
+      "optionalNote": "هذا الإعداد معياري بطبيعته ولن يؤثر على بقية التطبيق."
+    },
+    "userManagement": {
+      "title": "قائمة المستخدمين",
+      "description": "أدر مستخدميك وأدوارهم هنا.",
+      "learnMoreSame": "هذا مطابق لما يلي:",
+      "learnMoreManage": "يمكنك تسجيل الخروج أو إدارة/حذف حسابك عبر قائمة ملف المستخدم في الزاوية العلوية اليمنى من الصفحة."
+    },
+    "unauthorized": {
+      "title": "وصول غير مصرّح به",
+      "descPrefix": "يجب أن تكون موثّقاً عبر Clerk",
+      "learnMoreSame": "هذا مطابق لما يلي:",
+      "learnMoreSignIn": "يجب عليك أولاً تسجيل الدخول عبر Clerk للوصول إلى هذا المسار.",
+      "learnMoreAfter": "بعد تسجيل الدخول، ستتمكن من تسجيل الخروج أو حذف حسابك عبر قائمة ملف المستخدم المنسدلة في هذه الصفحة.",
+      "descSuffix": "للوصول إلى هذا المورد.",
+      "goBack": "رجوع",
+      "signIn": "تسجيل الدخول",
+      "redirectingIn": "سيتم التحويل إلى صفحة تسجيل الدخول خلال {{count}} ث",
+      "redirecting": "جارٍ التحويل...",
+      "cancelRedirect": "إلغاء التحويل"
+    },
+    "authLayout": {
+      "welcome": "مرحباً بك في صفحة مصادقة Clerk التجريبية.",
+      "backTo": "العودة إلى",
+      "dashboard": "لوحة التحكم",
+      "question": "؟"
+    }
+  }
+}

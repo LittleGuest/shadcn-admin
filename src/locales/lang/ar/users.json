@@ -1,0 +1,105 @@
+{
+  "users": {
+    "title": "قائمة المستخدمين",
+    "description": "أدر مستخدميك وأدوارهم هنا.",
+    "entity": "مستخدم",
+    "entityPlural": "مستخدمون",
+    "searchPlaceholder": "تصفية المستخدمين...",
+    "status": {
+      "label": "الحالة",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "invited": "مدعو",
+      "suspended": "موقوف"
+    },
+    "roles": {
+      "label": "الدور",
+      "superadmin": "مشرف أعلى",
+      "admin": "مشرف",
+      "manager": "مدير",
+      "cashier": "أمين صندوق"
+    },
+    "fields": {
+      "username": "اسم المستخدم",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "phoneNumber": "رقم الهاتف",
+      "status": "الحالة",
+      "firstName": "الاسم الأول",
+      "lastName": "اسم العائلة",
+      "role": "الدور",
+      "password": "كلمة المرور",
+      "confirmPassword": "تأكيد كلمة المرور"
+    },
+    "actions": {
+      "invite": "دعوة مستخدم",
+      "add": "إضافة مستخدم",
+      "edit": "تعديل المستخدم",
+      "addTitle": "إضافة مستخدم جديد",
+      "updateDesc": "حدّث بيانات المستخدم هنا.",
+      "createDesc": "أنشئ مستخدماً جديداً هنا.",
+      "clickSave": "اضغط حفظ عند الانتهاء.",
+      "selectRole": "اختر دوراً"
+    },
+    "placeholders": {
+      "firstName": "أحمد",
+      "lastName": "علي",
+      "username": "ahmed_ali",
+      "email": "ahmed.ali@gmail.com",
+      "phoneNumber": "+123456789",
+      "password": "مثال: S3cur3P@ssw0rd"
+    },
+    "delete": {
+      "title": "حذف المستخدم",
+      "desc": "هل أنت متأكد أنك تريد حذف {{username}}؟ سيزيل هذا الإجراء المستخدم ذا الدور {{role}} نهائياً من النظام. لا يمكن التراجع عن ذلك.",
+      "usernameLabel": "اسم المستخدم:",
+      "usernamePlaceholder": "أدخل اسم المستخدم لتأكيد الحذف.",
+      "deleted": "تم حذف المستخدم التالي:",
+      "multiTitle": "حذف {{count}} مستخدمين",
+      "multiDesc": "هل أنت متأكد أنك تريد حذف المستخدمين المحددين؟ لا يمكن التراجع عن هذا الإجراء.",
+      "deleteCount_one": "تم حذف {{count}} مستخدم",
+      "deleteCount_other": "تم حذف {{count}} مستخدمين",
+      "loading": "جارٍ حذف المستخدمين..."
+    },
+    "invite": {
+      "title": "دعوة مستخدم",
+      "desc": "ادعُ مستخدماً جديداً للانضمام إلى فريقك بإرسال دعوة عبر البريد الإلكتروني. عيّن دوراً لتحديد مستوى وصوله.",
+      "emailPlaceholder": "مثال: ahmed.ali@gmail.com",
+      "description": "الوصف (اختياري)",
+      "descriptionPlaceholder": "أضف ملاحظة شخصية إلى دعوتك (اختياري)",
+      "emailRequired": "يرجى إدخال بريد إلكتروني للدعوة.",
+      "roleRequired": "الدور مطلوب."
+    },
+    "bulk": {
+      "invite": "دعوة المستخدمين المحددين",
+      "activate": "تنشيط المستخدمين المحددين",
+      "deactivate": "تعطيل المستخدمين المحددين",
+      "delete": "حذف المستخدمين المحددين",
+      "activating": "جارٍ تنشيط المستخدمين...",
+      "deactivating": "جارٍ تعطيل المستخدمين...",
+      "activated_one": "تم تنشيط {{count}} مستخدم",
+      "activated_other": "تم تنشيط {{count}} مستخدمين",
+      "deactivated_one": "تم تعطيل {{count}} مستخدم",
+      "deactivated_other": "تم تعطيل {{count}} مستخدمين",
+      "inviting": "جارٍ دعوة المستخدمين...",
+      "invited_one": "تمت دعوة {{count}} مستخدم",
+      "invited_other": "تمت دعوة {{count}} مستخدمين",
+      "errorActivating": "خطأ في تنشيط المستخدمين",
+      "errorDeactivating": "خطأ في تعطيل المستخدمين",
+      "errorInviting": "خطأ في دعوة المستخدمين"
+    },
+    "validation": {
+      "firstNameRequired": "الاسم الأول مطلوب.",
+      "lastNameRequired": "اسم العائلة مطلوب.",
+      "usernameRequired": "اسم المستخدم مطلوب.",
+      "phoneRequired": "رقم الهاتف مطلوب.",
+      "emailRequired": "البريد الإلكتروني مطلوب.",
+      "roleRequired": "الدور مطلوب.",
+      "passwordRequired": "كلمة المرور مطلوبة.",
+      "passwordMin": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      "passwordLowercase": "يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل.",
+      "passwordNumber": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل.",
+      "passwordMismatch": "كلمتا المرور غير متطابقتين."
+    }
+  }
+}

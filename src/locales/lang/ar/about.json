@@ -1,0 +1,22 @@
+{
+  "about": {
+    "title": "حول",
+    "description": "حل إدارة عصري جاهز للاستخدام مبني بـ React 19 وVite وTailwind CSS وTypeScript، ويقدّم مجموعة غنية من خيارات الإعداد ونسخة مطابقة 1:1 من تخطيط Vben Admin.",
+    "view": "عرض",
+    "sections": {
+      "basic": "المعلومات الأساسية",
+      "dependencies": "اعتماديات الإنتاج",
+      "devDependencies": "اعتماديات التطوير"
+    },
+    "fields": {
+      "version": "الإصدار",
+      "license": "الترخيص",
+      "buildTime": "آخر وقت للبناء",
+      "homepage": "الصفحة الرئيسية",
+      "documentation": "التوثيق",
+      "preview": "معاينة",
+      "github": "GitHub",
+      "author": "المؤلف"
+    }
+  }
+}

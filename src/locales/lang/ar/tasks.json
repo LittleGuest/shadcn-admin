@@ -1,0 +1,94 @@
+{
+  "tasks": {
+    "title": "المهام",
+    "description": "إليك قائمة بمهامك لهذا الشهر!",
+    "entity": "مهمة",
+    "entityPlural": "مهام",
+    "searchPlaceholder": "تصفية حسب العنوان أو المعرّف...",
+    "columns": {
+      "task": "المهمة",
+      "title": "العنوان",
+      "status": "الحالة",
+      "priority": "الأولوية"
+    },
+    "labels": {
+      "label": "التصنيف",
+      "bug": "خطأ",
+      "feature": "ميزة",
+      "documentation": "توثيق"
+    },
+    "statuses": {
+      "backlog": "قائمة الانتظار",
+      "todo": "للتنفيذ",
+      "inProgress": "قيد التنفيذ",
+      "done": "مكتملة",
+      "canceled": "ملغاة"
+    },
+    "priorities": {
+      "low": "منخفضة",
+      "medium": "متوسطة",
+      "high": "عالية",
+      "critical": "حرجة"
+    },
+    "actions": {
+      "import": "استيراد",
+      "create": "إنشاء",
+      "edit": "تعديل",
+      "makeCopy": "إنشاء نسخة",
+      "favorite": "مفضلة",
+      "labels": "التصنيفات",
+      "selectStatus": "قائمة اختيار",
+      "titlePlaceholder": "أدخل عنواناً"
+    },
+    "mutate": {
+      "createTitle": "إنشاء مهمة",
+      "updateTitle": "تحديث المهمة",
+      "createDesc": "أضف مهمة جديدة بتقديم المعلومات اللازمة. اضغط حفظ عند الانتهاء.",
+      "updateDesc": "حدّث المهمة بتقديم المعلومات اللازمة. اضغط حفظ عند الانتهاء.",
+      "title": "العنوان",
+      "status": "الحالة",
+      "label": "التصنيف",
+      "priority": "الأولوية"
+    },
+    "importDialog": {
+      "title": "استيراد المهام",
+      "desc": "استورد المهام بسرعة من ملف CSV.",
+      "file": "الملف",
+      "submit": "استيراد",
+      "uploadRequired": "يرجى رفع ملف.",
+      "csvOnly": "يرجى رفع ملف بصيغة csv.",
+      "success": "لقد استوردت الملف التالي:"
+    },
+    "delete": {
+      "title": "حذف هذه المهمة: {{id}} ؟",
+      "desc": "أنت على وشك حذف مهمة بالمعرّف {{id}}. لا يمكن التراجع عن هذا الإجراء.",
+      "deleted": "تم حذف المهمة التالية:",
+      "multiTitle": "حذف {{count}} مهام",
+      "multiDesc": "هل أنت متأكد أنك تريد حذف المهام المحددة؟ لا يمكن التراجع عن هذا الإجراء.",
+      "deleteCount_one": "تم حذف {{count}} مهمة",
+      "deleteCount_other": "تم حذف {{count}} مهام",
+      "loading": "جارٍ حذف المهام..."
+    },
+    "bulk": {
+      "updateStatus": "تحديث الحالة",
+      "updatePriority": "تحديث الأولوية",
+      "export": "تصدير المهام",
+      "delete": "حذف المهام المحددة",
+      "updatingStatus": "جارٍ تحديث الحالة...",
+      "updatingPriority": "جارٍ تحديث الأولوية...",
+      "exporting": "جارٍ تصدير المهام...",
+      "statusUpdated_one": "تم تحديث الحالة إلى \"{{status}}\" لمهمة واحدة ({{count}}).",
+      "statusUpdated_other": "تم تحديث الحالة إلى \"{{status}}\" لـ {{count}} مهام.",
+      "priorityUpdated_one": "تم تحديث الأولوية إلى \"{{priority}}\" لمهمة واحدة ({{count}}).",
+      "priorityUpdated_other": "تم تحديث الأولوية إلى \"{{priority}}\" لـ {{count}} مهام.",
+      "exported_one": "تم تصدير {{count}} مهمة إلى CSV.",
+      "exported_other": "تم تصدير {{count}} مهام إلى CSV."
+    },
+    "validation": {
+      "titleRequired": "العنوان مطلوب.",
+      "statusRequired": "يرجى اختيار حالة.",
+      "labelRequired": "يرجى اختيار تصنيف.",
+      "priorityRequired": "يرجى اختيار أولوية."
+    }
+  }
+}

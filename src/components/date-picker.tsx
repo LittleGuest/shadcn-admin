@@ -1,7 +1,7 @@
 import { format } from 'date-fns'
-import { enUS, zhCN } from 'date-fns/locale'
 import { Calendar as CalendarIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { getDateFnsLocale } from '@/lib/date-locale'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import {
@@ -22,7 +22,7 @@ export function DatePicker({
   placeholder,
 }: DatePickerProps) {
   const { t, i18n } = useTranslation()
-  const locale = i18n.resolvedLanguage === 'zh' ? zhCN : enUS
+  const locale = getDateFnsLocale(i18n.resolvedLanguage)
   return (
     <Popover>
       <PopoverTrigger

@@ -181,7 +181,12 @@ export function LockScreen({ onBackToLogin }: { onBackToLogin?: () => void }) {
 
   if (!locked) return null
 
-  const locale = i18n.resolvedLanguage === 'zh' ? 'zh-CN' : 'en-US'
+  const locale =
+    i18n.resolvedLanguage === 'zh'
+      ? 'zh-CN'
+      : i18n.resolvedLanguage === 'ar'
+        ? 'ar'
+        : 'en-US'
   const timeParts = new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     minute: '2-digit',

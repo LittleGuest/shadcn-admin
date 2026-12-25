@@ -1,0 +1,55 @@
+{
+  "profile": {
+    "title": "الملف الشخصي",
+    "tabs": {
+      "basic": "الإعدادات الأساسية",
+      "security": "إعدادات الأمان",
+      "password": "تغيير كلمة المرور",
+      "notice": "الإشعارات"
+    },
+    "base": {
+      "name": "الاسم",
+      "username": "اسم المستخدم",
+      "roles": "الأدوار",
+      "rolesPlaceholder": "اختر الأدوار",
+      "roleAdmin": "مسؤول",
+      "roleUser": "مستخدم",
+      "roleTest": "مختبِر",
+      "introduction": "نبذة",
+      "introductionPlaceholder": "أخبرنا قليلاً عن نفسك",
+      "update": "تحديث الملف الأساسي"
+    },
+    "security": {
+      "accountPassword": "كلمة مرور الحساب",
+      "accountPasswordDesc": "قوة كلمة المرور الحالية: قوية",
+      "phone": "هاتف الأمان",
+      "phoneDesc": "الهاتف المرتبط: 138****8293",
+      "question": "سؤال الأمان",
+      "questionDesc": "غير مضبوط. يساعد سؤال الأمان في حماية حسابك.",
+      "email": "البريد الاحتياطي",
+      "emailDesc": "البريد المرتبط: ant***sign.com",
+      "mfa": "جهاز MFA",
+      "mfaDesc": "غير مرتبط. اربط جهاز MFA للتحقق بخطوتين."
+    },
+    "password": {
+      "old": "كلمة المرور القديمة",
+      "oldPlaceholder": "أدخل كلمة المرور القديمة",
+      "new": "كلمة المرور الجديدة",
+      "newPlaceholder": "أدخل كلمة المرور الجديدة",
+      "confirm": "تأكيد كلمة المرور",
+      "confirmPlaceholder": "أعد إدخال كلمة المرور الجديدة",
+      "required": "يرجى إدخال كلمة المرور.",
+      "mismatch": "كلمتا المرور غير متطابقتين.",
+      "update": "تحديث كلمة المرور",
+      "success": "تم تحديث كلمة المرور"
+    },
+    "notice": {
+      "accountPassword": "كلمة مرور الحساب",
+      "accountPasswordDesc": "ستُرسل رسائل المستخدمين الآخرين كإشعارات داخل الموقع.",
+      "systemMessage": "رسائل النظام",
+      "systemMessageDesc": "ستُرسل رسائل النظام كإشعارات داخل الموقع.",
+      "todoTask": "مهام المتابعة",
+      "todoTaskDesc": "ستُرسل مهام المتابعة كإشعارات داخل الموقع."
+    }
+  }
+}

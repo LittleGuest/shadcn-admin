@@ -49,7 +49,7 @@ export function AuthToolbar() {
   const LayoutIcon = currentLayout.icon
 
   return (
-    <div className='absolute top-4 right-2 z-10 flex items-center rounded-3xl bg-accent px-3 py-1'>
+    <div className='absolute top-4 end-2 z-10 flex items-center rounded-3xl bg-accent px-3 py-1'>
       <div className='hidden items-center md:flex'>
         <div className='group relative flex items-center overflow-hidden'>
           <div className='flex w-0 overflow-hidden transition-all duration-500 ease-out group-hover:w-60'>

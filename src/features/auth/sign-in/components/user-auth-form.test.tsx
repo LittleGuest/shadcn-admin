@@ -79,7 +79,14 @@ describe('UserAuthForm', () => {
       await expect.element(forgotPasswordLink).toBeInTheDocument()
     })
 
+    it('prefills the super admin account', async () => {
+      await expect.element(emailInput).toHaveValue('super@example.com')
+      await expect.element(passwordInput).toHaveValue('12345678')
+    })
+
     it('shows validation messages when submitting empty form', async () => {
+      await userEvent.clear(emailInput)
+      await userEvent.clear(passwordInput)
       await userEvent.click(signInButton)
 
       await expect

@@ -1,8 +1,14 @@
 import { act } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { useTabbarStore } from '@/stores/tabbar-store'
 import { AuthenticatedLayout } from './authenticated-layout'
+
+const hideSidebar = vi.hoisted(() => ({ value: false }))
+
+vi.mock('@/hooks/use-hide-sidebar', () => ({
+  useHideSidebar: () => hideSidebar.value,
+}))
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -31,8 +37,19 @@ vi.mock('@/components/breadcrumb', () => ({
 }))
 
 vi.mock('@/components/layout/header', () => ({
-  Header: ({ children }: { children?: React.ReactNode }) => (
-    <div data-testid='layout-header'>{children}</div>
+  Header: ({
+    children,
+    hideSidebar: headerHideSidebar,
+  }: {
+    children?: React.ReactNode
+    hideSidebar?: boolean
+  }) => (
+    <div
+      data-testid='layout-header'
+      data-hide-sidebar={headerHideSidebar ? 'true' : undefined}
+    >
+      {children}
+    </div>
   ),
 }))
 
@@ -66,6 +83,10 @@ vi.mock('@/lib/tab-pages', () => ({
 }))
 
 describe('AuthenticatedLayout', () => {
+  afterEach(() => {
+    hideSidebar.value = false
+  })
+
   it('renders the header and tabbar chrome around the routed page', async () => {
     await render(<AuthenticatedLayout />)
 
@@ -128,5 +149,23 @@ describe('AuthenticatedLayout', () => {
 
     expect(document.querySelector('[data-testid="layout-header"]')).toBe(header)
     expect(document.querySelector('[data-testid="layout-tabbar"]')).toBe(tabbar)
+  })
+
+  it('drops the sidebar when the route declares hideSidebar and keeps the rest of the chrome', async () => {
+    hideSidebar.value = true
+    await render(<AuthenticatedLayout />)
+
+    expect(document.querySelector('[data-testid="app-sidebar"]')).toBeNull()
+    expect(
+      document
+        .querySelector('[data-testid="layout-header"]')
+        ?.getAttribute('data-hide-sidebar')
+    ).toBe('true')
+    expect(
+      document.querySelector('[data-testid="layout-tabbar"]')
+    ).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="routed-page"]')
+    ).not.toBeNull()
   })
 })

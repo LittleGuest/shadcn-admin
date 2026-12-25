@@ -30,7 +30,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       <div className='mt-6 flex w-full items-center justify-center sm:mx-auto md:max-w-md'>
         {children}
       </div>
-      <div className='absolute right-0 bottom-3 left-0 flex justify-center text-center text-xs text-muted-foreground'>
+      <div className='absolute end-0 bottom-3 start-0 flex justify-center text-center text-xs text-muted-foreground'>
         <Copyright />
       </div>
     </div>
@@ -39,11 +39,11 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const sloganPanel = (
     <div className='relative hidden w-0 flex-1 lg:block'>
       <div className='absolute inset-0 size-full bg-muted dark:bg-[#070709]'>
-        <div className='login-background absolute top-0 left-0 size-full' />
+        <div className='login-background absolute top-0 start-0 size-full' />
         <div
           key={authPageLayout}
           className={cn(
-            'mr-20 flex h-full flex-col items-center justify-center',
+            'me-20 flex h-full flex-col items-center justify-center',
             panelLeft ? 'enter-x' : '-enter-x'
           )}
         >
@@ -66,8 +66,8 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <div className='flex min-h-svh flex-1 overflow-x-hidden select-none'>
       <AuthToolbar />
-      <div className='absolute top-0 left-0 z-10 flex flex-1'>
-        <div className='mt-4 ml-4 flex flex-1 items-center text-foreground lg:text-foreground'>
+      <div className='absolute top-0 start-0 z-10 flex flex-1'>
+        <div className='mt-4 ms-4 flex flex-1 items-center text-foreground lg:text-foreground'>
           <Logo className='me-2 size-10' />
           <p className='m-0 text-xl font-medium'>{appName}</p>
         </div>

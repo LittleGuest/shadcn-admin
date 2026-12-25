@@ -1,0 +1,67 @@
+{
+  "nav": {
+    "groups": {
+      "general": "عام",
+      "pages": "الصفحات",
+      "other": "أخرى",
+      "demos": "أمثلة"
+    },
+    "items": {
+      "dashboard": "لوحة التحكم",
+      "analytics": "التحليلات",
+      "workspace": "مساحة العمل",
+      "tasks": "المهام",
+      "apps": "التطبيقات",
+      "chats": "المحادثات",
+      "users": "المستخدمون",
+      "securedByClerk": "محمي بواسطة Clerk",
+      "auth": "المصادقة",
+      "signIn": "تسجيل الدخول",
+      "signIn2Col": "تسجيل الدخول (عمودان)",
+      "signUp": "إنشاء حساب",
+      "forgotPassword": "نسيت كلمة المرور",
+      "otp": "رمز التحقق",
+      "codeLogin": "الدخول بالرمز",
+      "qrcodeLogin": "الدخول برمز QR",
+      "userManagement": "إدارة المستخدمين",
+      "errors": "الأخطاء",
+      "unauthorized": "غير مصرّح",
+      "forbidden": "محظور",
+      "notFound": "غير موجود",
+      "internalServerError": "خطأ في الخادم الداخلي",
+      "maintenanceError": "خطأ الصيانة",
+      "settings": "الإعدادات",
+      "profile": "الملف الشخصي",
+      "account": "الحساب",
+      "appearance": "المظهر",
+      "notifications": "الإشعارات",
+      "display": "العرض",
+      "about": "حول",
+      "accessDemo": "التحكم في الوصول",
+      "antDesign": "Ant Design Vue",
+      "vbenProject": "مشروع Vben",
+      "vbenDocument": "التوثيق",
+      "vbenGithub": "Github"
+    },
+    "userMenu": {
+      "upgrade": "الترقية إلى Pro",
+      "account": "الحساب",
+      "billing": "الفواتير",
+      "notifications": "الإشعارات",
+      "signOut": "تسجيل الخروج",
+      "profile": "الملف الشخصي",
+      "settings": "الإعدادات",
+      "newTeam": "فريق جديد"
+    },
+    "team": {
+      "title": "الفريق",
+      "add": "إضافة فريق",
+      "vitePlan": "Vite + ShadcnUI",
+      "enterprisePlan": "خطة المؤسسات",
+      "startupPlan": "خطة الشركات الناشئة"
+    },
+    "sponsors": {
+      "label": "الرعاة"
+    }
+  }
+}

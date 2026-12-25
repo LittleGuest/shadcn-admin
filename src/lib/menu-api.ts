@@ -10,6 +10,7 @@ export type BackendMenuMeta = {
   affixTab?: boolean
   hideInMenu?: boolean
   hideChildrenInMenu?: boolean
+  hideSidebar?: boolean
   hideInTab?: boolean
   hideInBreadcrumb?: boolean
   ignoreAccess?: boolean

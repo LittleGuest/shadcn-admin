@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "download": "تنزيل",
+    "avatar": "الصورة الرمزية",
+    "topNav": {
+      "overview": "نظرة عامة",
+      "customers": "العملاء",
+      "products": "المنتجات",
+      "settings": "الإعدادات"
+    },
+    "tabs": {
+      "overview": "نظرة عامة",
+      "analytics": "التحليلات",
+      "reports": "التقارير",
+      "notifications": "الإشعارات"
+    },
+    "cards": {
+      "totalRevenue": "إجمالي الإيرادات",
+      "subscriptions": "الاشتراكات",
+      "sales": "المبيعات",
+      "activeNow": "نشط الآن",
+      "revenueChange": "+20.1% مقارنة بالشهر الماضي",
+      "subscriptionsChange": "+180.1% مقارنة بالشهر الماضي",
+      "salesChange": "+19% مقارنة بالشهر الماضي",
+      "activeChange": "+201 منذ الساعة الماضية"
+    },
+    "overview": "نظرة عامة",
+    "recentSales": "المبيعات الأخيرة",
+    "recentSalesDesc": "لقد أجريت 265 عملية بيع هذا الشهر.",
+    "analytics": {
+      "trafficOverview": "نظرة عامة على الزيارات",
+      "trafficDesc": "النقرات الأسبوعية والزوار الفريدون",
+      "totalClicks": "إجمالي النقرات",
+      "clicksChange": "+12.4% مقارنة بالأسبوع الماضي",
+      "uniqueVisitors": "الزوار الفريدون",
+      "visitorsChange": "+5.8% مقارنة بالأسبوع الماضي",
+      "bounceRate": "معدل الارتداد",
+      "bounceChange": "-3.2% مقارنة بالأسبوع الماضي",
+      "avgSession": "متوسط الجلسة",
+      "sessionChange": "+18 ثانية مقارنة بالأسبوع الماضي",
+      "referrers": "المصادر المُحيلة",
+      "referrersDesc": "أبرز المصادر الجالبة للزيارات",
+      "devices": "الأجهزة",
+      "devicesDesc": "كيف يصل المستخدمون إلى تطبيقك",
+      "direct": "مباشر",
+      "productHunt": "Product Hunt",
+      "twitter": "Twitter",
+      "blog": "المدونة",
+      "desktop": "سطح المكتب",
+      "mobile": "الجوال",
+      "tablet": "الجهاز اللوحي"
+    },
+    "analyticsPage": {
+      "overview": {
+        "users": "المستخدمون",
+        "totalUsers": "إجمالي المستخدمين",
+        "visits": "الزيارات",
+        "totalVisits": "إجمالي الزيارات",
+        "downloads": "التنزيلات",
+        "totalDownloads": "إجمالي التنزيلات",
+        "usage": "الاستخدام",
+        "totalUsage": "إجمالي الاستخدام"
+      },
+      "tabs": {
+        "trends": "اتجاهات الزيارات",
+        "visits": "الزيارات الشهرية"
+      },
+      "chartCards": {
+        "visitsData": "الزيارات",
+        "visitsSource": "مصدر الزيارات",
+        "visitsSales": "مصدر الزيارات"
+      },
+      "radar": {
+        "web": "الويب",
+        "mobile": "الجوال",
+        "ipad": "iPad",
+        "client": "العميل",
+        "thirdParty": "طرف ثالث",
+        "other": "أخرى",
+        "visit": "زيارة",
+        "trend": "الاتجاه"
+      },
+      "source": {
+        "searchEngine": "محركات البحث",
+        "direct": "مباشر",
+        "email": "التسويق بالبريد",
+        "affiliate": "إعلانات الشركاء"
+      },
+      "sales": {
+        "outsourcing": "الاستعانة بمصادر خارجية",
+        "custom": "مخصص",
+        "techSupport": "الدعم الفني",
+        "remote": "عن بُعد"
+      }
+    },
+    "workspace": {
+      "greeting": "صباح الخير، {{name}}، أتمنى لك يوماً رائعاً!",
+      "weather": "مشمس اليوم، 20℃ - 32℃!",
+      "stats": {
+        "todo": "المهام",
+        "project": "المشاريع",
+        "team": "الفريق"
+      },
+      "project": "المشاريع",
+      "trends": "أحدث النشاطات",
+      "quickNav": "وصول سريع",
+      "todo": "قائمة المهام",
+      "visitsSource": {
+        "title": "مصدر الزيارات",
+        "searchEngine": "محركات البحث",
+        "direct": "مباشر",
+        "email": "التسويق بالبريد",
+        "affiliate": "إعلانات الشركاء"
+      }
+    },
+    "months": {
+      "jan": "يناير",
+      "feb": "فبراير",
+      "mar": "مارس",
+      "apr": "أبريل",
+      "may": "مايو",
+      "jun": "يونيو",
+      "jul": "يوليو",
+      "aug": "أغسطس",
+      "sep": "سبتمبر",
+      "oct": "أكتوبر",
+      "nov": "نوفمبر",
+      "dec": "ديسمبر"
+    },
+    "weekdays": {
+      "mon": "الإثنين",
+      "tue": "الثلاثاء",
+      "wed": "الأربعاء",
+      "thu": "الخميس",
+      "fri": "الجمعة",
+      "sat": "السبت",
+      "sun": "الأحد"
+    }
+  }
+}

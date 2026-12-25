@@ -1,6 +1,7 @@
-
 export const LAYOUT_HEADER_HEIGHT = 50
 
 export const LAYOUT_TABBAR_HEIGHT = 38
+
+export const LAYOUT_FOOTER_HEIGHT = 32
 
 export const SIDEBAR_BRAND_HEIGHT = LAYOUT_HEADER_HEIGHT - 1
