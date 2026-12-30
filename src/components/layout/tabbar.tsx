@@ -185,7 +185,7 @@ export function Tabbar() {
       titleKey: getTabTitleKey(pathname),
       iframeSrc: getIframeSrc(pathname),
       affix: meta?.affixTab,
-      routeKey: meta?.url,
+      routeKey: meta?.name ?? meta?.url,
       maxNumOfOpenTab: meta?.maxNumOfOpenTab,
     })
   }, [addTab, href, initAffixTabs, pathname])
@@ -787,7 +787,7 @@ export function Tabbar() {
 
       {contextMenu && contextTab && (
         <div
-          className='fixed inset-0 z-50'
+          className='fixed inset-0 z-[var(--app-popup-z-index,50)]'
           onClick={() => setContextMenu(null)}
           onContextMenu={(event) => {
             event.preventDefault()

@@ -16,6 +16,10 @@ import {
   useHeaderPreferenceStore,
 } from '@/stores/header-preference-store'
 import {
+  DEFAULT_PREFERENCES_EXTENSION,
+  usePreferencesExtensionStore,
+} from '@/stores/preferences-extension-store'
+import {
   DEFAULT_SHORTCUT_KEYS_PREFERENCES,
   useShortcutKeysStore,
 } from '@/stores/shortcut-keys-store'
@@ -71,7 +75,12 @@ async function openDrawer(screen: RenderResult) {
     .toBeInTheDocument()
 }
 
-type SettingsTab = 'Appearance' | 'Layout' | 'Shortcut Keys' | 'General'
+type SettingsTab =
+  | 'Appearance'
+  | 'Layout'
+  | 'Shortcut Keys'
+  | 'General'
+  | 'Antd Extension'
 
 async function openTab(screen: RenderResult, name: SettingsTab) {
   await userEvent.click(screen.getByRole('tab', { name }))
@@ -1743,7 +1752,7 @@ describe('ConfigDrawer vben block parity', () => {
       .element(screen.getByText(/^Refresh Token$/i))
       .toBeInTheDocument()
     await expect
-      .element(screen.getByText(/^Overlay z-index$/i))
+      .element(screen.getByText(/^Interface z-index$/i))
       .toBeInTheDocument()
   })
 
@@ -1786,6 +1795,111 @@ describe('ConfigDrawer vben block parity', () => {
     expect(styles.getPropertyValue('--primary-950')).toMatch(/^hsl\(/)
     expect(styles.getPropertyValue('--primary')).toBe(
       styles.getPropertyValue('--primary-500')
+    )
+  })
+})
+
+describe('ConfigDrawer antd extension preferences', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en')
+    localStorage.removeItem('i18nextLng')
+    localStorage.removeItem('preferences-extension-storage')
+    usePreferencesExtensionStore.setState({ ...DEFAULT_PREFERENCES_EXTENSION })
+  })
+
+  it('renders the Antd Extension tab with the vben web-antd fields', async () => {
+    const screen = await renderConfigDrawer()
+    await openDrawer(screen)
+
+    await expect
+      .element(screen.getByRole('tab', { name: /^antd extension$/i }))
+      .toBeInTheDocument()
+
+    await openTab(screen, 'Antd Extension')
+
+    await expect
+      .element(screen.getByText(/^Business Preferences$/i))
+      .toBeInTheDocument()
+    await expect
+      .element(
+        screen.getByRole('switch', { name: /enable form fullscreen mode/i })
+      )
+      .toBeInTheDocument()
+    await expect
+      .element(screen.getByRole('combobox', { name: /tenant mode/i }))
+      .toBeInTheDocument()
+    await expect
+      .element(screen.getByRole('spinbutton', { name: /default page size/i }))
+      .toBeInTheDocument()
+    await expect
+      .element(screen.getByRole('textbox', { name: /default report title/i }))
+      .toBeInTheDocument()
+  })
+
+  it('updates the extension fields and resets them via the section control', async () => {
+    const screen = await renderConfigDrawer()
+    await openDrawer(screen)
+    await openTab(screen, 'Antd Extension')
+
+    await userEvent.click(
+      screen.getByRole('switch', { name: /enable form fullscreen mode/i })
+    )
+    expect(usePreferencesExtensionStore.getState().enableFormFullscreen).toBe(
+      false
+    )
+
+    await userEvent.click(
+      screen.getByRole('combobox', { name: /tenant mode/i })
+    )
+    await userEvent.click(screen.getByRole('option', { name: /multi tenant/i }))
+    expect(usePreferencesExtensionStore.getState().tenantMode).toBe('multi')
+
+    await userEvent.fill(
+      screen.getByRole('spinbutton', { name: /default page size/i }),
+      '40'
+    )
+    expect(usePreferencesExtensionStore.getState().defaultTableSize).toBe(40)
+
+    await userEvent.fill(
+      screen.getByRole('textbox', { name: /default report title/i }),
+      'Monthly Report'
+    )
+    expect(usePreferencesExtensionStore.getState().reportTitle).toBe(
+      'Monthly Report'
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: /reset the business preferences to default/i,
+      })
+    )
+    await vi.waitFor(() => {
+      const state = usePreferencesExtensionStore.getState()
+      expect(state.enableFormFullscreen).toBe(true)
+      expect(state.tenantMode).toBe('single')
+      expect(state.defaultTableSize).toBe(20)
+      expect(state.reportTitle).toBe('')
+    })
+  })
+
+  it('includes the extension preferences in the reset-all flow', async () => {
+    const screen = await renderConfigDrawer()
+    await openDrawer(screen)
+    await openTab(screen, 'Antd Extension')
+
+    await userEvent.click(
+      screen.getByRole('combobox', { name: /tenant mode/i })
+    )
+    await userEvent.click(screen.getByRole('option', { name: /multi tenant/i }))
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: /reset all settings to default values/i,
+      })
+    )
+
+    await vi.waitFor(() =>
+      expect(usePreferencesExtensionStore.getState().tenantMode).toBe('single')
     )
   })
 })

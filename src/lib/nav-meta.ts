@@ -1,7 +1,6 @@
 import { sidebarData } from '@/components/layout/data/sidebar-data'
 import type { NavGroup, NavItem } from '@/components/layout/types'
 
-
 function normalizePath(path: string) {
   return path.length > 1 ? path.replace(/\/+$/, '') : path
 }
@@ -58,6 +57,7 @@ export function findNavMatch(
 }
 
 export type NavMeta = {
+  name?: string
   url?: string
   titleKey: string
   affixTab: boolean
@@ -75,6 +75,7 @@ export function getNavMeta(
   if (!match) return undefined
 
   return {
+    name: match.item.name,
     url:
       typeof match.item.url === 'string'
         ? match.item.url.split('?')[0]

@@ -17,6 +17,7 @@ const demoGroups: NavGroup[] = [
       },
       {
         title: 'nav.affix',
+        name: 'AffixDemo',
         url: '/affix',
         affixTab: true,
         maxNumOfOpenTab: 2,
@@ -61,6 +62,7 @@ describe('getNavMeta', () => {
   it('reads affixTab, maxNumOfOpenTab and ignoreAccess from the entry', () => {
     const meta = getNavMeta('/affix', demoGroups)
     expect(meta).toMatchObject({
+      name: 'AffixDemo',
       url: '/affix',
       affixTab: true,
       hideInTab: false,
@@ -73,6 +75,7 @@ describe('getNavMeta', () => {
     expect(getNavMeta('/about')?.hideInTab).toBe(true)
     expect(getNavMeta('/analytics')?.affixTab).toBe(true)
     expect(getNavMeta('/demos/access')?.maxNumOfOpenTab).toBe(3)
+    expect(getNavMeta('/demos/access')?.name).toBe('AccessDemo')
   })
 })
 

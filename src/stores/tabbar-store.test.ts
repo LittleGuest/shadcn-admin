@@ -262,27 +262,50 @@ describe('useTabbarStore', () => {
     ])
   })
 
-  it('keeps affix tabs while enforcing maxNumOfOpenTab', () => {
+  it('closes the first opened tab of the same route, matching vben', () => {
     const { addTab, initAffixTabs } = useTabbarStore.getState()
     initAffixTabs()
 
     addTab({
       key: '/demos/access?detail=1',
       path: '/demos/access',
-      routeKey: '/demos/access',
+      routeKey: 'AccessDemo',
       affix: true,
       maxNumOfOpenTab: 1,
     })
     addTab({
       key: '/demos/access?detail=2',
       path: '/demos/access',
-      routeKey: '/demos/access',
+      routeKey: 'AccessDemo',
       maxNumOfOpenTab: 1,
     })
 
     const keys = useTabbarStore.getState().tabs.map((tab) => tab.key)
     expect(keys).toContain('/analytics')
-    expect(keys).toContain('/demos/access?detail=1')
+    expect(keys).not.toContain('/demos/access?detail=1')
     expect(keys).toContain('/demos/access?detail=2')
+  })
+
+  it('skips the maxCount check when maxNumOfOpenTab closes a tab', () => {
+    useTabbarPreferenceStore.setState({ maxCount: 2 })
+
+    const { addTab } = useTabbarStore.getState()
+    addTab({
+      key: '/demos/access?detail=1',
+      path: '/demos/access',
+      routeKey: 'AccessDemo',
+      maxNumOfOpenTab: 1,
+    })
+    addTab({
+      key: '/demos/access?detail=2',
+      path: '/demos/access',
+      routeKey: 'AccessDemo',
+      maxNumOfOpenTab: 1,
+    })
+
+    expect(useTabbarStore.getState().tabs.map((tab) => tab.key)).toEqual([
+      '/',
+      '/demos/access?detail=2',
+    ])
   })
 })

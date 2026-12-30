@@ -44,6 +44,10 @@ import {
   DEFAULT_HEADER_PREFERENCES,
   useHeaderPreferenceStore,
 } from '@/stores/header-preference-store'
+import {
+  DEFAULT_PREFERENCES_EXTENSION,
+  usePreferencesExtensionStore,
+} from '@/stores/preferences-extension-store'
 import { usePreferencesUiStore } from '@/stores/preferences-ui-store'
 import {
   DEFAULT_SHORTCUT_KEYS_PREFERENCES,
@@ -131,7 +135,12 @@ import {
 } from '@/components/ui/tooltip'
 import { useSidebar } from './ui/sidebar'
 
-type PreferencesTab = 'appearance' | 'layout' | 'shortcutKey' | 'general'
+type PreferencesTab =
+  | 'appearance'
+  | 'layout'
+  | 'shortcutKey'
+  | 'general'
+  | 'custom'
 
 type ConfigDrawerProps = {
   triggerClassName?: string
@@ -179,6 +188,9 @@ export function ConfigDrawer({
     (state) => state.setEnableStickyPreferencesNavigationBar
   )
   const resetWidgetPreferences = useWidgetPreferenceStore(
+    (state) => state.reset
+  )
+  const resetPreferencesExtension = usePreferencesExtensionStore(
     (state) => state.reset
   )
   const { t } = useTranslation()
@@ -292,6 +304,7 @@ export function ConfigDrawer({
     resetThemePreferences()
     resetAppPreferences()
     resetWidgetPreferences()
+    resetPreferencesExtension()
   }
 
   const handleCopyPreferences = async () => {
@@ -398,13 +411,13 @@ export function ConfigDrawer({
           <div className='min-h-0 flex-1 overflow-y-auto'>
             <div
               className={cn(
-                'px-4 pb-2',
+                'px-3 pb-2',
                 enableStickyPreferencesNavigationBar &&
                   'sticky top-0 z-10 bg-background'
               )}
             >
               <TabsList
-                className='grid w-full grid-cols-4'
+                className='grid w-full grid-cols-5'
                 aria-label={t('common.settings.tabs.ariaLabel')}
               >
                 <TabsTrigger value='appearance'>
@@ -419,9 +432,12 @@ export function ConfigDrawer({
                 <TabsTrigger value='general'>
                   {t('common.settings.tabs.general')}
                 </TabsTrigger>
+                <TabsTrigger value='custom'>
+                  {t('common.settings.tabs.antd')}
+                </TabsTrigger>
               </TabsList>
             </div>
-            <div className='px-4 pb-2'>
+            <div className='px-3 pb-2'>
               <TabsContent value='appearance' className='space-y-8'>
                 <ThemeConfig />
                 <ThemeColorConfig />
@@ -457,6 +473,9 @@ export function ConfigDrawer({
                 <RefreshTokenConfig />
                 <ZIndexConfig />
                 <AnimationConfig />
+              </TabsContent>
+              <TabsContent value='custom' className='space-y-8'>
+                <PreferencesExtensionConfig />
               </TabsContent>
             </div>
           </div>
@@ -941,12 +960,7 @@ function RadioGroupItem({
         role='img'
         aria-label={`${item.label} option preview`}
       >
-        <item.icon
-          className={cn(
-            'h-[66px] w-full'
-          )}
-          aria-hidden='true'
-        />
+        <item.icon className={cn('h-[66px] w-full')} aria-hidden='true' />
       </div>
       <div
         className={cn(
@@ -1199,7 +1213,7 @@ function RadiusConfig() {
         role='group'
         aria-label={t('common.settings.radius.radioAria')}
         aria-describedby='radius-description'
-        className='flex w-full max-w-md flex-wrap gap-2'
+        className='flex w-fit max-w-full flex-wrap items-center gap-2'
       >
         {RADIUS_OPTIONS.map((option) => (
           <Button
@@ -1210,7 +1224,7 @@ function RadiusConfig() {
             aria-pressed={radius === option}
             onClick={() => setRadius(option)}
             className={cn(
-              'h-7 w-16 rounded-sm font-normal',
+              'h-7 w-16 min-w-0 shrink-0 rounded-sm px-3 font-normal',
               radius === option &&
                 'border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
             )}
@@ -2897,6 +2911,118 @@ function ZIndexConfig() {
       </div>
       <div id='z-index-description' className='sr-only'>
         {t('common.settings.zIndex.description')}
+      </div>
+    </div>
+  )
+}
+
+function PreferencesExtensionConfig() {
+  const { t } = useTranslation()
+  const enableFormFullscreen = usePreferencesExtensionStore(
+    (state) => state.enableFormFullscreen
+  )
+  const tenantMode = usePreferencesExtensionStore((state) => state.tenantMode)
+  const defaultTableSize = usePreferencesExtensionStore(
+    (state) => state.defaultTableSize
+  )
+  const reportTitle = usePreferencesExtensionStore((state) => state.reportTitle)
+  const setEnableFormFullscreen = usePreferencesExtensionStore(
+    (state) => state.setEnableFormFullscreen
+  )
+  const setTenantMode = usePreferencesExtensionStore(
+    (state) => state.setTenantMode
+  )
+  const setDefaultTableSize = usePreferencesExtensionStore(
+    (state) => state.setDefaultTableSize
+  )
+  const setReportTitle = usePreferencesExtensionStore(
+    (state) => state.setReportTitle
+  )
+  const reset = usePreferencesExtensionStore((state) => state.reset)
+
+  const isDefault =
+    enableFormFullscreen ===
+      DEFAULT_PREFERENCES_EXTENSION.enableFormFullscreen &&
+    tenantMode === DEFAULT_PREFERENCES_EXTENSION.tenantMode &&
+    defaultTableSize === DEFAULT_PREFERENCES_EXTENSION.defaultTableSize &&
+    reportTitle === DEFAULT_PREFERENCES_EXTENSION.reportTitle
+
+  const tenantOptions = [
+    {
+      value: 'single' as const,
+      label: t(
+        'common.settings.antdExtension.fields.tenantMode.options.single.label'
+      ),
+    },
+    {
+      value: 'multi' as const,
+      label: t(
+        'common.settings.antdExtension.fields.tenantMode.options.multi.label'
+      ),
+    },
+  ]
+
+  return (
+    <div>
+      <SectionTitle
+        title={t('common.settings.antdExtension.title')}
+        showReset={!isDefault}
+        onReset={reset}
+        resetAriaLabel={t('common.settings.antdExtension.resetAria')}
+      />
+      <div
+        role='group'
+        aria-label={t('common.settings.antdExtension.title')}
+        aria-describedby='antd-extension-description'
+        className='flex w-full max-w-md flex-col'
+      >
+        <SwitchRow
+          checked={enableFormFullscreen}
+          onCheckedChange={setEnableFormFullscreen}
+          ariaLabel={t(
+            'common.settings.antdExtension.fields.enableFormFullscreen.label'
+          )}
+          tip={t(
+            'common.settings.antdExtension.fields.enableFormFullscreen.tip'
+          )}
+          dataKey='enable-form-fullscreen'
+        >
+          {t('common.settings.antdExtension.fields.enableFormFullscreen.label')}
+        </SwitchRow>
+        <SelectRow
+          label={t('common.settings.antdExtension.fields.tenantMode.label')}
+          value={tenantMode}
+          onChange={setTenantMode}
+          items={tenantOptions}
+          dataKey='tenant-mode'
+        />
+        <NumberFieldRow
+          label={t(
+            'common.settings.antdExtension.fields.defaultTableSize.label'
+          )}
+          value={defaultTableSize}
+          onChange={setDefaultTableSize}
+          min={10}
+          max={200}
+          step={10}
+          ariaLabel={t(
+            'common.settings.antdExtension.fields.defaultTableSize.label'
+          )}
+          decreaseLabel={t('common.settings.antdExtension.decrease')}
+          increaseLabel={t('common.settings.antdExtension.increase')}
+          dataKey='default-table-size'
+        />
+        <InputRow
+          label={t('common.settings.antdExtension.fields.reportTitle.label')}
+          value={reportTitle}
+          onChange={setReportTitle}
+          placeholder={t(
+            'common.settings.antdExtension.fields.reportTitle.placeholder'
+          )}
+        />
+      </div>
+      <div id='antd-extension-description' className='sr-only'>
+        {t('common.settings.antdExtension.description')}
       </div>
     </div>
   )

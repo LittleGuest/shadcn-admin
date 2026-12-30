@@ -24,6 +24,8 @@ type NavBadgeVariant =
   | 'warning'
 
 type BaseNavItem = {
+  /** 路由名称，对应 vben 路由记录的 name（后端菜单的 name 字段） */
+  name?: string
   title: string
   badge?: string
   badgeType?: NavBadgeType

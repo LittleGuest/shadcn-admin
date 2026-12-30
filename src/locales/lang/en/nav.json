@@ -41,7 +41,11 @@
       "antDesign": "Ant Design Vue",
       "vbenProject": "Vben Project",
       "vbenDocument": "Document",
-      "vbenGithub": "Github"
+      "vbenGithub": "Github",
+      "vbenAntdvNext": "Antdv Next Version",
+      "vbenNaive": "Naive UI Version",
+      "vbenTdesign": "TDesign Vue Version",
+      "vbenElementPlus": "Element Plus Version"
     },
     "userMenu": {
       "upgrade": "Upgrade to Pro",

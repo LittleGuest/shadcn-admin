@@ -89,7 +89,8 @@
         "appearance": "外观",
         "layout": "布局",
         "shortcutKeys": "快捷键",
-        "general": "通用"
+        "general": "通用",
+        "antd": "Antd 拓展"
       },
       "themeResetAria": "将主题偏好恢复为默认值",
       "themeRadioAria": "选择主题偏好",
@@ -342,13 +343,13 @@
         "resetAria": "将刷新令牌恢复为默认值"
       },
       "zIndex": {
-        "title": "浮层层级",
-        "description": "悬浮设置按钮等浮层的基准 z-index。",
+        "title": "界面层级",
+        "description": "头部、侧边栏、页脚等布局元素与弹层的基准 z-index。",
         "base": "基准 z-index",
-        "decrease": "减小浮层层级",
-        "increase": "增大浮层层级",
+        "decrease": "减小界面层级",
+        "increase": "增大界面层级",
         "tip": "取值范围 0 - 3000，默认 200。",
-        "resetAria": "将浮层层级恢复为默认值"
+        "resetAria": "将界面层级恢复为默认值"
       },
       "footer": {
         "title": "底栏",
@@ -388,6 +389,37 @@
         "positionHidden": "不显示",
         "hiddenGroup": "已隐藏",
         "resetAria": "将顶栏组件偏好恢复为默认值"
+      },
+      "antdExtension": {
+        "title": "业务偏好",
+        "description": "供业务场景读取的拓展偏好，对应 vben 的 preferencesExtension。",
+        "resetAria": "将业务偏好恢复为默认值",
+        "decrease": "减小默认分页条数",
+        "increase": "增大默认分页条数",
+        "fields": {
+          "enableFormFullscreen": {
+            "label": "启用表单全屏模式",
+            "tip": "子项目可在自己的业务场景中读取这个拓展配置。"
+          },
+          "tenantMode": {
+            "label": "租户模式",
+            "options": {
+              "single": {
+                "label": "单租户"
+              },
+              "multi": {
+                "label": "多租户"
+              }
+            }
+          },
+          "defaultTableSize": {
+            "label": "默认分页条数"
+          },
+          "reportTitle": {
+            "label": "报表默认标题",
+            "placeholder": "请输入报表默认标题"
+          }
+        }
       }
     },
     "language": {

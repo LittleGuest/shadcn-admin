@@ -372,7 +372,7 @@ export function AppSidebar({
                 'flex h-full min-w-0 flex-col bg-sidebar',
                 semiDarkSidebarSub && 'dark',
                 panelOverlay
-                  ? 'fixed inset-y-0 z-50 w-(--mixed-nav-panel-width) border-s border-sidebar-border shadow-xl'
+                  ? 'fixed inset-y-0 z-[var(--app-sidebar-z-index,50)] w-(--mixed-nav-panel-width) border-s border-sidebar-border shadow-xl'
                   : 'flex-1'
               )}
             >

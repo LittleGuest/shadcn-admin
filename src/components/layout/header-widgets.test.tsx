@@ -1,6 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { DEFAULT_WIDGET_PREFERENCES } from '@/stores/widget-preference-store'
+import {
+  DEFAULT_WIDGET_PREFERENCES,
+  useWidgetPreferenceStore,
+} from '@/stores/widget-preference-store'
 import { HeaderWidgets } from './header-widgets'
 
 const mobile = vi.hoisted(() => ({ value: false }))
@@ -35,6 +38,15 @@ vi.mock('./widget-renderer', () => ({
 }))
 
 describe('HeaderWidgets', () => {
+  beforeEach(() => {
+    // Another test file may leave a hidden widget in the shared localStorage.
+    useWidgetPreferenceStore.setState({
+      order: [...DEFAULT_WIDGET_PREFERENCES.order],
+      position: { ...DEFAULT_WIDGET_PREFERENCES.position },
+      visibility: { ...DEFAULT_WIDGET_PREFERENCES.visibility },
+    })
+  })
+
   afterEach(() => {
     mobile.value = false
     vi.restoreAllMocks()
@@ -75,7 +87,9 @@ describe('HeaderWidgets', () => {
     expect(actions?.classList.contains('overflow-x-auto')).toBe(true)
     expect(actions?.classList.contains('min-w-0')).toBe(true)
     expect(actions?.classList.contains('[&>*]:shrink-0')).toBe(true)
-    expect(actions?.querySelector('[data-testid="profile-dropdown"]')).toBeNull()
+    expect(
+      actions?.querySelector('[data-testid="profile-dropdown"]')
+    ).toBeNull()
     expect(dropdown?.parentElement?.classList.contains('shrink-0')).toBe(true)
     expect(dropdown?.parentElement).not.toBe(actions)
   })

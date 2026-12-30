@@ -4,6 +4,7 @@ import { useAppPreferenceStore } from '@/stores/app-preference-store'
 import { useBreadcrumbStore } from '@/stores/breadcrumb-store'
 import { useCopyrightStore } from '@/stores/copyright-store'
 import { useHeaderPreferenceStore } from '@/stores/header-preference-store'
+import { usePreferencesExtensionStore } from '@/stores/preferences-extension-store'
 import { useShortcutKeysStore } from '@/stores/shortcut-keys-store'
 import { useTabbarPreferenceStore } from '@/stores/tabbar-preference-store'
 import { useThemePreferenceStore } from '@/stores/theme-preference-store'
@@ -96,6 +97,7 @@ function resetPreferenceStores() {
   useTransitionStore.getState().reset()
   useWatermarkStore.getState().reset()
   useWidgetPreferenceStore.getState().reset()
+  usePreferencesExtensionStore.getState().reset()
 }
 
 describe('buildPreferencesSnapshot', () => {
@@ -105,6 +107,7 @@ describe('buildPreferencesSnapshot', () => {
     useThemePreferenceStore.setState({ semiDarkHeader: true })
     useTabbarPreferenceStore.setState({ styleType: 'card', maxCount: 8 })
     useWatermarkStore.setState({ enabled: true, content: 'hello' })
+    usePreferencesExtensionStore.setState({ tenantMode: 'multi' })
 
     const snapshot = buildPreferencesSnapshot(context)
 
@@ -115,6 +118,12 @@ describe('buildPreferencesSnapshot', () => {
       tabbar: { styleType: 'card', maxCount: 8 },
       shortcutKeys: { globalEscape: false },
       watermark: { enabled: true, content: 'hello' },
+      custom: {
+        enableFormFullscreen: true,
+        tenantMode: 'multi',
+        defaultTableSize: 20,
+        reportTitle: '',
+      },
       locale: 'en',
     })
   })

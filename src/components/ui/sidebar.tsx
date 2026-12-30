@@ -189,8 +189,9 @@ function Sidebar({
           data-sidebar='sidebar'
           data-slot='sidebar'
           data-mobile='true'
+          overlayClassName='z-[var(--app-mask-z-index,50)]'
           className={cn(
-            'w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden',
+            'z-[var(--app-sidebar-z-index,50)] w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden',
             theme === 'dark' && 'dark'
           )}
           style={
@@ -238,7 +239,7 @@ function Sidebar({
           height: 'calc(100svh - var(--sidebar-top-offset, 0px))',
         }}
         className={cn(
-          'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) bg-sidebar transition-[inset-inline,width] duration-200 ease-linear md:flex',
+          'fixed inset-y-0 z-[var(--app-sidebar-z-index,10)] hidden h-svh w-(--sidebar-width) bg-sidebar transition-[inset-inline,width] duration-200 ease-linear md:flex',
           theme === 'dark' && 'dark',
           side === 'left'
             ? 'inset-s-0 group-data-[collapsible=offcanvas]:-inset-s-[calc(var(--sidebar-width))]'

@@ -3,7 +3,6 @@ import { type BackendMenuItem, type BackendMenuMeta } from '@/lib/menu-api'
 import { resolveMenuIcon } from '@/lib/menu-icons'
 import type { NavGroup, NavItem } from '@/components/layout/types'
 
-
 export function resolveMenuPath(parent: string, path: string): string {
   if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path
   if (!parent || parent === '/') return `/${path}`
@@ -18,6 +17,7 @@ function rolesOf(meta: BackendMenuMeta | undefined): Role[] | undefined {
 function toNavItem(node: BackendMenuItem, path: string): NavItem {
   const meta = node.meta ?? {}
   const base = {
+    name: node.name,
     title: meta.title ?? node.name,
     icon: resolveMenuIcon(meta.icon),
     activeIcon: resolveMenuIcon(meta.activeIcon),

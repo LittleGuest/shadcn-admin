@@ -2,6 +2,7 @@ import { useAppPreferenceStore } from '@/stores/app-preference-store'
 import { useBreadcrumbStore } from '@/stores/breadcrumb-store'
 import { useCopyrightStore } from '@/stores/copyright-store'
 import { useHeaderPreferenceStore } from '@/stores/header-preference-store'
+import { usePreferencesExtensionStore } from '@/stores/preferences-extension-store'
 import { useShortcutKeysStore } from '@/stores/shortcut-keys-store'
 import { useTabbarPreferenceStore } from '@/stores/tabbar-preference-store'
 import { useThemePreferenceStore } from '@/stores/theme-preference-store'
@@ -31,6 +32,7 @@ export function usePreferencesDiff(
     watermark: useWatermarkStore(),
     copyright: useCopyrightStore(),
     timezone: useTimezoneStore(),
+    extension: usePreferencesExtensionStore(),
   }
 
   return hasPreferencesDiff(context, defaultContext, sources)

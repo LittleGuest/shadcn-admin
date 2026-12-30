@@ -30,7 +30,7 @@ vue-vben-admin 是一个成熟的 Vue 中后台框架，但 React 生态里缺�
 
 **偏好设置**
 
-- 设置抽屉分为「外观 / 布局 / 快捷键 / 通用」四个分区，默认值、区块置灰规则、重置逻辑与 `@core/preferences` 对齐；
+- 设置抽屉分为「外观 / 布局 / 快捷键 / 通用 / Antd 拓展」五个分区，默认值、区块置灰规则、重置逻辑与 `@core/preferences` 对齐；「Antd 拓展」对应 vben web-antd 的 `preferencesExtension`（业务偏好：表单全屏、租户模式、默认分页条数、报表默认标题）；
 - 支持复制偏好设置、清除缓存并退出登录、偏好项持久化（localStorage / cookie）。
 
 **多页签与缓存**
@@ -51,12 +51,13 @@ vue-vben-admin 是一个成熟的 Vue 中后台框架，但 React 生态里缺�
 - 全局搜索面板（搜索历史、上下键选择、回车跳转）、快捷键设置、通知、全屏、刷新、面包屑、用户下拉、锁屏与解锁；
 - 全局快捷键：`Alt + L` 锁屏、`Alt + Q` 退出登录、`Alt + P` 打开偏好设置，可在偏好设置中逐项开关；
 - 访问控制：`super` / `admin` / `user` 三种角色决定菜单可见项，路由守卫拦截未登录访问并记住目标地址，越权访问落到 403；`AccessControl` 按角色或权限码控制按钮级渲染；
-- 菜单 meta 与 vben 同名同义：`hideInMenu`、`hideChildrenInMenu`、`hideInTab`、`hideInBreadcrumb`、`affixTab`、`activeIcon`、`order`、`maxNumOfOpenTab`、`ignoreAccess` 均作用于菜单、页签、面包屑与路由守卫；
+- 菜单 meta 与 vben 同名同义：`hideInMenu`、`hideChildrenInMenu`、`hideInTab`、`hideInBreadcrumb`、`affixTab`、`activeIcon`、`order`、`maxNumOfOpenTab`（按路由 `name` 分组，超限时关闭第一个同路由页签）、`ignoreAccess` 均作用于菜单、页签、面包屑与路由守卫；
 - `app.accessMode` 支持 `frontend` / `backend` / `mixed`：`backend` 由 `/menu/all` 决定菜单与可路由范围（返回值以外的路径一律 404，`menuVisibleWithForbidden` 的入口保留在菜单但访问落 403）；`mixed` 在角色之外再校验账号的权限码（菜单与路由同时生效）。三种模式均可在「通用」分区切换，另有「权限演示」页展示当前角色与权限码；
 - 登录过期处理：`app.loginExpiredMode` 支持 `page`（跳转登录页）与 `modal`（当前页弹出重新登录窗口），可在「通用」分区切换；开启 `app.enableRefreshToken` 时先静默续期，失败再走上述模式；
-- 偏好设置：对齐 vben 的 `app.enablePreferences`（关闭后隐藏设置入口，`Alt + P` 仍可打开）、`app.zIndex`（浮层基准层级）、`colorGrayMode` / `colorWeakMode`；主题色由主色生成 50–950 色阶并写入 `--primary-50 … --primary-950`；
+- 偏好设置：对齐 vben 的 `app.enablePreferences`（关闭后隐藏设置入口，`Alt + P` 仍可打开）、`app.zIndex`（布局骨架与弹层的基准层级：header `zIndex + mixedNav`、sidebar `zIndex ± 1 + mixedNav`、footer / mask `zIndex`、弹层 `zIndex + 800`，默认 200 / 1000）、`colorGrayMode` / `colorWeakMode`；主题色由主色生成 50–950 色阶并写入 `--primary-50 … --primary-950`；
 - 登录 / 注册 / 忘记密码 / OTP / 二维码登录 / 验证码登录，5 个错误页；
 - 仪表盘、分析页、工作台、任务、应用、聊天、用户、个人设置、关于等示例页面；
+- 「Vben 项目」子菜单与 vben 的 `VbenProject` 路由一致：项目文档、GitHub 以及 Antdv Next / Naive UI / TDesign Vue / Element Plus 四个预览入口（均以 iframe 页签打开，后端菜单同源下发）；
 - 无障碍：跳转主内容、键盘导航、`aria-*` 标注、可见焦点环。
 
 **工程质量**
@@ -222,7 +223,7 @@ cargo run            # 默认 sqlite://shadcn-admin.db，首次启动自动建�
 
 ## 当前进度与已知差异
 
-已对齐：布局预设与尺寸、偏好设置抽屉、多页签与 keepAlive、头部部件（面包屑、搜索、通知、全屏、语言、主题、锁屏、用户菜单）、主题变量、锁屏弹窗、错误页与认证页、角色菜单过滤与路由守卫、三种访问模式（后端下发的菜单与对应的 404 / 403 语义）、登录过期弹窗。
+已对齐：布局预设与尺寸、偏好设置抽屉（含 Antd 拓展 / 业务偏好）、多页签与 keepAlive、头部部件（面包屑、搜索、通知、全屏、语言、主题、锁屏、用户菜单）、主题变量、界面层级（`app.zIndex` 派生 header / sidebar / footer / mask / 弹层）、锁屏弹窗、错误页与认证页、角色菜单过滤与路由守卫、三种访问模式（后端下发的菜单与对应的 404 / 403 语义）、登录过期弹窗、「Vben 项目」的文档 / GitHub / 四个预览入口。
 
 仍在推进或有意的差异：
 
@@ -230,10 +231,10 @@ cargo run            # 默认 sqlite://shadcn-admin.db，首次启动自动建�
 - sa-token 默认使用内存存储，重启后端会要求重新登录；多实例部署需切换到 Redis 或数据库存储；
 - 登录过期先调用 `/auth/refresh` 续期，失败后按 `loginExpiredMode` 展示 `page` / `modal`；本地 `exp` 计时仍保留，用于提前触发；
 - OTP / 短信登录没有接邮件与短信网关，演示环境通过 `devCode` 返回验证码；扫码登录需要已登录会话在同一个 API 上确认，页面提供「使用当前账号确认」按钮便于本地验证；
-- 未移植 vben 的表单设计器、工作流等扩展应用；
+- 未移植 vben playground 的示例页（表单、表格、验证码、弹窗、cropper、tiptap 等组件演示，以及用户 / 角色 / 菜单 / 部门 / 字典等系统管理页）；
 - 组件层基于 shadcn/ui，DOM 结构与 class 命名和 vben 不同，视觉与交互以对齐为准；
 - 主题色已由主色生成 50–950 色阶（`--primary-50 … --primary-950`），但基础 token 仍沿用 shadcn 命名（`--primary` / `--ring`）；
-- `maxNumOfOpenTab` 按菜单 url 分组（vben 按路由 name），`zIndex` 只作用于悬浮设置按钮等浮层（vben 中该偏好主要交给 UI 库）。
+- 弹层层级取 `app.zIndex + 800`（默认 1000，与 Ant Design 弹层默认值一致），保证调高基准层级后弹层仍在布局骨架之上。
 
 ## 致谢
 

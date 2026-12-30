@@ -39,7 +39,11 @@ import { Route as AuthenticatedAppsIndexRouteImport } from './routes/_authentica
 import { Route as ClerkAuthenticatedUserManagementRouteImport } from './routes/clerk/_authenticated/user-management'
 import { Route as ClerkauthSignUpRouteImport } from './routes/clerk/(auth)/sign-up'
 import { Route as ClerkauthSignInRouteImport } from './routes/clerk/(auth)/sign-in'
+import { Route as AuthenticatedVbenAdminTdesignRouteImport } from './routes/_authenticated/vben-admin/tdesign'
+import { Route as AuthenticatedVbenAdminNaiveRouteImport } from './routes/_authenticated/vben-admin/naive'
+import { Route as AuthenticatedVbenAdminEleRouteImport } from './routes/_authenticated/vben-admin/ele'
 import { Route as AuthenticatedVbenAdminDocumentRouteImport } from './routes/_authenticated/vben-admin/document'
+import { Route as AuthenticatedVbenAdminAntdvNextRouteImport } from './routes/_authenticated/vben-admin/antdv-next'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings/notifications'
 import { Route as AuthenticatedSettingsDisplayRouteImport } from './routes/_authenticated/settings/display'
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
@@ -198,10 +202,34 @@ const ClerkauthSignInRoute = ClerkauthSignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => ClerkauthRouteRoute,
 } as any)
+const AuthenticatedVbenAdminTdesignRoute =
+  AuthenticatedVbenAdminTdesignRouteImport.update({
+    id: '/vben-admin/tdesign',
+    path: '/vben-admin/tdesign',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVbenAdminNaiveRoute =
+  AuthenticatedVbenAdminNaiveRouteImport.update({
+    id: '/vben-admin/naive',
+    path: '/vben-admin/naive',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVbenAdminEleRoute =
+  AuthenticatedVbenAdminEleRouteImport.update({
+    id: '/vben-admin/ele',
+    path: '/vben-admin/ele',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVbenAdminDocumentRoute =
   AuthenticatedVbenAdminDocumentRouteImport.update({
     id: '/vben-admin/document',
     path: '/vben-admin/document',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVbenAdminAntdvNextRoute =
+  AuthenticatedVbenAdminAntdvNextRouteImport.update({
+    id: '/vben-admin/antdv-next',
+    path: '/vben-admin/antdv-next',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsNotificationsRoute =
@@ -274,7 +302,11 @@ export interface FileRoutesByFullPath {
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/display': typeof AuthenticatedSettingsDisplayRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/vben-admin/antdv-next': typeof AuthenticatedVbenAdminAntdvNextRoute
   '/vben-admin/document': typeof AuthenticatedVbenAdminDocumentRoute
+  '/vben-admin/ele': typeof AuthenticatedVbenAdminEleRoute
+  '/vben-admin/naive': typeof AuthenticatedVbenAdminNaiveRoute
+  '/vben-admin/tdesign': typeof AuthenticatedVbenAdminTdesignRoute
   '/clerk/sign-in': typeof ClerkauthSignInRoute
   '/clerk/sign-up': typeof ClerkauthSignUpRoute
   '/clerk/user-management': typeof ClerkAuthenticatedUserManagementRoute
@@ -310,7 +342,11 @@ export interface FileRoutesByTo {
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/display': typeof AuthenticatedSettingsDisplayRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/vben-admin/antdv-next': typeof AuthenticatedVbenAdminAntdvNextRoute
   '/vben-admin/document': typeof AuthenticatedVbenAdminDocumentRoute
+  '/vben-admin/ele': typeof AuthenticatedVbenAdminEleRoute
+  '/vben-admin/naive': typeof AuthenticatedVbenAdminNaiveRoute
+  '/vben-admin/tdesign': typeof AuthenticatedVbenAdminTdesignRoute
   '/clerk/sign-in': typeof ClerkauthSignInRoute
   '/clerk/sign-up': typeof ClerkauthSignUpRoute
   '/clerk/user-management': typeof ClerkAuthenticatedUserManagementRoute
@@ -351,7 +387,11 @@ export interface FileRoutesById {
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/_authenticated/settings/display': typeof AuthenticatedSettingsDisplayRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/_authenticated/vben-admin/antdv-next': typeof AuthenticatedVbenAdminAntdvNextRoute
   '/_authenticated/vben-admin/document': typeof AuthenticatedVbenAdminDocumentRoute
+  '/_authenticated/vben-admin/ele': typeof AuthenticatedVbenAdminEleRoute
+  '/_authenticated/vben-admin/naive': typeof AuthenticatedVbenAdminNaiveRoute
+  '/_authenticated/vben-admin/tdesign': typeof AuthenticatedVbenAdminTdesignRoute
   '/clerk/(auth)/sign-in': typeof ClerkauthSignInRoute
   '/clerk/(auth)/sign-up': typeof ClerkauthSignUpRoute
   '/clerk/_authenticated/user-management': typeof ClerkAuthenticatedUserManagementRoute
@@ -390,7 +430,11 @@ export interface FileRouteTypes {
     | '/settings/appearance'
     | '/settings/display'
     | '/settings/notifications'
+    | '/vben-admin/antdv-next'
     | '/vben-admin/document'
+    | '/vben-admin/ele'
+    | '/vben-admin/naive'
+    | '/vben-admin/tdesign'
     | '/clerk/sign-in'
     | '/clerk/sign-up'
     | '/clerk/user-management'
@@ -426,7 +470,11 @@ export interface FileRouteTypes {
     | '/settings/appearance'
     | '/settings/display'
     | '/settings/notifications'
+    | '/vben-admin/antdv-next'
     | '/vben-admin/document'
+    | '/vben-admin/ele'
+    | '/vben-admin/naive'
+    | '/vben-admin/tdesign'
     | '/clerk/sign-in'
     | '/clerk/sign-up'
     | '/clerk/user-management'
@@ -466,7 +514,11 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/appearance'
     | '/_authenticated/settings/display'
     | '/_authenticated/settings/notifications'
+    | '/_authenticated/vben-admin/antdv-next'
     | '/_authenticated/vben-admin/document'
+    | '/_authenticated/vben-admin/ele'
+    | '/_authenticated/vben-admin/naive'
+    | '/_authenticated/vben-admin/tdesign'
     | '/clerk/(auth)/sign-in'
     | '/clerk/(auth)/sign-up'
     | '/clerk/_authenticated/user-management'
@@ -706,11 +758,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClerkauthSignInRouteImport
       parentRoute: typeof ClerkauthRouteRoute
     }
+    '/_authenticated/vben-admin/tdesign': {
+      id: '/_authenticated/vben-admin/tdesign'
+      path: '/vben-admin/tdesign'
+      fullPath: '/vben-admin/tdesign'
+      preLoaderRoute: typeof AuthenticatedVbenAdminTdesignRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vben-admin/naive': {
+      id: '/_authenticated/vben-admin/naive'
+      path: '/vben-admin/naive'
+      fullPath: '/vben-admin/naive'
+      preLoaderRoute: typeof AuthenticatedVbenAdminNaiveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vben-admin/ele': {
+      id: '/_authenticated/vben-admin/ele'
+      path: '/vben-admin/ele'
+      fullPath: '/vben-admin/ele'
+      preLoaderRoute: typeof AuthenticatedVbenAdminEleRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vben-admin/document': {
       id: '/_authenticated/vben-admin/document'
       path: '/vben-admin/document'
       fullPath: '/vben-admin/document'
       preLoaderRoute: typeof AuthenticatedVbenAdminDocumentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vben-admin/antdv-next': {
+      id: '/_authenticated/vben-admin/antdv-next'
+      path: '/vben-admin/antdv-next'
+      fullPath: '/vben-admin/antdv-next'
+      preLoaderRoute: typeof AuthenticatedVbenAdminAntdvNextRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/notifications': {
@@ -798,7 +878,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDemosAccessRoute: typeof AuthenticatedDemosAccessRoute
   AuthenticatedDemosAntDesignRoute: typeof AuthenticatedDemosAntDesignRoute
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
+  AuthenticatedVbenAdminAntdvNextRoute: typeof AuthenticatedVbenAdminAntdvNextRoute
   AuthenticatedVbenAdminDocumentRoute: typeof AuthenticatedVbenAdminDocumentRoute
+  AuthenticatedVbenAdminEleRoute: typeof AuthenticatedVbenAdminEleRoute
+  AuthenticatedVbenAdminNaiveRoute: typeof AuthenticatedVbenAdminNaiveRoute
+  AuthenticatedVbenAdminTdesignRoute: typeof AuthenticatedVbenAdminTdesignRoute
   AuthenticatedAppsIndexRoute: typeof AuthenticatedAppsIndexRoute
   AuthenticatedChatsIndexRoute: typeof AuthenticatedChatsIndexRoute
   AuthenticatedTasksIndexRoute: typeof AuthenticatedTasksIndexRoute
@@ -815,7 +899,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDemosAccessRoute: AuthenticatedDemosAccessRoute,
   AuthenticatedDemosAntDesignRoute: AuthenticatedDemosAntDesignRoute,
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,
+  AuthenticatedVbenAdminAntdvNextRoute: AuthenticatedVbenAdminAntdvNextRoute,
   AuthenticatedVbenAdminDocumentRoute: AuthenticatedVbenAdminDocumentRoute,
+  AuthenticatedVbenAdminEleRoute: AuthenticatedVbenAdminEleRoute,
+  AuthenticatedVbenAdminNaiveRoute: AuthenticatedVbenAdminNaiveRoute,
+  AuthenticatedVbenAdminTdesignRoute: AuthenticatedVbenAdminTdesignRoute,
   AuthenticatedAppsIndexRoute: AuthenticatedAppsIndexRoute,
   AuthenticatedChatsIndexRoute: AuthenticatedChatsIndexRoute,
   AuthenticatedTasksIndexRoute: AuthenticatedTasksIndexRoute,

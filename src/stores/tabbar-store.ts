@@ -83,21 +83,26 @@ export const useTabbarStore = create<TabbarState>()(
           if (index === -1) {
             tabs = [...state.tabs]
             const maxNumOfOpenTab = tab.maxNumOfOpenTab ?? -1
-            if (maxNumOfOpenTab > 0 && tab.routeKey) {
-              const sameRoute = tabs.filter(
+            const sameRouteCount = tab.routeKey
+              ? tabs.filter((item) => item.routeKey === tab.routeKey).length
+              : 0
+
+            if (
+              maxNumOfOpenTab > 0 &&
+              tab.routeKey &&
+              sameRouteCount >= maxNumOfOpenTab
+            ) {
+              // 与 vben 一致：关闭第一个同路由页签
+              const first = tabs.findIndex(
                 (item) => item.routeKey === tab.routeKey
               )
-              if (sameRoute.length >= maxNumOfOpenTab) {
-                const victim = sameRoute.find((item) => !item.affix)
-                if (victim) {
-                  tabs = tabs.filter((item) => item.key !== victim.key)
-                }
+              if (first !== -1) tabs.splice(first, 1)
+            } else {
+              const maxCount = useTabbarPreferenceStore.getState().maxCount
+              if (maxCount > 0 && tabs.length >= maxCount) {
+                const removable = tabs.findIndex((item) => !item.affix)
+                if (removable !== -1) tabs.splice(removable, 1)
               }
-            }
-            const maxCount = useTabbarPreferenceStore.getState().maxCount
-            if (maxCount > 0 && tabs.length >= maxCount) {
-              const removable = tabs.findIndex((item) => !item.affix)
-              if (removable !== -1) tabs.splice(removable, 1)
             }
             tabs.push(tab)
           } else {

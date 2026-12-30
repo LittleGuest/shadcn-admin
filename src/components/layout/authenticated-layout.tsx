@@ -11,6 +11,7 @@ import {
   useWidgetPreferenceStore,
 } from '@/stores/widget-preference-store'
 import { LAYOUT_HEADER_HEIGHT } from '@/lib/layout-metrics'
+import { resolveLayoutLayers } from '@/lib/layout-z-index'
 import { TAB_KEEP_ALIVE_ENABLED } from '@/lib/tab-pages'
 import { cn } from '@/lib/utils'
 import {
@@ -135,6 +136,7 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
   const headerMixedNav = useHeaderMixedNav()
   const isHeaderSidebarNav = effectiveLayout === 'header-sidebar-nav'
   const isMixedNav = effectiveLayout === 'mixed-nav'
+  const isSideMode = !isHeaderNav && !isFullContent
   const headerOffset =
     (isHeaderSidebarNav || isMixedNav) &&
     headerEnabled &&
@@ -192,11 +194,20 @@ function AuthenticatedLayoutContent({ children }: AuthenticatedLayoutProps) {
   }, [sessionUserExp, enableRefreshToken, refreshSession, markSessionExpired])
 
   useEffect(() => {
-    document.documentElement.style.setProperty(
-      '--app-z-index',
-      String(appZIndex)
-    )
-  }, [appZIndex])
+    const layers = resolveLayoutLayers({
+      zIndex: appZIndex,
+      isMobile,
+      isSideMode,
+      isMixedNav,
+    })
+    const style = document.documentElement.style
+    style.setProperty('--app-z-index', String(layers.base))
+    style.setProperty('--app-header-z-index', String(layers.header))
+    style.setProperty('--app-sidebar-z-index', String(layers.sidebar))
+    style.setProperty('--app-footer-z-index', String(layers.footer))
+    style.setProperty('--app-mask-z-index', String(layers.mask))
+    style.setProperty('--app-popup-z-index', String(layers.popup))
+  }, [appZIndex, isMobile, isSideMode, isMixedNav])
 
   useEffect(() => {
     if (!sessionExpired || loginExpiredMode !== 'page') return

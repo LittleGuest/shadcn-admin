@@ -26,7 +26,13 @@ import {
   UserX,
   Wrench,
 } from 'lucide-react'
-import { IconGithub } from '@/assets/brand-icons'
+import {
+  IconAntdvNext,
+  IconElementPlus,
+  IconGithub,
+  IconNaive,
+  IconTdesign,
+} from '@/assets/brand-icons'
 import { ClerkLogo } from '@/assets/clerk-logo'
 
 const ICONS: Record<string, ElementType> = {
@@ -57,6 +63,10 @@ const ICONS: Record<string, ElementType> = {
   'lucide:book-open-text': BookOpenText,
   'custom:clerk': ClerkLogo,
   'custom:github': IconGithub,
+  'custom:antdv-next': IconAntdvNext,
+  'custom:naive': IconNaive,
+  'custom:tdesign': IconTdesign,
+  'custom:element-plus': IconElementPlus,
 }
 
 export function resolveMenuIcon(

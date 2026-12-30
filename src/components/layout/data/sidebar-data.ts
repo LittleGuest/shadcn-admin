@@ -28,7 +28,13 @@ import {
   Command,
   GalleryVerticalEnd,
 } from 'lucide-react'
-import { IconGithub } from '@/assets/brand-icons'
+import {
+  IconAntdvNext,
+  IconElementPlus,
+  IconGithub,
+  IconNaive,
+  IconTdesign,
+} from '@/assets/brand-icons'
 import { ClerkLogo } from '@/assets/clerk-logo'
 import { type SidebarData } from '../types'
 
@@ -194,6 +200,7 @@ export const sidebarData: SidebarData = {
       title: 'nav.groups.other',
       items: [
         {
+          name: 'AccessDemo',
           title: 'nav.items.accessDemo',
           url: '/demos/access',
           icon: ShieldCheck,
@@ -275,6 +282,34 @@ export const sidebarData: SidebarData = {
               title: 'nav.items.vbenGithub',
               url: 'https://github.com/vbenjs/vue-vben-admin',
               icon: IconGithub,
+            },
+            {
+              title: 'nav.items.vbenAntdvNext',
+              url: '/vben-admin/antdv-next',
+              icon: IconAntdvNext,
+              badgeType: 'dot',
+              iframeSrc: 'https://antdv-next.vben.pro',
+            },
+            {
+              title: 'nav.items.vbenNaive',
+              url: '/vben-admin/naive',
+              icon: IconNaive,
+              badgeType: 'dot',
+              iframeSrc: 'https://naive.vben.pro',
+            },
+            {
+              title: 'nav.items.vbenTdesign',
+              url: '/vben-admin/tdesign',
+              icon: IconTdesign,
+              badgeType: 'dot',
+              iframeSrc: 'https://tdesign.vben.pro',
+            },
+            {
+              title: 'nav.items.vbenElementPlus',
+              url: '/vben-admin/ele',
+              icon: IconElementPlus,
+              badgeType: 'dot',
+              iframeSrc: 'https://ele.vben.pro',
             },
           ],
         },

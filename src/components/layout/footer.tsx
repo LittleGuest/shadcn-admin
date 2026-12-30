@@ -19,7 +19,9 @@ export function Footer({ className, style, ...props }: FooterProps) {
       style={{ height: FOOTER_HEIGHT, ...style }}
       className={cn(
         'relative flex w-full items-center justify-center bg-background-deep px-4 text-xs text-muted-foreground',
-        footerFixed ? 'sticky bottom-0 z-30 border-t' : 'mt-auto',
+        footerFixed
+          ? 'sticky bottom-0 z-[var(--app-footer-z-index,30)] border-t'
+          : 'mt-auto',
         className
       )}
       {...props}

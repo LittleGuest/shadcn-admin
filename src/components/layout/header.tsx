@@ -146,7 +146,7 @@ export function Header({
       data-slot='layout-header'
       data-header-mode={mode}
       className={cn(
-        'z-50 h-(--layout-header-height) shrink-0 border-b border-border bg-background',
+        'z-[var(--app-header-z-index,50)] h-(--layout-header-height) shrink-0 border-b border-border bg-background',
         fullWidthHeader && 'fixed inset-x-0 top-0',
         semiDarkHeader && 'dark bg-background',
         stickyPosition && 'sticky top-0 transition-transform duration-150',

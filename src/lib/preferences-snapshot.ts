@@ -15,6 +15,11 @@ import {
   useHeaderPreferenceStore,
 } from '@/stores/header-preference-store'
 import {
+  DEFAULT_PREFERENCES_EXTENSION,
+  type PreferencesExtension,
+  usePreferencesExtensionStore,
+} from '@/stores/preferences-extension-store'
+import {
   DEFAULT_SHORTCUT_KEYS_PREFERENCES,
   type ShortcutKeysPreferences,
   useShortcutKeysStore,
@@ -97,6 +102,7 @@ export type PreferenceStoreSources = {
   watermark: { enabled: boolean; content: string }
   copyright: typeof DEFAULT_COPYRIGHT
   timezone: { timezone: string }
+  extension: PreferencesExtension
 }
 
 function readPreferenceSources(): PreferenceStoreSources {
@@ -112,6 +118,7 @@ function readPreferenceSources(): PreferenceStoreSources {
     watermark: useWatermarkStore.getState(),
     copyright: useCopyrightStore.getState(),
     timezone: useTimezoneStore.getState(),
+    extension: usePreferencesExtensionStore.getState(),
   }
 }
 
@@ -130,6 +137,7 @@ function assemblePreferences(
     widget,
     watermark,
     copyright,
+    extension,
   } = sources
 
   return {
@@ -233,6 +241,12 @@ function assemblePreferences(
       icpLink: copyright.icpLink,
     },
     timezone: sources.timezone.timezone,
+    custom: {
+      enableFormFullscreen: extension.enableFormFullscreen,
+      tenantMode: extension.tenantMode,
+      defaultTableSize: extension.defaultTableSize,
+      reportTitle: extension.reportTitle,
+    },
     locale: context.locale,
   }
 }
@@ -259,6 +273,7 @@ export function buildDefaultPreferencesSnapshot(
     watermark: { enabled: false, content: '' },
     copyright: DEFAULT_COPYRIGHT,
     timezone: { timezone: getSystemTimezone() },
+    extension: DEFAULT_PREFERENCES_EXTENSION,
   })
 }
 

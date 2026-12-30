@@ -1,6 +1,7 @@
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { useAppPreferenceStore } from '@/stores/app-preference-store'
 import { useTabbarStore } from '@/stores/tabbar-store'
 import { AuthenticatedLayout } from './authenticated-layout'
 
@@ -85,6 +86,7 @@ vi.mock('@/lib/tab-pages', () => ({
 describe('AuthenticatedLayout', () => {
   afterEach(() => {
     hideSidebar.value = false
+    useAppPreferenceStore.setState({ zIndex: 200 })
   })
 
   it('renders the header and tabbar chrome around the routed page', async () => {
@@ -164,8 +166,19 @@ describe('AuthenticatedLayout', () => {
     expect(
       document.querySelector('[data-testid="layout-tabbar"]')
     ).not.toBeNull()
-    expect(
-      document.querySelector('[data-testid="routed-page"]')
-    ).not.toBeNull()
+    expect(document.querySelector('[data-testid="routed-page"]')).not.toBeNull()
+  })
+
+  it('applies the app z-index preference to the layout layers', async () => {
+    useAppPreferenceStore.setState({ zIndex: 250 })
+    await render(<AuthenticatedLayout />)
+
+    const style = document.documentElement.style
+    expect(style.getPropertyValue('--app-z-index')).toBe('250')
+    expect(style.getPropertyValue('--app-header-z-index')).toBe('250')
+    expect(style.getPropertyValue('--app-sidebar-z-index')).toBe('251')
+    expect(style.getPropertyValue('--app-footer-z-index')).toBe('250')
+    expect(style.getPropertyValue('--app-mask-z-index')).toBe('250')
+    expect(style.getPropertyValue('--app-popup-z-index')).toBe('1050')
   })
 })

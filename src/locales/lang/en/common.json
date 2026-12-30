@@ -89,7 +89,8 @@
         "appearance": "Appearance",
         "layout": "Layout",
         "shortcutKeys": "Shortcut Keys",
-        "general": "General"
+        "general": "General",
+        "antd": "Antd Extension"
       },
       "themeResetAria": "Reset theme preference to default",
       "themeRadioAria": "Select theme preference",
@@ -342,13 +343,13 @@
         "resetAria": "Reset the refresh token preference to default"
       },
       "zIndex": {
-        "title": "Overlay z-index",
-        "description": "Base z-index used by floating overlays such as the settings button.",
+        "title": "Interface z-index",
+        "description": "Base z-index for layout chrome (header, sidebar, footer) and overlays.",
         "base": "Base z-index",
-        "decrease": "Decrease the overlay z-index",
-        "increase": "Increase the overlay z-index",
+        "decrease": "Decrease the interface z-index",
+        "increase": "Increase the interface z-index",
         "tip": "Between 0 and 3000, defaults to 200.",
-        "resetAria": "Reset the overlay z-index to default"
+        "resetAria": "Reset the interface z-index to default"
       },
       "footer": {
         "title": "Footer",
@@ -388,6 +389,37 @@
         "positionHidden": "Not shown",
         "hiddenGroup": "Hidden",
         "resetAria": "Reset widget preferences to default"
+      },
+      "antdExtension": {
+        "title": "Business Preferences",
+        "description": "Extension preferences read by business scenarios, matching vben's preferencesExtension.",
+        "resetAria": "Reset the business preferences to default",
+        "decrease": "Decrease the default page size",
+        "increase": "Increase the default page size",
+        "fields": {
+          "enableFormFullscreen": {
+            "label": "Enable Form Fullscreen Mode",
+            "tip": "Subprojects can read this extension configuration in their own business scenarios."
+          },
+          "tenantMode": {
+            "label": "Tenant Mode",
+            "options": {
+              "single": {
+                "label": "Single Tenant"
+              },
+              "multi": {
+                "label": "Multi Tenant"
+              }
+            }
+          },
+          "defaultTableSize": {
+            "label": "Default Page Size"
+          },
+          "reportTitle": {
+            "label": "Default Report Title",
+            "placeholder": "Please enter the default report title"
+          }
+        }
       }
     },
     "language": {

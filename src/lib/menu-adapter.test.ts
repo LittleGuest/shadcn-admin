@@ -90,6 +90,7 @@ describe('convertBackendMenus', () => {
     const nested = groups[1]?.items[0]
     const child = nested && 'items' in nested ? nested.items?.[0] : undefined
     expect(child?.url).toBe('/nested/child')
+    expect(child?.name).toBe('NestedChild')
     expect(child?.hideInTab).toBe(true)
   })
 

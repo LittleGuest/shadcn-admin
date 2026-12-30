@@ -41,7 +41,11 @@
       "antDesign": "Ant Design Vue",
       "vbenProject": "مشروع Vben",
       "vbenDocument": "التوثيق",
-      "vbenGithub": "Github"
+      "vbenGithub": "Github",
+      "vbenAntdvNext": "إصدار Antdv Next",
+      "vbenNaive": "إصدار Naive UI",
+      "vbenTdesign": "إصدار TDesign Vue",
+      "vbenElementPlus": "إصدار Element Plus"
     },
     "userMenu": {
       "upgrade": "الترقية إلى Pro",
